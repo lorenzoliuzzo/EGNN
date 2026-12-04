@@ -185,12 +185,15 @@ project blocks in all. D0 is extra, see the note under it.
   electroweak benchmarks into the cache; skeletons `report/summary.typ`, `report/slides.typ`.
   **Done early, 2026-12-04, on request:** `benchmarks/run_all.py` (`--compute`/`--figures`),
   flat `results/numbers.json`, TFIM-style palette and `plot_cg_cost` in `src/plotting.py`,
-  the summary in two builds of one text, `report/summary_body.typ`: `summary.typ` is
-  TFIM's `report/report.typ` template unchanged (single column, 10.5 pt; 3 pages, the
-  references on page 3) and `summary_2col.typ` is the same template in two columns
-  (2 pages, half of page 2 free for rows 5–8). The author prefers the TFIM single column;
-  which one is sent is decided on D8 — single column needs cuts to fit 2 pages once
-  rows 5–8 are in. Also `report/slides.typ`
+  `report/summary.typ` on the **latest** TFIM report template (TFIM branch `d3-statics`,
+  `report/report.typ`, 2026-12-04): physics-article style, New Computer Modern, "I. SECTION"
+  heads, "FIG." captions, abstract under the title, one source in two layouts —
+  `summary.pdf` (one column, 11 pt, 3 pages: results, conclusions and references on page 3)
+  and `summary-2col.pdf` (`--input columns=2`, REVTeX-like, 2 pages with room for rows
+  5–8). Figures in Computer Modern (`cmr10`) to match, and `num(…, sci:)`, both from
+  `d3-statics`. Which layout is sent is decided on D8; the single column needs cuts to fit
+  2 pages. **Keep in step with TFIM:** its template still moves; re-diff `d3-statics`
+  (or its successor) before D6 and D8. Also `report/slides.typ`
   (title + 9 slides, so the 10-slide limit holds even if the title counts), with
   `report/slides_conf.typ` and `report/common.typ` copied from TFIM. Rows 1–4 are written;
   rows 5–8 are claim boxes / placeholder slides. **Left for D1:** rerun the plaquette and

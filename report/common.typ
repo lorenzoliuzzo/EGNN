@@ -1,7 +1,8 @@
 // Shared by the report and the deck: numbers from the code, and the drafting marks.
 // Compile from the repository root with `--root .` so the paths below resolve.
 
-// Copied from ~/projects/tfim/report/common.typ; only this import path differs.
+// Copied from ~/projects/tfim/report/common.typ (branch d3-statics, 2026-12-04); only this
+// import path differs.
 #import "slides_conf.typ": ink, muted, accent, rule-color
 
 #let numbers = json("../results/numbers.json")
@@ -19,8 +20,15 @@
 
 // `num("statics.hc_inflection.open.N16")` prints 0.91 ± 0.02; a bare number prints with
 // `digits` places. A key missing from numbers.json fails the build (and the test).
-#let num(key, digits: 3) = {
+#let num(key, digits: 3, sci: false) = {
   let v = numbers.at(key)
+  if sci {
+    // Values spanning many decades (variational errors): one-digit mantissa.
+    let x = if type(v) == dictionary { v.value } else { v }
+    let e = calc.floor(calc.log(calc.abs(x), base: 10))
+    let m = calc.round(x / calc.pow(10.0, e), digits: 1)
+    return $#str(m) times 10^(#str(e))$
+  }
   if type(v) == dictionary {
     let p = _places(v.err)
     $#_fixed(v.value, p) plus.minus #_fixed(v.err, p)$

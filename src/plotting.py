@@ -238,7 +238,11 @@ def setup_style(kind: str = "report") -> None:
         "lines.linewidth": 1.5 if report else 2.4,
         "lines.markersize": 4 if report else 7,
         "legend.frameon": False,
-        "mathtext.fontset": "stix", "font.family": "STIXGeneral", "pdf.fonttype": 42,
+        # Computer Modern, to match the report set in New Computer Modern (TFIM d3-statics);
+        # cmr10 has no unicode minus, so tick labels go through mathtext
+        "mathtext.fontset": "cm", "font.family": "serif", "font.serif": ["cmr10"],
+        "axes.formatter.use_mathtext": True,
+        "pdf.fonttype": 42,
     })
 
 
