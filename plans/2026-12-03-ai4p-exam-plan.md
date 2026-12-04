@@ -1,6 +1,7 @@
 # AI Models for Physics exam project — plan
 
-**Status:** planned 2026-12-03, nothing started · D0 is Fri 4 Dec · **Last updated:** 2026-12-03
+**Status:** D0 done except sending the form (examiner addresses missing) · spike says go:
+CG cost grows ~11× toward criticality at L = 32 · next is D1, Tue 15 Dec · **Last updated:** 2026-12-04
 
 Living plan, same method as `~/projects/tfim/PLAN.md`: tick boxes as days finish, move dates
 when they slip, log every change of scope or date in the change log at the bottom. Numbers in
@@ -72,7 +73,7 @@ Prior art this sits on (verified 2026-12-03 by search, abstracts only):
 | pure-gauge U(1) HMC | 3–5 ms/trajectory at 8², 16² on 4 CPU threads *(spike)* | generate each ensemble once, cache to `results/ensembles/`, never regenerate in a figure run |
 | CG solve | to be measured on D0 | primary metric is **iteration count** (hardware-free, deterministic for fixed seeds); wall time only in the cost-accounting row |
 | training K | target ≤ 5 min CPU per model | train at L = 8 only; transfer to 16², 32² without retraining |
-| test suite | 55 tests, 9.8 s *(2026-12-03)* | stays under 30 s; every new module gets CPU tests on 4×4 |
+| test suite | 63 tests, 18 s *(2026-12-04, with `test_pcg.py`)* | stays under 30 s; every new module gets CPU tests on 4×4 |
 
 - Everything on CPU (`CUDA_VISIBLE_DEVICES=`). The GPU is shared (user trains CNNs); use it only
   if a training run blows the 5-minute budget, after `nvidia-smi`.
@@ -125,7 +126,11 @@ project blocks in all. D0 is extra, see the note under it.
 - [ ] **D0 — rescue, decide, form, feasibility spike** (Fri 4 Dec, 2.5 h)
   4 Dec is already full (DIP 09:00 3 h, QC D2 12:00 1 h + 14:30 3.5 h = 7.5 of the 8 h budget). Either an
   evening slot or take it from QC D2's figure-pipeline block; ask the plan session to place it.
-  - [ ] *Rescue (30 min).* The stale worktree `.claude/worktrees/elastic-clarke-c0f13c` holds the
+  - [x] *Rescue (30 min).* Done 2026-12-04 in `538854e` on `exam/ai4p` (worktree
+    `.claude/worktrees/exam-ai4p`, cut from `origin/main` at `f394ea3`). The stale worktree's
+    git link points at the repo's old path, so it was compared file by file: its `src/` and
+    tests are older than `main` (no #2 tuner, no #3 Polyakov fix) and were not taken; the QC
+    scoping brief is already on `main`. Original note: The stale worktree `.claude/worktrees/elastic-clarke-c0f13c` holds the
     only copies of `report/refs.bib` (18 entries), the rewritten `report/report.typ` (new intro,
     Related Work, manifold-HMC section, 2026-08-03) and three briefs
     (`research/2026-08-02-gauge-equivariant-gnn-prior-art.md`,
@@ -133,28 +138,58 @@ project blocks in all. D0 is extra, see the note under it.
     against `main`, bring everything wanted onto a branch `exam/ai4p`, commit. Also look at
     `happy-austin` and `kind-jemison` (`2026-08-03-quantum-computing-scoping.md`) before any
     worktree is pruned.
-  - [ ] *Decide (15 min).* (a) EGNN, not TFIM, is the AI4P project: TFIM is the QC project
+  - [x] *Decide (15 min).* Taken as proposed on 2026-12-04, when the author asked to start
+    this plan; (a) still needs `~/plans/exams/ai-models-for-physics.toml` updated by the plan
+    session. (a) EGNN, not TFIM, is the AI4P project: TFIM is the QC project
     (`~/plans/exams/ai-models-for-physics.toml` still lists both). (b) The learned
     preconditioner is the AI component. (c) The flow pipeline is retired for the exam (roadmap
     Phase 4 open item closed).
-  - [ ] *Form (45 min).* Get the official AI4P form; draft it in Typst after
+  - [ ] *Form (45 min).* **Drafted** 2026-12-04: `forms/form_ai_models_for_physics.typ`
+    (+ PDF), the TFIM form's layout field for field, objective exactly 3 lines, repo link
+    checked public. **Not sent:** the examiners' names and addresses (two TODOs at the top)
+    and the course name/year as the official form prints it are missing. Original note:
+    Get the official AI4P form; draft it in Typst after
     `~/projects/tfim/forms/form_quantum_computing.typ`: title, objective in 3 lines, method,
     data (self-generated ensembles, no external dataset), expected results (rows 4–7). Send as
     soon as it is filled: the calendar's 15 Dec leaves only 7 days for acceptance.
-  - [ ] *Spike (45 min, compute ≤ 10 min).* `cg_solve` (`src/dirac.py:33`) stops on an
+  - [x] *Spike — go.* Done 2026-12-04: `pcg` and `normal_operator` in `src/dirac.py`,
+    `tests/test_pcg.py` (6 tests), `benchmarks/cg_cost.py` → `results/cg_cost.{npz,json}`,
+    44.8 s wall on 4 CPU threads, complex128, rtol 1e-8, β = 2.0, 3 configs per volume:
+
+    | m0 | +0.5 | +0.2 | 0.0 | −0.1 | −0.15 | −0.2 |
+    |---|---|---|---|---|---|---|
+    | CG iters, L = 8 | 51 | 65–69 | 76–79 | 83–86 | 85–89 | 88–91 |
+    | CG iters, L = 16 | 61–63 | 96–99 | 147–160 | 192–206 | 213–228 | 232–250 |
+    | CG iters, L = 32 | 62–63 | 100–103 | 184–195 | 296–341 | 420–517 | 646–759 |
+    | cond(A), L = 16 | 44–47 | 119–133 | 405–515 | 1.2e3–1.9e3 | 3.0e3–6.4e3 | 1.3e4–5.7e4 |
+
+    Reading: the cost grows toward criticality and with volume; m_c lies just below −0.2
+    (cond(A) still finite there). L = 8 barely feels it, because finite volume cuts the low
+    modes off, which is the case for training at L = 8 and measuring at 16 and 32 (row 7).
+    Wall times scatter 2–3× between configurations with equal iteration counts, so
+    iterations stay the primary metric. For D3: m0 ∈ {0.0, −0.1, −0.15, −0.2}, and add
+    −0.22, −0.25 to bracket m_c (expect exceptional configurations there). Original note: `cg_solve` (`src/dirac.py:33`) stops on an
     **absolute** residual and does not return an iteration count: add a `pcg(apply_A, b,
     apply_M=None, rtol)` that uses a relative residual and returns `(x, n_iter, residuals)`,
     with tests (identity M = plain CG; solution matches a dense solve on 4×4). Then
     `benchmarks/cg_cost.py`: iterations vs m0 on 3 cached configs at L = 8, 16 (β = 2.0),
     find the mass window where iterations blow up. This fixes rows 4–7's parameters and tells
     us whether the gains will be visible at our sizes. **If not, stop and rethink before D2.**
-  - [ ] *Write-up (15 min).* Row 4 caption sentence; this file's Status line and change log;
-    the roadmap's Phase 4 entries.
+  - [x] *Write-up.* Row 4 caption opener: "Toward the critical mass the Dirac solve becomes
+    the bottleneck: CG iterations grow eleven-fold at L = 32 between m0 = 0.5 and −0.2, and
+    the growth steepens with volume." (Numbers move to `numbers.json` on D1.) Roadmap Phase 4
+    entries: left for D1, with the pipeline.
 - [ ] **D1 — pipeline and the validated core, rows 1–3** (Tue 15 Dec, 2 h; the calendar's form
   block, freed if the form went out on D0) — `results/` cache, `numbers.json`,
   `benchmarks/run_all.py`, one palette for figures and slides; re-run the plaquette and
-  electroweak benchmarks into the cache; skeletons `report/summary.typ`, `report/slides.typ`
-  (reuse `report/conf.typ`).
+  electroweak benchmarks into the cache; skeletons `report/summary.typ`, `report/slides.typ`.
+  **Style (author's request, 2026-12-04): reuse the other projects' styles, not EGNN's own
+  `report/conf.typ`.** All three decks descend from one "bamboo" Touying template; take
+  TFIM's, the newest: `presentation/presentation_conf.typ` (theme + palette `ink #1B1F1C`,
+  `muted #6E7A70`, `rule #D3DCD5`, `accent #B4552F`) and `report/common.typ` (`num(key)`
+  reads `numbers.json` with error-bar rounding, `claim(row)` drafting boxes); matplotlib
+  takes the same palette, as TFIM's `src/core/plotting.py` does. Look at the food project's
+  `report/slides-theme.typ` (progress strip, header band) for anything worth borrowing.
 - [ ] **D2 — the model** (Wed 16 Dec, 2 h) — `src/preconditioner.py`: transport-convolution
   layer, `K`, `M = K K^dag`, loss. Tests: K is gauge-equivariant; M is HPD; PCG with M reaches
   the same x as CG to tolerance; the plain-CNN variant is *not* equivariant.
@@ -181,8 +216,8 @@ Rule: an entry enters `refs.bib` only with a DOI or arXiv id checked against the
 summary cites nothing that is not there. my-brain's `papers.yml` (29 entries, all
 `unverified: true`, branch `notes/egnn-path`) is synced from `refs.bib` after D8, not before.
 
-- [ ] rescue `refs.bib` (D0)
-- [ ] add `cali2023` (PRD 107 034508, arXiv:2208.02728) · verified 2026-12-03
+- [x] rescue `refs.bib` (D0)
+- [x] add `cali2023` (PRD 107 034508, arXiv:2208.02728) · verified 2026-12-03
 - [ ] confirm `lehner2023` = PRD 108 034503, arXiv:2302.05419 · verified 2026-12-03; gain figure unverified
 - [ ] add `lehner2023pooling` (arXiv:2304.10438), `sun2025` (arXiv:2509.10378), `pfahler2026` (arXiv:2602.23840): authors/venues to check
 - [ ] recheck the other 17 rescued entries (DOIs) before D8
@@ -207,3 +242,6 @@ in row 7 → even-odd baseline in row 5. Rows 1–7 and the exactness table are 
 - 2026-12-03: plan created from the repo state (55 tests green in 9.8 s, ruff clean), the three
   Aug briefs, the study calendar's AI4P blocks, and a search confirming Calì et al. and
   Lehner & Wettig.
+- 2026-12-04: D0 run. Rescue, decisions, spike (go) and write-up done; form drafted but not
+  sent (examiners unknown). D1's slides and summary switch to TFIM's Typst style on the
+  author's request. Spike widened to L = 32 (cheap: 45 s for the whole benchmark).

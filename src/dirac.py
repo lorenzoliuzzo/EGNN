@@ -56,6 +56,42 @@ def cg_solve(
     return x
 
 
+def pcg(
+    apply_A: Callable[[torch.Tensor], torch.Tensor],
+    b: torch.Tensor,
+    apply_M: Callable[[torch.Tensor], torch.Tensor] | None = None,
+    rtol: float = 1e-8,
+    max_iter: int = 2000,
+) -> tuple[torch.Tensor, int, list[float]]:
+    """Preconditioned CG for Hermitian positive-definite A and M ~ A^-1, x0 = 0.
+    Stops on the relative residual |r|/|b| (cg_solve's absolute test makes
+    iteration counts depend on the norm of b). Returns (x, iterations, history
+    of |r|/|b|)."""
+    precondition = apply_M if apply_M is not None else (lambda v: v)
+    b_norm = torch.linalg.vector_norm(b).item()
+    x = torch.zeros_like(b)
+    r = b.clone()
+    z = precondition(r)
+    p = z.clone()
+    rz_old = torch.sum(r.conj() * z).real
+    history = []
+
+    for k in range(1, max_iter + 1):
+        ap = apply_A(p)
+        alpha = rz_old / torch.sum(p.conj() * ap).real
+        x = x + alpha * p
+        r = r - alpha * ap
+        history.append(torch.linalg.vector_norm(r).item() / b_norm)
+        if history[-1] < rtol:
+            return x, k, history
+        z = precondition(r)
+        rz_new = torch.sum(r.conj() * z).real
+        p = z + (rz_new / rz_old) * p
+        rz_old = rz_new
+
+    return x, max_iter, history
+
+
 # ---------------------------------------------------------------------------
 # Standalone Wilson-Dirac operator on [Nodes, Color, Spin] fields with a
 # dynamical Yukawa mass from the Higgs magnitude. Used by the vacuum finders.
@@ -120,6 +156,18 @@ def conjugate_gradient(
     max_iter: int = 200,
     tol: float = 1e-6,
 ) -> torch.Tensor:
+    apply_m_dag_m = normal_operator(dirac_op, phi, edge_index, edge_dirs, u_su3, is_fwd)
+    return cg_solve(apply_m_dag_m, psi, tol=tol, max_iter=max_iter)
+
+
+def normal_operator(
+    dirac_op: WilsonDiracOperator,
+    phi: torch.Tensor,
+    edge_index: torch.Tensor,
+    edge_dirs: torch.Tensor,
+    u_su3: torch.Tensor,
+    is_fwd: torch.Tensor,
+) -> Callable[[torch.Tensor], torch.Tensor]:
     def apply_m_dag_m(vec: torch.Tensor) -> torch.Tensor:
         # D^dag = g5 D g5 for the vector-like operator
         d_vec = dirac_op(vec, phi, edge_index, edge_dirs, u_su3, is_fwd)
@@ -127,7 +175,7 @@ def conjugate_gradient(
         d_dag = dirac_op(g5_d, phi, edge_index, edge_dirs, u_su3, is_fwd)
         return g5_spin_last(dirac_op.g5, d_dag)
 
-    return cg_solve(apply_m_dag_m, psi, tol=tol, max_iter=max_iter)
+    return apply_m_dag_m
 
 
 # ---------------------------------------------------------------------------

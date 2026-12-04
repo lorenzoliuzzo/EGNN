@@ -6,3 +6,5 @@ __pycache__/
 # Generated lattice datasets (regenerate with dataset.py)
 sm_dataset/
 data/
+# benchmark ensembles, regenerated on first run
+results/ensembles/
