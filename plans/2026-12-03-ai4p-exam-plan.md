@@ -185,9 +185,12 @@ project blocks in all. D0 is extra, see the note under it.
   electroweak benchmarks into the cache; skeletons `report/summary.typ`, `report/slides.typ`.
   **Done early, 2026-12-04, on request:** `benchmarks/run_all.py` (`--compute`/`--figures`),
   flat `results/numbers.json`, TFIM-style palette and `plot_cg_cost` in `src/plotting.py`,
-  `report/summary.typ` (TFIM's `report/report.typ` template unchanged, on the author's
-  request: single column, 10.5 pt; body on 2 pages, references on page 3 — rows 5–8 must be
-  bought with cuts on D6/D8, not a smaller template) and `report/slides.typ`
+  the summary in two builds of one text, `report/summary_body.typ`: `summary.typ` is
+  TFIM's `report/report.typ` template unchanged (single column, 10.5 pt; 3 pages, the
+  references on page 3) and `summary_2col.typ` is the same template in two columns
+  (2 pages, half of page 2 free for rows 5–8). The author prefers the TFIM single column;
+  which one is sent is decided on D8 — single column needs cuts to fit 2 pages once
+  rows 5–8 are in. Also `report/slides.typ`
   (title + 9 slides, so the 10-slide limit holds even if the title counts), with
   `report/slides_conf.typ` and `report/common.typ` copied from TFIM. Rows 1–4 are written;
   rows 5–8 are claim boxes / placeholder slides. **Left for D1:** rerun the plaquette and
