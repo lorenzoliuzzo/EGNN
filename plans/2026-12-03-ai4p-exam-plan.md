@@ -272,3 +272,8 @@ in row 7 → even-odd baseline in row 5. Rows 1–7 and the exactness table are 
   (rows 5–8: measurement, condition fixed in advance, date) and the dated next steps. The
   two-column build keeps the main text on 2 pages (appendix + references on page 3); the
   single column is 5 pages.
+- 2026-12-04: explanatory diagrams in `report/diagrams.typ` (CeTZ/Fletcher, vector, deck
+  palette), each placed beside the text it explains: Fig. 1 lattice as a graph (Sec. II),
+  Fig. 3 parallel-transport stencil of K and Fig. 4 where the network acts in HMC
+  (Sec. V); the same drawings on slides 2 and 5. CG figure shortened to 2.1 in. Table 1
+  now floats to the top of page 3 above the appendix; the main text still ends on page 2.

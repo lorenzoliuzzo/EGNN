@@ -7,6 +7,7 @@
 // headings, "FIG. 1." captions; the two-column layout follows REVTeX (APS), with
 // full-width figures floated across the page.
 #import "common.typ": num, claim, ink, muted, accent
+#import "diagrams.typ": lattice-diagram, hmc-flow-diagram, stencil-diagram
 
 #let twocol = sys.inputs.at("columns", default: "1") == "2"
 #let base = if twocol { 10pt } else { 11pt }
@@ -153,8 +154,15 @@ with the transported hops
   $ T_(+mu) psi(x) = U_mu (x) psi(x + hat(mu)), quad
     T_(-mu) psi(x) = U_mu^dagger (x - hat(mu)) psi(x - hat(mu)), $
 ]
-are each one round of message passing. The test suite checks their invariance under
-random transformations of the form @eq-gauge.
+are each one round of message passing (@fig-lattice). The test suite checks their
+invariance under random transformations of the form @eq-gauge.
+
+#figure(
+  lattice-diagram(unit: if twocol { 1.05 } else { 1.25 }),
+  caption: [The lattice as a graph: fields on nodes, links $U$ on directed edges. One hop
+    $T_(+mu)$ of @eq-dirac transports $psi(x + hat(mu))$ to $x$; a plaquette $U_p$ is the
+    loop the Wilson action measures.],
+) <fig-lattice>
 
 = An exact sampler, validated <sec-sampler>
 
@@ -198,16 +206,30 @@ $L = 8$ finite volume cuts the low modes off and the cost barely moves.
 
 = A learned preconditioner <sec-precond>
 
-The network $K$ is a stack of parallel-transport convolutions @lehner2023,
+The network $K$ is a stack of parallel-transport convolutions @lehner2023 (@fig-stencil),
 $ (K psi)(x) = sum_p W_p U_p (x) psi(x + p), $ <eq-ptc>
-over paths $p$ of length $<= 2$ with learned spin matrices $W_p$. It is linear in $psi$
+over paths $p$ of length $<= 2$ with learned spin matrices $W_p$.
+
+#figure(
+  stencil-diagram(unit: if twocol { 0.72 } else { 0.8 }),
+  caption: [One layer of $K$, @eq-ptc, around $x$: straight paths (accent) and the two
+    corner paths to each diagonal site, each with its own $W_p$ and transport $U_p$.],
+) <fig-stencil>
+ It is linear in $psi$
 and gauge-equivariant by construction. Preconditioned CG uses $M = K K^dagger$, Hermitian
 positive definite for any weights, trained to make $M D^dagger D$ close to the identity on
 random vectors. Since $M$ changes how fast CG converges and never what it converges to,
-the HMC ensemble stays exact. This is the setting of Calì et al. @cali2023, rebuilt on the
+the HMC ensemble stays exact (@fig-flow). This is the setting of Calì et al. @cali2023, rebuilt on the
 graph operators of @sec-graph. The ablation replaces $U_p$ in @eq-ptc by the identity: a
 plain convolutional network with the same weights, which tests whether the gauge
 structure, rather than the capacity, makes the difference @favoni2022.
+
+#figure(
+  hmc-flow-diagram(size: if twocol { 0.85em } else { 0.9em }),
+  caption: [Where the network acts in one HMC trajectory: it preconditions the solve
+    inside the force, while the accept/reject step uses the action alone, so the chain
+    stays exact.],
+) <fig-flow>
 
 = Results and next steps <sec-results>
 

@@ -2,6 +2,7 @@
 // Build from the repository root: typst compile --root . report/slides.typ
 #import "slides_conf.typ": *
 #import "common.typ": num, claim
+#import "diagrams.typ": lattice-diagram, hmc-flow-diagram, stencil-diagram
 
 #show: bamboo-theme.with(
   title: [Gauge-Equivariant Message Passing for Lattice Gauge Theory],
@@ -24,6 +25,7 @@
     - Wilson action and Wilson–Dirac operator are each *one round of message passing*
   ],
   [
+    #align(center, lattice-diagram(unit: 2.0))
     #claim(1)[Every operator is gauge-equivariant by construction; the test suite checks it
     under random transformations.]
     #text(size: 0.8em, fill: muted)[Same algebra, learned observables: Rayat, Li & Chern 2026.
@@ -60,8 +62,10 @@
     - parallel-transport convolutions, paths of length $<= 2$
     - $M = K K^dagger$: Hermitian positive definite for any weights
     - trained so that $M D^dagger D approx 1$
+    #align(center, stencil-diagram(unit: 1.3))
   ],
   [
+    #align(center, hmc-flow-diagram(size: 0.85em))
     #block(inset: (x: 0.8em, y: 0.6em), stroke: (left: 2pt + accent),
       fill: rgb("#F7F1EC"))[$M$ changes *how fast* CG converges, never *what* it
       converges to: the HMC ensemble stays exact.]

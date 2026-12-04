@@ -211,7 +211,7 @@ GRID = "#E8EDE9"
 # summary: one column of a two-column A4 page; slides are 16:9
 FIGSIZES = {
     "report": (3.3, 2.3),
-    "report-wide": (6.9, 2.5),
+    "report-wide": (6.9, 2.1),
     "slide": (9.0, 4.4),
 }
 _FONT_SIZES = {"report": 8.0, "report-wide": 8.0, "slide": 17.0}
