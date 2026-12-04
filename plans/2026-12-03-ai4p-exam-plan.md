@@ -236,6 +236,10 @@ summary cites nothing that is not there. my-brain's `papers.yml` (29 entries, al
 - [x] add `cali2023` (PRD 107 034508, arXiv:2208.02728) · verified 2026-12-03
 - [ ] confirm `lehner2023` = PRD 108 034503, arXiv:2302.05419 · verified 2026-12-03; gain figure unverified
 - [ ] add `lehner2023pooling` (arXiv:2304.10438), `sun2025` (arXiv:2509.10378), `pfahler2026` (arXiv:2602.23840): authors/venues to check
+- [x] every claim in the summary cited (2026-12-04): 11 entries added — gattringer2010,
+  schwinger1962, hestenes1952, saad2003, navas2024 (PDG), anderson1999 (LAPACK), gilmer2017,
+  bronstein2021, paszke2019, fey2019, kingma2015 — each DOI checked against Crossref and
+  each arXiv id against arXiv; `madras1988` confirmed (the windowing is in that paper)
 - [ ] recheck the other 17 rescued entries (DOIs) before D8
 
 ## If behind, cut in this order
@@ -263,3 +267,8 @@ in row 7 → even-odd baseline in row 5. Rows 1–7 and the exactness table are 
   author's request. Spike widened to L = 32 (cheap: 45 s for the whole benchmark).
 - 2026-12-04: on request, the summary (two columns) and slides built in TFIM's style and
   filled through row 4; most of D1 is done, only the July benchmark reruns remain.
+- 2026-12-04: summary on the latest TFIM template (d3-statics). On request: every claim
+  cited, methods moved to an appendix, and Sec. VI "Results and next steps" with Table 1
+  (rows 5–8: measurement, condition fixed in advance, date) and the dated next steps. The
+  two-column build keeps the main text on 2 pages (appendix + references on page 3); the
+  single column is 5 pages.
