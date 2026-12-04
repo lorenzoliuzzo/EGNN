@@ -194,3 +194,104 @@ def generate_sm_report(history: dict, out_dict: dict, u_dict: dict,
     plot_gauge_topology(u_dict, folder)
     plot_higgs_phase_map(out_dict, L, dims, folder)
     print(f"--- Dashboard Updated at Epoch {epoch} ---")
+
+
+# ---------------------------------------------------------------------------
+# Exam figures: the style of ~/projects/tfim/src/core/plotting.py, so figures,
+# slides and the summary share one palette (the deck's colours) and one look.
+# Figures read only results/, never recompute.
+# ---------------------------------------------------------------------------
+
+INK = "#1B1F1C"
+MUTED = "#6E7A70"
+RULE = "#D3DCD5"
+ACCENT = "#B4552F"
+GRID = "#E8EDE9"
+
+# summary: one column of a two-column A4 page; slides are 16:9
+FIGSIZES = {
+    "report": (3.3, 2.3),
+    "report-wide": (6.9, 2.5),
+    "slide": (9.0, 4.4),
+}
+_FONT_SIZES = {"report": 8.0, "report-wide": 8.0, "slide": 17.0}
+
+# lattice size L from 8 to 32 on a log scale; light ends left out for contrast on white
+_L_RANGE = (8, 32)
+_L_SPAN = (0.05, 0.80)
+
+
+def setup_style(kind: str = "report") -> None:
+    import matplotlib as mpl
+    size = _FONT_SIZES[kind]
+    report = kind.startswith("report")
+    mpl.rcParams.update({
+        "figure.dpi": 150, "savefig.dpi": 200, "savefig.bbox": "tight",
+        "savefig.pad_inches": 0.03,
+        "font.size": size, "axes.titlesize": size, "axes.labelsize": size,
+        "legend.fontsize": size * 0.85,
+        "xtick.labelsize": size * 0.9, "ytick.labelsize": size * 0.9,
+        "axes.edgecolor": INK, "axes.labelcolor": INK, "text.color": INK,
+        "xtick.color": INK, "ytick.color": INK,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.6,
+        "lines.linewidth": 1.5 if report else 2.4,
+        "lines.markersize": 4 if report else 7,
+        "legend.frameon": False,
+        "mathtext.fontset": "stix", "font.family": "STIXGeneral", "pdf.fonttype": 42,
+    })
+
+
+def figure(kind: str = "report", nrows: int = 1, ncols: int = 1, **kwargs) -> tuple:
+    setup_style(kind)
+    kwargs.setdefault("figsize", FIGSIZES[kind])
+    kwargs.setdefault("layout", "constrained")
+    return plt.subplots(nrows, ncols, **kwargs)
+
+
+def color_for_l(L: int) -> tuple:
+    import matplotlib as mpl
+    lo, hi = (np.log2(v) for v in _L_RANGE)
+    t = min(max((np.log2(L) - lo) / (hi - lo), 0.0), 1.0)
+    return mpl.colormaps["viridis"](_L_SPAN[0] + t * (_L_SPAN[1] - _L_SPAN[0]))
+
+
+def panel_label(ax: plt.Axes, label: str) -> None:
+    ax.text(-0.02, 1.02, f"({label})", transform=ax.transAxes, ha="right", va="bottom",
+            fontweight="bold")
+
+
+def plot_cg_cost(results_dir: Path, plots_dir: Path, kind: str = "report") -> Path:
+    """Row 4: CG iterations and cond(D^dag D) against m0, median and range over
+    the configurations of each volume (benchmarks/cg_cost.py)."""
+    data = np.load(results_dir / "cg_cost.npz")
+    fig, (ax_it, ax_k) = figure("report-wide" if kind == "report" else kind, 1, 2)
+    for L in np.unique(data["L"]):
+        color = color_for_l(int(L))
+        sel = data["L"] == L
+        masses = np.unique(data["m0"][sel])[::-1]
+        for ax, key in ((ax_it, "iterations"), (ax_k, "condition")):
+            per_m = [data[key][sel & (data["m0"] == m)] for m in masses]
+            if np.isnan(per_m[0]).all():
+                continue
+            med = np.array([np.median(v) for v in per_m])
+            lo = np.array([v.min() for v in per_m])
+            hi = np.array([v.max() for v in per_m])
+            ax.fill_between(masses, lo, hi, color=color, alpha=0.18, lw=0)
+            ax.plot(masses, med, "o-", color=color, label=f"$L = {int(L)}$")
+    ax_it.set_xlabel(r"bare mass $m_0$")
+    ax_it.set_ylabel("CG iterations to $10^{-8}$")
+    ax_k.set_xlabel(r"bare mass $m_0$")
+    ax_k.set_ylabel(r"cond$(D^\dagger D)$")
+    ax_k.set_yscale("log")
+    for ax in (ax_it, ax_k):
+        ax.invert_xaxis()
+    ax_it.legend()
+    ax_k.legend()
+    panel_label(ax_it, "a")
+    panel_label(ax_k, "b")
+    plots_dir.mkdir(exist_ok=True)
+    out = plots_dir / ("cg_cost.pdf" if kind == "report" else "cg_cost_slide.pdf")
+    fig.savefig(out)
+    plt.close(fig)
+    return out

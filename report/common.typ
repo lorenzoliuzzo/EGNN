@@ -1,0 +1,39 @@
+// Shared by the report and the deck: numbers from the code, and the drafting marks.
+// Compile from the repository root with `--root .` so the paths below resolve.
+
+// Copied from ~/projects/tfim/report/common.typ; only this import path differs.
+#import "slides_conf.typ": ink, muted, accent, rule-color
+
+#let numbers = json("../results/numbers.json")
+
+// Decimal places that show the uncertainty to one significant figure.
+#let _places(err) = calc.max(0, -calc.floor(calc.log(err, base: 10)))
+
+#let _fixed(x, places) = {
+  let s = str(calc.round(x, digits: places))
+  if places == 0 { return s }
+  let parts = s.split(".")
+  let decimals = if parts.len() > 1 { parts.at(1) } else { "" }
+  parts.at(0) + "." + decimals + "0" * (places - decimals.len())
+}
+
+// `num("statics.hc_inflection.open.N16")` prints 0.91 ± 0.02; a bare number prints with
+// `digits` places. A key missing from numbers.json fails the build (and the test).
+#let num(key, digits: 3) = {
+  let v = numbers.at(key)
+  if type(v) == dictionary {
+    let p = _places(v.err)
+    $#_fixed(v.value, p) plus.minus #_fixed(v.err, p)$
+  } else {
+    $#_fixed(v, digits)$
+  }
+}
+
+// While drafting, each section opens with its storyboard claim in a box; the final text
+// states the claim in its first sentence and the box goes.
+#let claim(row, body) = block(
+  width: 100%,
+  inset: (x: 0.8em, y: 0.6em),
+  stroke: (left: 2pt + accent),
+  fill: rgb("#F7F1EC"),
+)[#text(fill: accent, weight: "bold", size: 0.85em)[Row #row] #h(0.4em) #body]

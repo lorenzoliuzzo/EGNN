@@ -183,6 +183,14 @@ project blocks in all. D0 is extra, see the note under it.
   block, freed if the form went out on D0) — `results/` cache, `numbers.json`,
   `benchmarks/run_all.py`, one palette for figures and slides; re-run the plaquette and
   electroweak benchmarks into the cache; skeletons `report/summary.typ`, `report/slides.typ`.
+  **Done early, 2026-12-04, on request:** `benchmarks/run_all.py` (`--compute`/`--figures`),
+  flat `results/numbers.json`, TFIM-style palette and `plot_cg_cost` in `src/plotting.py`,
+  `report/summary.typ` (A4, **two columns**, exactly 2 pages) and `report/slides.typ`
+  (title + 9 slides, so the 10-slide limit holds even if the title counts), with
+  `report/slides_conf.typ` and `report/common.typ` copied from TFIM. Rows 1–4 are written;
+  rows 5–8 are claim boxes / placeholder slides. **Left for D1:** rerun the plaquette and
+  electroweak benchmarks into `results/`, which replaces the `quoted.*` keys (July roadmap
+  values) in `run_all.py`; update the roadmap's Phase 4 entries.
   **Style (author's request, 2026-12-04): reuse the other projects' styles, not EGNN's own
   `report/conf.typ`.** All three decks descend from one "bamboo" Touying template; take
   TFIM's, the newest: `presentation/presentation_conf.typ` (theme + palette `ink #1B1F1C`,
@@ -245,3 +253,5 @@ in row 7 → even-odd baseline in row 5. Rows 1–7 and the exactness table are 
 - 2026-12-04: D0 run. Rescue, decisions, spike (go) and write-up done; form drafted but not
   sent (examiners unknown). D1's slides and summary switch to TFIM's Typst style on the
   author's request. Spike widened to L = 32 (cheap: 45 s for the whole benchmark).
+- 2026-12-04: on request, the summary (two columns) and slides built in TFIM's style and
+  filled through row 4; most of D1 is done, only the July benchmark reruns remain.

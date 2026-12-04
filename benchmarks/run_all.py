@@ -1,0 +1,76 @@
+"""Exam pipeline entry point, after ~/projects/tfim/run_all.py.
+  --compute  rerun the measurements into results/ (cg_cost: ~45 s on CPU)
+  --figures  rebuild results/numbers.json and every exam figure from results/ only
+With no flag, --figures."""
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).parent.parent))
+
+import numpy as np  # noqa: E402
+
+from src.plotting import plot_cg_cost  # noqa: E402
+
+ROOT = Path(__file__).parent.parent
+RESULTS = ROOT / "results"
+PLOTS = ROOT / "plots"
+
+# Validation numbers measured in July and recorded in
+# plans/2026-07-31-lattice-sm-roadmap.md, not yet rerun into results/. D1 reruns
+# their benchmarks and replaces this block; until then the summary prints them
+# from here, under keys that say where they come from.
+QUOTED = {
+    "u1_plaquette_b1": {"value": 0.4405, "err": 0.0052},       # hmc_plaquette_scan.py
+    "u1_plaquette_b1_exact": 0.4464,
+    "u1_max_dev_sigma": 1.6,
+    "su2_plaquette_b05": {"value": 0.1257, "err": 0.0030},     # strong coupling, 3D 4^3
+    "su3_string_tension": {"value": 0.833, "err": 0.140},      # qcd_observables.py
+    "su3_string_tension_exact": 0.860,
+    "ew_rho": {"value": 1.0026, "err": 0.0026},                # electroweak_masses.py
+    "ew_mw_over_mz": 0.9141,
+    "ew_cos_theta_w": 0.9129,
+}
+
+
+def cg_numbers() -> dict:
+    data = np.load(RESULTS / "cg_cost.npz")
+    out = {}
+    for L in np.unique(data["L"]):
+        for m0 in np.unique(data["m0"]):
+            sel = (data["L"] == L) & (data["m0"] == m0)
+            tag = f"L{int(L)}.m{m0:+.2f}"
+            out[f"{tag}.iters_median"] = float(np.median(data["iterations"][sel]))
+            out[f"{tag}.iters_min"] = float(data["iterations"][sel].min())
+            out[f"{tag}.iters_max"] = float(data["iterations"][sel].max())
+            if not np.isnan(data["condition"][sel]).all():
+                out[f"{tag}.cond_max"] = float(data["condition"][sel].max())
+    heavy, light = out["L32.m+0.50.iters_median"], out["L32.m-0.20.iters_median"]
+    out["L32.growth"] = light / heavy
+    return out
+
+
+def figures() -> None:
+    # flat dotted keys, the form report/common.typ's num() looks up
+    numbers = {f"cg.{k}": v for k, v in cg_numbers().items()}
+    numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
+    (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
+    for kind in ("report", "slide"):
+        print(plot_cg_cost(RESULTS, PLOTS, kind))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--compute", action="store_true")
+    parser.add_argument("--figures", action="store_true")
+    args = parser.parse_args()
+    if args.compute:
+        from benchmarks import cg_cost
+        cg_cost.main()
+    if args.figures or not args.compute:
+        figures()
+
+
+if __name__ == "__main__":
+    main()
