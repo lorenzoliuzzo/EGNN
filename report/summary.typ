@@ -1,37 +1,34 @@
 // The 2-page summary for the examiners (only the first two pages are read).
-// Style: ~/projects/tfim/report/report.typ, set in two columns.
+// Template: ~/projects/tfim/report/report.typ, unchanged.
 // Build from the repository root: typst compile --root . report/summary.typ
 #import "common.typ": num, claim, ink, muted, accent
 
 #set document(
-  title: "Gauge-equivariant message passing for lattice gauge theory",
+  title: "Gauge-Equivariant Message Passing for Lattice Gauge Theory",
   author: "Lorenzo Liuzzo",
 )
-#set page(paper: "a4", margin: (x: 1.6cm, y: 1.7cm), columns: 2, numbering: "1")
-#set columns(gutter: 0.7cm)
-#set text(font: "Libertinus Serif", size: 9.5pt, fill: ink)
-#set par(justify: true, leading: 0.55em, spacing: 0.75em)
-#set heading(numbering: "1")
-#show heading: set text(fill: ink, size: 10.5pt)
-#show heading: set block(above: 1em, below: 0.6em)
-#show figure.caption: set text(size: 8.5pt)
+#set page(paper: "a4", margin: (x: 2.2cm, y: 2.4cm), numbering: "1")
+#set text(font: "Libertinus Serif", size: 10.5pt, fill: ink)
+#set par(justify: true, leading: 0.6em)
+#set heading(numbering: "1.1")
+#show heading: set text(fill: ink)
+#show figure.caption: set text(size: 9pt)
 #set math.equation(numbering: "(1)")
 
-#place(top + center, float: true, scope: "parent")[
-  #text(size: 15pt, weight: "bold")[Gauge-Equivariant Message Passing for Lattice Gauge Theory]
-  #v(0.15em)
-  #text(size: 11pt)[an exact sampler, and a learned solver that cannot bias it]
-  #v(0.4em)
-  #text(fill: muted)[Lorenzo Liuzzo · AI Models for Physics · code: #link("https://github.com/lorenzoliuzzo/EGNN")[github.com/lorenzoliuzzo/EGNN]]
-  #v(0.5em)
-  #block(width: 88%)[#set align(left)
-    *Guiding question.* Can a gauge-equivariant network make an exact lattice simulation
-    cheaper without changing what it samples? We build lattice gauge theory as message
-    passing on a graph, validate an exact Hybrid Monte Carlo sampler on it, and train a
-    gauge-equivariant network to precondition the Dirac solve that dominates the cost
-    with fermions.]
+#align(center)[
+  #text(size: 17pt, weight: "bold")[Gauge-Equivariant Message Passing for Lattice Gauge Theory]
+  #v(0.2em)
+  #text(size: 12pt)[an exact sampler, and a learned solver that cannot bias it]
   #v(0.6em)
+  #text(fill: muted)[Lorenzo Liuzzo · AI Models for Physics]
 ]
+
+#v(1em)
+*Guiding question.* Can a gauge-equivariant network make an exact lattice simulation
+cheaper without changing what it samples? We build lattice gauge theory as message
+passing on a graph, validate an exact Hybrid Monte Carlo sampler on it, and train a
+gauge-equivariant network to precondition the Dirac solve that dominates the cost with
+fermions. Code: #link("https://github.com/lorenzoliuzzo/EGNN")[github.com/lorenzoliuzzo/EGNN].
 
 = Lattice gauge theory as a graph
 #claim(1)[On a lattice graph, message passing along links is parallel transport, so every
@@ -84,8 +81,6 @@ mass. At $L = 8$ finite volume cuts the low modes off and the cost barely moves.
 
 #figure(
   image("../plots/cg_cost.pdf", width: 100%),
-  scope: "parent",
-  placement: auto,
   caption: [The solve gets expensive toward criticality. (a) CG iterations to a relative
     residual $10^(-8)$, median and range over three quenched configurations per volume;
     (b) the condition number of $D^dagger D$ from a dense eigensolve ($L <= 16$).
@@ -120,5 +115,4 @@ term is not an exactly gauge-invariant chiral theory, so quantitative claims res
 vector-like sectors; flows @kanwar2020 were set aside because their scaling to large
 volumes is unresolved @abbott2022scaling.
 
-#set text(size: 8pt)
 #bibliography("refs.bib", title: [References], style: "american-physics-society")
