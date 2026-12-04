@@ -1,0 +1,209 @@
+# AI Models for Physics exam project — plan
+
+**Status:** planned 2026-12-03, nothing started · D0 is Fri 4 Dec · **Last updated:** 2026-12-03
+
+Living plan, same method as `~/projects/tfim/PLAN.md`: tick boxes as days finish, move dates
+when they slip, log every change of scope or date in the change log at the bottom. Numbers in
+this file come from runs we actually did (see `CLAUDE.md`); the ones marked *(spike)* are
+from a 30-second timing check on 2026-12-03 and get re-measured on D0.
+
+- **Course:** AI Models for Physics. Individual project + oral. Calendar placement is owned by
+  the study-plan session (`~/plans/study/`); this file names the blocks, it does not edit them.
+- **Deadlines:** proposal form **accepted** ≥ 3 weeks before the oral → by **22 Dec** (send it
+  early, acceptance takes time); 2-page English summary + code by **9 Jan**; oral **12 Jan**
+  (fallbacks 29 Jan, 16 Feb). Talk: ≤ 10 slides, ~10 min, then code discussion and lab
+  questions; whiteboard on 1–2 of the 10 course topics.
+- **Working title:** *Gauge-equivariant message passing for lattice gauge theory: an exact
+  sampler, and a learned solver that cannot bias it.*
+
+## The guiding question
+
+*Can a gauge-equivariant network make an exact lattice simulation cheaper without touching what
+it samples?* The physics core (links on edges, parallel transport = message passing, manifold
+HMC, validated observables) already exists and is the "physics model" half. The AI half the
+course grades is missing: Phase 4 chose "physics-first", where nothing is trained. The research
+briefs of 2–3 Aug (`research/2026-08-0*.md`) point at the one learned component with a clean
+correctness story: **a learned preconditioner for the Wilson-Dirac CG solve.** A preconditioner
+changes how fast CG converges, never what it converges to, so the HMC ensemble stays exact.
+
+Why this and not the alternatives:
+- *Flows* (`src/main.py`): the flow brief recommends retiring them as a training target (no
+  accept/reject, wrong variable, unvalidated AMP+complex numerics). Not revived for the exam.
+- *L-CNN-style regression of Wilson loops*: cheap and on-topic (CNN vs equivariant CNN), but it
+  learns something we compute exactly. Kept only as an **extra** ablation row if time is left.
+- *4D SU(3)*: Rayat et al. (arXiv:2604.20797) are already there; out of budget anyway.
+
+Prior art this sits on (verified 2026-12-03 by search, abstracts only):
+- Calì, Hackett, Lin, Shanahan, Xiao, *Neural-network preconditioners for solving the Dirac
+  equation in lattice gauge theory*, PRD 107, 034508 (2023), arXiv:2208.02728. **2D U(1)
+  two-flavour Schwinger model near criticality**; beats unpreconditioned, even-odd and
+  incomplete-Cholesky CG; networks trained on small volumes transfer to much larger ones.
+  This is the setting we reproduce, at our scale, with our gauge-equivariant layers.
+- Lehner & Wettig, *Gauge-equivariant neural networks as preconditioners in lattice QCD*,
+  PRD 108, 034503 (2023), arXiv:2302.05419: gauge-equivariant multigrid-style preconditioners;
+  little retraining across configurations. The brief's "gain of 40" figure was **not**
+  confirmed from the abstract: check the paper before quoting it.
+- Follow-ups to cite, not reproduce: Lehner & Wettig pooling layers (arXiv:2304.10438); Sun,
+  Eswar, Lin, matrix-free neural preconditioner (arXiv:2509.10378); Pfahler, Knüttel, Lehner,
+  Wettig (arXiv:2602.23840, Lattice 2025).
+
+## The model (what D2 builds)
+
+- **Physics:** 2D U(1), Wilson gauge action, Wilson-Dirac operator `D(m0)`. The repo's 4-spin
+  chiral gammas with only `gamma_1, gamma_2` active are a reducible representation: two
+  degenerate 2-component Dirac fermions, i.e. the two-flavour Schwinger model, with
+  `D^dag = g5 D g5` intact (g5 anticommutes with both). Solve the normal equation
+  `A x = b`, `A = D^dag D` (HPD), as the pseudofermion force does.
+- **Network K:** gauge-equivariant linear layers on the lattice graph, the parallel-transport
+  convolution of Lehner & Wettig: `(K psi)(x) = sum_p W_p U_p(x) psi(x + p)` over paths `p` of
+  length ≤ 2, `W_p` learned 4×4 spin matrices, `U_p` the transported link product. Linear in
+  `psi`, so it is a valid preconditioner; equivariant by construction (the test pins it).
+- **Preconditioner:** `M = K K^dag`, HPD by construction, so plain PCG applies.
+- **Loss:** `|| K K^dag A v - v ||^2` over random `v` (cheap, unsupervised). D0 reading task:
+  check which loss Calì et al. use (they may weight low modes) and switch if theirs is better.
+- **Ablation (the course's "inductive bias" point):** the same layer count with `U_p` replaced by
+  the identity (a plain CNN on the field components). Trained on the same configurations, it
+  is not equivariant; evaluate both on gauge-transformed test configurations.
+
+## Compute budget: measure with as little compute as possible
+
+| item | cost | rule |
+|---|---|---|
+| pure-gauge U(1) HMC | 3–5 ms/trajectory at 8², 16² on 4 CPU threads *(spike)* | generate each ensemble once, cache to `results/ensembles/`, never regenerate in a figure run |
+| CG solve | to be measured on D0 | primary metric is **iteration count** (hardware-free, deterministic for fixed seeds); wall time only in the cost-accounting row |
+| training K | target ≤ 5 min CPU per model | train at L = 8 only; transfer to 16², 32² without retraining |
+| test suite | 55 tests, 9.8 s *(2026-12-03)* | stays under 30 s; every new module gets CPU tests on 4×4 |
+
+- Everything on CPU (`CUDA_VISIBLE_DEVICES=`). The GPU is shared (user trains CNNs); use it only
+  if a training run blows the 5-minute budget, after `nvidia-smi`.
+- Each experiment writes `results/<name>.npz` + JSON sidecar (params, git commit, wall time);
+  figures read only `results/`. `benchmarks/run_all.py --compute | --figures`, as in TFIM, so
+  restyling never recomputes.
+- Every number in the summary and slides comes from `results/numbers.json`; Typst reads it with
+  `json(...)`.
+- Sizes: train on ~20 configurations at L = 8, test on 10 held-out configurations per volume,
+  3–5 masses near criticality. Errors: jackknife over test configurations.
+
+## How the summary and slides are built
+
+Written alongside the code, not after the freeze. Each storyboard row = one claim, one figure,
+one summary sentence, one slide. Every code day ends with a 20-minute write-up: the caption
+and the result sentence go into `report/summary.typ`, the figure onto its slide.
+
+Rules (checked on D8): each figure makes one claim and its title says it; every number from
+`numbers.json`; every number has an error bar or a reason it has none; background only if a
+later row uses it; the 2-page limit is hard (only the first two pages are read).
+
+## Storyboard
+
+| # | Claim (slide title / caption opener) | Figure | Source | Day | |
+|---|---|---|---|---|---|
+| 1 | On a lattice graph, message passing along links is parallel transport, so every operator is gauge-equivariant by construction | lattice/graph diagram + gauge-violation error ~1e-6 under random transforms | existing tests (`test_actions.py`) | D1 | core |
+| 2 | The sampler is exact: 2D U(1) plaquette matches I1/I0 across β | ⟨P⟩(β) vs exact, residuals in σ | `benchmarks/hmc_plaquette_scan.py` → cache | D1 | core |
+| 3 | The same graph carries the electroweak sector: massless photon, ρ = 1.0026(26), M_W/M_Z = cos θ_W | one table, no new figure | roadmap numbers, re-run into cache | D1 | core |
+| 4 | With fermions, the CG solve is the bottleneck and it diverges as m0 approaches criticality | CG iterations vs m0, L = 8/16/32 | new `benchmarks/cg_cost.py` | D0 | core |
+| 5 | A gauge-equivariant network learns a preconditioner that cuts the iterations by X× | iterations vs m0: CG, even-odd (if cheap), learned PCG | new `benchmarks/learned_preconditioner.py` | D3 | core |
+| 6 | Equivariance is what makes it generalize: the plain CNN loses its gain on gauge-rotated configurations; ours cannot | iterations on original vs gauge-transformed test sets, both models | same | D3 | core |
+| 7 | Trained at L = 8, it transfers to L = 16, 32 without retraining | gain vs L | same | D4 | core |
+| 8 | Exactness is untouched: solutions and pseudofermion action agree to solver tolerance; ensemble observables unchanged | residual table (+ ⟨P⟩, condensate with/without M if dynamical HMC is affordable) | `test_` + benchmark | D4 | core (table) / extra (HMC) |
+| 9 | Honest cost: training pays off after N solves | wall-time break-even | cost accounting | D5 | extra |
+| 10 | (Ablation) L-CNN-style regression of Wilson loops: equivariant vs CNN | test error vs gauge rotation | new | — | cut |
+
+Slides (10): title · 1 · 2+3 (one slide) · 4 · model (how K and M are built) · 5 · 6 · 7 · 8
+(+9 if done) · conclusion/outlook. Backups: Rayat et al. delta, flow-retirement reasoning,
+Nielsen-Ninomiya caveat of the electroweak transport.
+
+2-page summary outline: title + 3-line abstract · Setup (rows 1–3, one paragraph) · Problem
+(row 4) · Method (K, M, loss, ablation) · Results (one 2-panel figure for rows 5–6, one for
+row 7, table for row 8) · Conclusion + repo link.
+
+## Days
+
+Calendar blocks are the study plan's (`~/plans/study/2026-12.toml`, `2027-01.toml`): 26.5 h of
+project blocks in all. D0 is extra, see the note under it.
+
+- [ ] **D0 — rescue, decide, form, feasibility spike** (Fri 4 Dec, 2.5 h)
+  4 Dec is already full (DIP 09:00 3 h, QC D2 12:00 1 h + 14:30 3.5 h = 7.5 of the 8 h budget). Either an
+  evening slot or take it from QC D2's figure-pipeline block; ask the plan session to place it.
+  - [ ] *Rescue (30 min).* The stale worktree `.claude/worktrees/elastic-clarke-c0f13c` holds the
+    only copies of `report/refs.bib` (18 entries), the rewritten `report/report.typ` (new intro,
+    Related Work, manifold-HMC section, 2026-08-03) and three briefs
+    (`research/2026-08-02-gauge-equivariant-gnn-prior-art.md`,
+    `2026-08-03-lcnn-architecture-line.md`, `2026-08-03-flow-based-sampling-line.md`). Diff it
+    against `main`, bring everything wanted onto a branch `exam/ai4p`, commit. Also look at
+    `happy-austin` and `kind-jemison` (`2026-08-03-quantum-computing-scoping.md`) before any
+    worktree is pruned.
+  - [ ] *Decide (15 min).* (a) EGNN, not TFIM, is the AI4P project: TFIM is the QC project
+    (`~/plans/exams/ai-models-for-physics.toml` still lists both). (b) The learned
+    preconditioner is the AI component. (c) The flow pipeline is retired for the exam (roadmap
+    Phase 4 open item closed).
+  - [ ] *Form (45 min).* Get the official AI4P form; draft it in Typst after
+    `~/projects/tfim/forms/form_quantum_computing.typ`: title, objective in 3 lines, method,
+    data (self-generated ensembles, no external dataset), expected results (rows 4–7). Send as
+    soon as it is filled: the calendar's 15 Dec leaves only 7 days for acceptance.
+  - [ ] *Spike (45 min, compute ≤ 10 min).* `cg_solve` (`src/dirac.py:33`) stops on an
+    **absolute** residual and does not return an iteration count: add a `pcg(apply_A, b,
+    apply_M=None, rtol)` that uses a relative residual and returns `(x, n_iter, residuals)`,
+    with tests (identity M = plain CG; solution matches a dense solve on 4×4). Then
+    `benchmarks/cg_cost.py`: iterations vs m0 on 3 cached configs at L = 8, 16 (β = 2.0),
+    find the mass window where iterations blow up. This fixes rows 4–7's parameters and tells
+    us whether the gains will be visible at our sizes. **If not, stop and rethink before D2.**
+  - [ ] *Write-up (15 min).* Row 4 caption sentence; this file's Status line and change log;
+    the roadmap's Phase 4 entries.
+- [ ] **D1 — pipeline and the validated core, rows 1–3** (Tue 15 Dec, 2 h; the calendar's form
+  block, freed if the form went out on D0) — `results/` cache, `numbers.json`,
+  `benchmarks/run_all.py`, one palette for figures and slides; re-run the plaquette and
+  electroweak benchmarks into the cache; skeletons `report/summary.typ`, `report/slides.typ`
+  (reuse `report/conf.typ`).
+- [ ] **D2 — the model** (Wed 16 Dec, 2 h) — `src/preconditioner.py`: transport-convolution
+  layer, `K`, `M = K K^dag`, loss. Tests: K is gauge-equivariant; M is HPD; PCG with M reaches
+  the same x as CG to tolerance; the plain-CNN variant is *not* equivariant.
+- [ ] **D3 — train and measure, rows 5–6** (Mon 21 Dec, 3.5 h) — train at L = 8 (≤ 5 min), sweep
+  m0, the ablation on gauge-rotated test sets. Write-up rows 5–6.
+- [ ] **D4 — transfer and exactness, rows 7–8** (Tue 22 Dec, 2.5 h) — L = 16, 32 without
+  retraining; the exactness table. Decide whether dynamical-fermion HMC in 2D is affordable
+  for the observable check (time 10 trajectories first).
+- [ ] **D5 — cost, freeze** (Sun 27 Dec, 3 h) — row 9 if time; contact sheet of all figures;
+  **code freeze**.
+- [ ] **D6 — summary draft** (Tue 29 Dec, 3 h) — full 2-page draft from the write-ups.
+- [ ] **D7 — code for the examiners** (Thu 31 Dec, 2.5 h) — README "reproduce in N minutes",
+  `run_all.py` from an empty `results/` timed end to end, ruff + tests green, merge into `main`
+  via PR.
+- [ ] **D8 — summary final** (Mon 4 Jan, 4 h) — humanizer pass, numbers check; **send summary +
+  repo link on 7 Jan** (2 days of slack before the 9 Jan deadline).
+- [ ] **D9 — slides** (Wed 6 Jan, 4 h) — 10 slides + speaker notes; a one-page map of the code
+  for the discussion (which file does what, the three layout contracts).
+- [ ] **Rehearsals** in the 9–10 Jan mock blocks: talk timed to 10 min, then code questions.
+
+## References (one source of truth: `report/refs.bib`)
+
+Rule: an entry enters `refs.bib` only with a DOI or arXiv id checked against the paper; the
+summary cites nothing that is not there. my-brain's `papers.yml` (29 entries, all
+`unverified: true`, branch `notes/egnn-path`) is synced from `refs.bib` after D8, not before.
+
+- [ ] rescue `refs.bib` (D0)
+- [ ] add `cali2023` (PRD 107 034508, arXiv:2208.02728) · verified 2026-12-03
+- [ ] confirm `lehner2023` = PRD 108 034503, arXiv:2302.05419 · verified 2026-12-03; gain figure unverified
+- [ ] add `lehner2023pooling` (arXiv:2304.10438), `sun2025` (arXiv:2509.10378), `pfahler2026` (arXiv:2602.23840): authors/venues to check
+- [ ] recheck the other 17 rescued entries (DOIs) before D8
+
+## If behind, cut in this order
+
+Row 10 (already cut) → row 9 → the dynamical-HMC half of row 8 (keep the solver table) → L = 32
+in row 7 → even-odd baseline in row 5. Rows 1–7 and the exactness table are the floor.
+
+## Open questions
+
+- The official AI4P proposal form: not found on disk on 2026-12-03.
+- Does the gain show at L ≤ 32 with our mass window? D0's spike answers it; if not, fall back to
+  row 10 (L-CNN regression ablation) as the AI component, which is cheap and certain.
+- my-brain EGNN notes: this plan exercises `krylov-methods-and-conjugate-gradient`,
+  `learned-solvers-for-lattice-qcd`, `equivariance-and-inductive-bias`,
+  `gauge-equivariant-networks`; repoint their `EGNN lab:` verify items at the new benchmarks
+  once they exist. Writing the notes is not on this plan's critical path.
+
+## Change log
+
+- 2026-12-03: plan created from the repo state (55 tests green in 9.8 s, ruff clean), the three
+  Aug briefs, the study calendar's AI4P blocks, and a search confirming Calì et al. and
+  Lehner & Wettig.
