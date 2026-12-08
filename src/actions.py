@@ -181,9 +181,45 @@ def pseudofermion_action(
     return torch.mean(torch.real(action))
 
 
+def matter_action(
+    phi_dict: dict,
+    gates: dict,
+    edge_index: torch.Tensor,
+    edge_dirs: torch.Tensor,
+    dirac_layers: nn.ModuleDict,
+    v_target: float,
+    lambda_coupling: float,
+) -> dict:
+    """Total action S of each matter species given the links, as a sum over the lattice.
+
+    The flow's reverse-KL objective compares S with log q, which is a sum over every
+    degree of freedom, so S must be a sum too: a mean here would rescale the target.
+    Higgs: covariant kinetic term over each link once plus the quartic potential, per
+    channel. Fermions: pseudofermion action chi^dag (D^dag D)^-1 chi.
+    """
+    is_fwd = torch.arange(edge_index.size(1), device=edge_index.device) % 2 == 0
+    src, dst = edge_index[0, is_fwd], edge_index[1, is_fwd]
+    actions = {}
+    for species, phi in phi_dict.items():
+        gate = gates[(species, 'transport', species)]
+        if species == 'higgs':
+            transported = torch.einsum('enm,ecm->ecn', gate[is_fwd], phi[src])
+            kinetic = (torch.abs(phi[dst] - transported) ** 2).sum()
+            mag_sq = (torch.abs(phi) ** 2).sum(-1)
+            potential = (lambda_coupling * (mag_sq - v_target ** 2 / 2.0) ** 2).sum()
+            actions[species] = kinetic + potential
+        else:
+            with torch.no_grad():
+                y = solve_conjugate_gradient(dirac_layers[species], phi, edge_index,
+                                             edge_dirs, gate)
+            # with y detached, d(phi^dag y)/d phi* = y is the exact gradient
+            actions[species] = torch.real(torch.sum(torch.conj(phi) * y))
+    return actions
+
+
 __all__ = [
     'WilsonAction', 'wilson_plaquette_loss', 'HiggsAction',
     'ElectroweakHiggsAction', 'covariant_kinetic_loss', 'higgs_potential_loss',
     'sm_yukawa_loss', 'PseudofermionAction', 'pseudofermion_action',
-    'g5_spin_last',
+    'matter_action', 'g5_spin_last',
 ]

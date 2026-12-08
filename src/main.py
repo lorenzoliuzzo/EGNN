@@ -1,5 +1,4 @@
 import argparse
-import ast
 import os
 from pathlib import Path
 
@@ -7,31 +6,35 @@ import torch
 
 os.environ["PYTORCH_CUDA_ALLOC_CONF"] = "expandable_segments:True"
 
-from torch.amp import GradScaler, autocast  # noqa: E402
 from torch.utils.data import DataLoader, Dataset  # noqa: E402
 
-from src.actions import (  # noqa: E402
-    covariant_kinetic_loss,
-    higgs_potential_loss,
-    pseudofermion_action,
-    wilson_plaquette_loss,
-)
+from src.actions import matter_action  # noqa: E402
 from src.configs import SMConfig  # noqa: E402
 from src.groups import SMGateFactory  # noqa: E402
-from src.lattice import get_pbc_edge_index, get_plaquette_indices  # noqa: E402
-from src.models import ALL_SPECIES, SM_HeteroGNN  # noqa: E402
+from src.lattice import get_pbc_edge_index  # noqa: E402
+from src.models import (  # noqa: E402
+    SM_HeteroGNN,
+    base_log_prob,
+    checkerboard,
+    effective_sample_size,
+)
 from src.plotting import generate_sm_report  # noqa: E402
 
 
 class SMLatticeDiskDataset(Dataset):
-    """Lazy-loads pre-generated lattice configurations from disk."""
+    """Lazy-loads pre-generated gauge configurations from disk.
+
+    The flow samples matter given these links; the files' stored z fields only fix the
+    shape of each species, and fresh base samples are drawn every step so that log p(z)
+    is known and several samples per configuration give an effective sample size.
+    """
 
     def __init__(self, data_dir: str):
         self.data_dir = Path(data_dir)
         self.file_list = sorted(p.name for p in self.data_dir.glob("*.pt"))
 
         sample = torch.load(self.data_dir / self.file_list[0])
-        self.species_dims = {k: v.size(-1) for k, v in sample['z_dict'].items()}
+        self.shapes = {k: tuple(v.shape) for k, v in sample['z_dict'].items()}
 
     def __len__(self) -> int:
         return len(self.file_list)
@@ -67,6 +70,43 @@ def get_lattice_parameters(config: SMConfig) -> tuple[dict, dict, float]:
     return kappa_dict, config.gauge.betas, config.higgs.lambda_coupling
 
 
+def sample_and_score(
+    model: SM_HeteroGNN,
+    u_dict: dict,
+    shapes: dict,
+    n_samples: int,
+    edge_index: torch.Tensor,
+    edge_dirs: torch.Tensor,
+    v_target: float,
+    lam: float,
+) -> tuple[torch.Tensor, torch.Tensor, list]:
+    """Draw n_samples flow samples of all matter given one gauge configuration.
+
+    Returns the per-sample reverse-KL terms log q(phi) + S(phi), which keep their graph
+    for training, the detached log-weights log w = -S - log q, and the samples. The KL
+    is exact up to log Z because log q and S are both sums over every degree of freedom.
+    """
+    device = edge_index.device
+    gates = SMGateFactory(u_dict).get_all_gates()
+    kl_terms, samples = [], []
+    for _ in range(n_samples):
+        z_dict = {k: torch.complex(torch.randn(s, device=device), torch.randn(s, device=device))
+                  for k, s in shapes.items()}
+        phi_dict, log_det = model(z_dict, edge_index, gates)
+        action = sum(matter_action(phi_dict, gates, edge_index, edge_dirs, model.dirac,
+                                   v_target, lam).values())
+        log_q = sum(base_log_prob(z) for z in z_dict.values()) - log_det
+        kl_terms.append(log_q + action)
+        samples.append({k: v.detach() for k, v in phi_dict.items()})
+    kl_terms = torch.stack(kl_terms)
+    return kl_terms, -kl_terms.detach(), samples
+
+
+def reweighted_mean(values: torch.Tensor, log_w: torch.Tensor) -> torch.Tensor:
+    w = torch.softmax(log_w, dim=0)
+    return (w * values).sum()
+
+
 def main(config: SMConfig) -> None:
     device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
     print(f"Running on {device}")
@@ -75,126 +115,60 @@ def main(config: SMConfig) -> None:
     tc = config.training
     print(f"Lattice L: {lat.L} | Dimensions: {lat.dims}")
 
-    base_edge_index, base_edge_dirs = get_pbc_edge_index(lat.L, lat.dims, device)
-    p1, p2, p3, p4 = get_plaquette_indices(lat.L, lat.dims, base_edge_index, device)
+    edge_index, edge_dirs = get_pbc_edge_index(lat.L, lat.dims, device)
+    parity = checkerboard(lat.L, lat.dims, device)
+    kappa_dict, _, lam = get_lattice_parameters(config)
 
-    static_edge_index_dict = {(s, 'transport', s): base_edge_index for s in ALL_SPECIES}
-    static_edge_dirs_dict = {(s, 'transport', s): base_edge_dirs for s in ALL_SPECIES}
-
-    kappa_dict, betas, lam = get_lattice_parameters(config)
-
-    model = SM_HeteroGNN(lat.hidden_dim, kappa_dict, device).to(device)
+    model = SM_HeteroGNN(lat.hidden_dim, kappa_dict, parity, device, tc.flow_layers).to(device)
     opt_nn = torch.optim.Adam(model.parameters(), lr=tc.lr_nn)
-    scaler = GradScaler()
 
-    # batch_size=1: a single lattice graph is already thousands of nodes, and
-    # batching heterogeneous graphs would need index offsetting for no benefit
+    # batch_size=1: a single lattice graph is already thousands of nodes
     dataset = SMLatticeDiskDataset("data/L8_4D")
     dataloader = DataLoader(dataset, batch_size=1, shuffle=True)
+    # real degrees of freedom: two per complex component
+    n_dof = sum(2 * torch.Size(s).numel() for s in dataset.shapes.values())
 
-    history = {k: [] for k in ['loss_total', 'loss_higgs', 'loss_kinetic_boson',
-                               'loss_action_fermion', 'loss_gauge_su3',
-                               'loss_gauge_su2', 'loss_flow', 'vev']}
+    history = {k: [] for k in ['kl_per_dof', 'ess_fraction', 'vev', 'vev_raw']}
 
+    # no autocast: complex tensors under AMP are unvalidated, and the reverse KL
+    # is a difference of large sums that float16 would not resolve
     for epoch in range(tc.epochs):
         model.train()
         ep_metrics = {k: 0.0 for k in history.keys()}
 
         for batch in dataloader:
             opt_nn.zero_grad()
-
-            z_dict = {k: v.squeeze(0).to(device, non_blocking=True)
-                      for k, v in batch['z_dict'].items()}
             u_dict = {k: v.squeeze(0).to(device, non_blocking=True)
                       for k, v in batch['u_dict'].items()}
 
-            with autocast("cuda"):
-                out_dict, log_det = model(z_dict, static_edge_index_dict,
-                                          static_edge_dirs_dict, u_dict)
+            kl_terms, log_w, samples = sample_and_score(
+                model, u_dict, dataset.shapes, tc.flow_samples,
+                edge_index, edge_dirs, lat.v_target, lam)
+            loss = kl_terms.mean() / n_dof
+            loss.backward()
+            opt_nn.step()
 
-                total_dof = (sum(dataset.species_dims.values())
-                             * (lat.L ** lat.dims) * lat.hidden_dim)
-                loss_flow = -1.0 * log_det / total_dof
-
-                loss_gauge_su3 = betas['su3'] * wilson_plaquette_loss(u_dict['su3'], p1, p2, p3, p4)
-                loss_gauge_su2 = betas['su2'] * wilson_plaquette_loss(u_dict['su2'], p1, p2, p3, p4)
-
-                gates = SMGateFactory(u_dict).get_all_gates()
-
-                loss_kinetic_boson = torch.tensor(0.0, device=device)
-                loss_action_fermion = torch.tensor(0.0, device=device)
-
-                for species in ALL_SPECIES:
-                    if species not in out_dict:
-                        continue
-                    edge_type = (species, 'transport', species)
-                    gate = gates[edge_type]
-
-                    if species == 'higgs':
-                        loss_kinetic_boson += covariant_kinetic_loss(
-                            out_dict[species], base_edge_index, gate)
-                    else:
-                        # chi is the flow output: with the CG solution detached,
-                        # d(chi^dag Y)/d chi* = Y is the exact gradient, so the
-                        # fermion action backpropagates into the flow
-                        loss_action_fermion += pseudofermion_action(
-                            chi=out_dict[species],
-                            edge_index=base_edge_index,
-                            edge_dirs=base_edge_dirs,
-                            u_gate=gate,
-                            dirac_layer=model.physics_layers[species],
-                        )
-
-                loss_higgs, mean_mag_sq = higgs_potential_loss(
-                    out_dict['higgs'], lat.v_target, lam)
-
-                # the Wilson terms act on dataset links (constants w.r.t. the
-                # model), so they are logged but kept out of the backprop loss
-                loss = loss_flow + loss_kinetic_boson + loss_action_fermion + loss_higgs
-
-                scaler.scale(loss).backward()
-                scaler.step(opt_nn)
-                scaler.update()
-
-                ep_metrics['loss_total'] += loss.item()
-                ep_metrics['loss_flow'] += loss_flow.item()
-                ep_metrics['loss_gauge_su3'] += loss_gauge_su3.item()
-                ep_metrics['loss_gauge_su2'] += loss_gauge_su2.item()
-                ep_metrics['loss_kinetic_boson'] += loss_kinetic_boson.item()
-                ep_metrics['loss_action_fermion'] += loss_action_fermion.item()
-                ep_metrics['loss_higgs'] += loss_higgs.item()
-                ep_metrics['vev'] += torch.sqrt(mean_mag_sq).item()
-
-                del z_dict, u_dict, out_dict
+            # |Phi| per site and channel, averaged; reweighting makes it exact for
+            # this configuration however far the flow is from the target
+            vev = torch.stack([(s['higgs'].abs() ** 2).sum(-1).sqrt().mean() for s in samples])
+            ep_metrics['kl_per_dof'] += loss.item()
+            ep_metrics['ess_fraction'] += (effective_sample_size(log_w) / len(log_w)).item()
+            ep_metrics['vev'] += reweighted_mean(vev, log_w).item()
+            ep_metrics['vev_raw'] += vev.mean().item()
 
         num_steps = len(dataloader)
         for k in history.keys():
             history[k].append(ep_metrics[k] / num_steps)
 
         print(f"Epoch {epoch:03d} | "
-              f"Tot: {history['loss_total'][-1]:.3f} | "
-              f"SU3: {history['loss_gauge_su3'][-1]:.3f} | "
-              f"Fermion: {history['loss_action_fermion'][-1]:.3f} | "
-              f"Higgs: {history['loss_higgs'][-1]:.3f} | "
-              f"VEV: {history['vev'][-1]:.3f}")
+              f"KL/dof: {history['kl_per_dof'][-1]:.4f} | "
+              f"ESS/N: {history['ess_fraction'][-1]:.3f} | "
+              f"|Phi| reweighted: {history['vev'][-1]:.4f} "
+              f"(raw {history['vev_raw'][-1]:.4f})")
 
         if (epoch + 1) % tc.check_interval == 0 or epoch == tc.epochs - 1:
-            model.eval()
-            with torch.no_grad():
-                dummy_batch = next(iter(dataloader))
-                z_final = {str(k): v.squeeze(0).to(device)
-                           for k, v in dummy_batch['z_dict'].items()}
-                u_final = {str(k): v.squeeze(0).to(device)
-                           for k, v in dummy_batch['u_dict'].items()}
-                e_idx = {ast.literal_eval(k) if isinstance(k, str) else k: v.squeeze(0).to(device)
-                         for k, v in dummy_batch['edge_index_dict'].items()}
-                e_dir = {ast.literal_eval(k) if isinstance(k, str) else k: v.squeeze(0).to(device)
-                         for k, v in dummy_batch.get('edge_dirs_dict', {}).items()}
-
-                final_out_dict, _ = model(z_final, e_idx, e_dir, u_final)
-                generate_sm_report(history, final_out_dict, u_final,
-                                   lat.L, lat.dims, epoch, folder="plots")
-            model.train()
+            generate_sm_report(history, samples[-1], u_dict,
+                               lat.L, lat.dims, epoch, folder="plots")
 
 
 if __name__ == "__main__":

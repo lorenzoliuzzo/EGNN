@@ -97,24 +97,22 @@ def plot_cooling_landscape(history: dict, save_path: str) -> None:
 
 
 def plot_sm_training_dynamics(history: dict, save_dir: str) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(15, 6))
+    fig, axes = plt.subplots(1, 3, figsize=(18, 5.5))
 
-    axes[0].plot(history['loss_total'], color='black', alpha=0.3, label='Total')
-    axes[0].plot(history['loss_kinetic_boson'], label='Boson Kinetic')
-    axes[0].plot(history['loss_action_fermion'], label='Fermion Action (PF)')
-    axes[0].plot(history['loss_higgs'], label='Higgs Potential')
-    axes[0].plot(history['loss_gauge_su3'], label='Wilson SU(3)')
-    axes[0].plot(history['loss_flow'], label='Flow Entropy', linestyle='--')
-    axes[0].set_yscale('log')
-    axes[0].set_title("Action Minimization (Energy Landscape)")
-    axes[0].legend()
-    axes[0].grid(True, which="both", ls="-", alpha=0.2)
+    axes[0].plot(history['kl_per_dof'], color='black')
+    axes[0].set_title("Reverse KL per degree of freedom (up to log Z)")
+    axes[0].set_xlabel("Epoch")
 
-    axes[1].plot(history['vev'], color='#1F77B4', lw=2)
-    axes[1].axhline(y=history['vev'][-1], color='r', linestyle='--', alpha=0.5)
-    axes[1].set_title(f"Higgs VEV Evolution (Final: {history['vev'][-1]:.4f})")
-    axes[1].set_ylabel(r"$\langle \Phi \rangle$ Magnitude")
+    axes[1].plot(history['ess_fraction'], color='#1F77B4', lw=2)
+    axes[1].set_ylim(0, 1.05)
+    axes[1].set_title(f"ESS / N (final: {history['ess_fraction'][-1]:.3f})")
     axes[1].set_xlabel("Epoch")
+
+    axes[2].plot(history['vev'], color='#1F77B4', lw=2, label='reweighted')
+    axes[2].plot(history['vev_raw'], color='gray', lw=1, ls='--', label='flow samples, unweighted')
+    axes[2].set_title(f"Higgs |Φ| (reweighted, final: {history['vev'][-1]:.4f})")
+    axes[2].set_xlabel("Epoch")
+    axes[2].legend()
 
     plt.tight_layout()
     plt.savefig(Path(save_dir) / "training_dynamics.png")
@@ -129,7 +127,8 @@ def plot_matter_spatial_distribution(out_dict: dict, L: int, dims: int, save_dir
         if name not in out_dict:
             continue
         phi = out_dict[name].detach().cpu()
-        mag = torch.norm(phi, dim=-1).mean(dim=1)
+        # field norm per site over every internal index: fermions also carry spin
+        mag = phi.abs().pow(2).flatten(1).sum(1).sqrt()
 
         mag_nd = mag.view(*([L] * dims))
         # 2D cross-section of the 4D grid at z = t = L/2

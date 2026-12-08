@@ -71,7 +71,11 @@ class TrainingConfig:
     
     # Neural Network Learning (Adam)
     lr_nn: float = 0.005
-    
+    # conditional matter flow: coupling layers, and samples per gauge configuration
+    # (the effective sample size needs several)
+    flow_layers: int = 4
+    flow_samples: int = 4
+
     # Physics/Gauge Learning (SGLD)
     lr_su3: float = 0.0001  # Strong force is "stiff," needs lower LR
     lr_su2: float = 0.0005

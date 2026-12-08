@@ -3,7 +3,6 @@ import torch.nn as nn
 from torch_geometric.nn import MessagePassing
 
 from src.dirac import WilsonDiracConv
-from src.groups import SMGateFactory
 
 GENERATIONS = [1, 2, 3]
 
@@ -50,34 +49,6 @@ class ModReLU(nn.Module):
         return scale * z
 
 
-class EquivariantScalingFlow(nn.Module):
-    """Normalizing-flow layer scaling each channel by exp(s(|z|^2))."""
-
-    def __init__(self, total_features: int):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Linear(total_features, total_features * 2),
-            nn.ReLU(),
-            nn.Linear(total_features * 2, total_features),
-            nn.Tanh(),
-        )
-
-    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        # x: [N, C, G] or [N, C, S, G]
-        orig_shape = x.shape
-        group_dim = x.size(-1)
-
-        mag_sq = torch.norm(x, dim=-1) ** 2
-        mag_sq_flat = mag_sq.view(orig_shape[0], -1)
-        s_flat = self.net(mag_sq_flat)
-        s = s_flat.view(*orig_shape[:-1]).unsqueeze(-1)
-
-        x_transformed = x * torch.exp(s)
-        # scaling a complex G-vector scales 2G real degrees of freedom
-        log_det = torch.sum(2 * group_dim * s_flat)
-        return x_transformed, log_det
-
-
 class GaugeTransportConv(MessagePassing):
     """Parallel transport U_e psi_src followed by channel mixing."""
 
@@ -99,55 +70,126 @@ class GaugeTransportConv(MessagePassing):
         return torch.einsum('enm,e...m->e...n', u_gate, x_j)
 
 
-class SM_HeteroGNN(nn.Module):
-    """Flow + physics transport for every Standard Model species."""
+def checkerboard(L: int, dims: int, device: torch.device | str = 'cpu') -> torch.Tensor:
+    """Parity (sum of coordinates mod 2) of every site, in get_pbc_edge_index order."""
+    idx = torch.arange(L ** dims, device=device)
+    coords = torch.stack([(idx // L ** d) % L for d in range(dims)])
+    return coords.sum(0) % 2
 
-    def __init__(self, hidden_dim: int, kappa_dict: dict, device: torch.device | str):
+
+class GaugeCouplingLayer(nn.Module):
+    """Affine coupling on one checkerboard colour: phi_x -> e^{s_x} phi_x + t_x on active sites.
+
+    t is the channel-mixed parallel transport of the frozen neighbours, so it is gauge
+    covariant; s is a function of |t|^2, which is gauge invariant, and scales by a real
+    factor. Active sites feed neither t nor s, so the Jacobian is triangular and
+    log|det J| is exactly the sum of 2G s over active sites and channels.
+    """
+
+    def __init__(self, channels: int, active: torch.Tensor):
         super().__init__()
-        self.fermions = [k for k in ALL_SPECIES if k != 'higgs']
-        self.bosons = ['higgs']
+        self.register_buffer('active', active.bool())
+        self.transport = GaugeTransportConv(channels)
+        self.scale = nn.Sequential(
+            nn.Linear(channels, 2 * channels), nn.Tanh(),
+            nn.Linear(2 * channels, channels), nn.Tanh(),
+        )
+        # start at the identity map: an untrained stack of shifts by transported
+        # neighbours compounds layer by layer and puts q far from any target
+        for w in (self.transport.lin.w_real.weight, self.transport.lin.w_imag.weight,
+                  self.scale[2].weight, self.scale[2].bias):
+            nn.init.zeros_(w)
 
-        self.flows = nn.ModuleDict({k: EquivariantScalingFlow(hidden_dim) for k in ALL_SPECIES})
-        self.acts = nn.ModuleDict({k: ModReLU(hidden_dim) for k in ALL_SPECIES})
-
-        self.physics_layers = nn.ModuleDict()
-        for f in self.fermions:
-            self.physics_layers[f] = WilsonDiracConv(kappa_dict.get(f, 0.1), device)
-        for b in self.bosons:
-            self.physics_layers[b] = GaugeTransportConv(hidden_dim)
+    def _shift_scale(
+        self, x: torch.Tensor, edge_index: torch.Tensor, u_gate: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
+        # x: [N, C, G] or [N, C, S, G]; mask broadcasts over everything but the site
+        mask = self.active.view(-1, *[1] * (x.dim() - 1))
+        t = self.transport(x.masked_fill(mask, 0), edge_index, u_gate)
+        invariant = (t.abs() ** 2).sum(-1)
+        s = self.scale(invariant.movedim(1, -1)).movedim(-1, 1).unsqueeze(-1)
+        return t, s, mask
 
     def forward(
-        self,
-        z_dict: dict,
-        edge_index_dict: dict,
-        edge_dirs_dict: dict,
-        u_dict: dict,
+        self, x: torch.Tensor, edge_index: torch.Tensor, u_gate: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        t, s, mask = self._shift_scale(x, edge_index, u_gate)
+        y = torch.where(mask, x * torch.exp(s) + t, x)
+        # scaling a complex G-vector by a real factor scales 2G real degrees of freedom
+        log_det = 2 * x.size(-1) * (s * mask).sum()
+        return y, log_det
+
+    def inverse(
+        self, y: torch.Tensor, edge_index: torch.Tensor, u_gate: torch.Tensor,
+    ) -> torch.Tensor:
+        # the frozen sites are unchanged by forward, so t and s are recomputed exactly
+        t, s, mask = self._shift_scale(y, edge_index, u_gate)
+        return torch.where(mask, (y - t) * torch.exp(-s), y)
+
+
+class ConditionalMatterFlow(nn.Module):
+    """A stack of coupling layers on alternating checkerboard colours: matter given links."""
+
+    def __init__(self, channels: int, parity: torch.Tensor, n_layers: int = 4):
+        super().__init__()
+        self.layers = nn.ModuleList(
+            GaugeCouplingLayer(channels, parity == k % 2) for k in range(n_layers))
+
+    def forward(
+        self, z: torch.Tensor, edge_index: torch.Tensor, u_gate: torch.Tensor,
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        log_det = torch.zeros((), device=z.device)
+        for layer in self.layers:
+            z, ld = layer(z, edge_index, u_gate)
+            log_det = log_det + ld
+        return z, log_det
+
+    def inverse(
+        self, phi: torch.Tensor, edge_index: torch.Tensor, u_gate: torch.Tensor,
+    ) -> torch.Tensor:
+        for layer in reversed(self.layers):
+            phi = layer.inverse(phi, edge_index, u_gate)
+        return phi
+
+
+def base_log_prob(z: torch.Tensor) -> torch.Tensor:
+    """log p(z) up to a constant for z = x + iy with x, y independent standard normals."""
+    return -0.5 * (z.abs() ** 2).sum()
+
+
+def effective_sample_size(log_w: torch.Tensor) -> torch.Tensor:
+    """(sum w)^2 / sum w^2, computed from log-weights without overflow."""
+    w = torch.exp(log_w - log_w.max())
+    return w.sum() ** 2 / (w ** 2).sum()
+
+
+class SM_HeteroGNN(nn.Module):
+    """Conditional normalizing flows for every Standard Model matter species, given the links.
+
+    Each species has its own exact flow; the Wilson-Dirac layers are not part of the
+    sampler, only the operators of the fermion target action.
+    """
+
+    def __init__(
+        self, hidden_dim: int, kappa_dict: dict, parity: torch.Tensor,
+        device: torch.device | str, n_layers: int = 4,
+    ):
+        super().__init__()
+        self.fermions = [k for k in ALL_SPECIES if k != 'higgs']
+        # fermion samples are [N, hidden_dim // 4, 4 spins, G], the Higgs is [N, hidden_dim, 2]
+        channels = {k: hidden_dim // 4 for k in self.fermions} | {'higgs': hidden_dim}
+        self.flows = nn.ModuleDict(
+            {k: ConditionalMatterFlow(channels[k], parity, n_layers) for k in ALL_SPECIES})
+        self.dirac = nn.ModuleDict(
+            {f: WilsonDiracConv(kappa_dict.get(f, 0.1), device) for f in self.fermions})
+
+    def forward(
+        self, z_dict: dict, edge_index: torch.Tensor, u_gate_dict: dict,
     ) -> tuple[dict, torch.Tensor]:
         phi_dict = {}
-        total_ljd = 0.0
-
-        for species in ALL_SPECIES:
-            if species in z_dict:
-                phi, ljd = self.flows[species](z_dict[species])
-                phi_dict[species] = phi
-                total_ljd += ljd
-
-        u_gate_dict = SMGateFactory(u_dict).get_all_gates()
-
-        out_dict = {}
-        for species in phi_dict.keys():
-            layer = self.physics_layers[species]
-            edge_type = (species, 'transport', species)
-            x = phi_dict[species]
-            edge_index = edge_index_dict[edge_type]
-            u_gate = u_gate_dict[edge_type]
-
-            if species in self.fermions:
-                out_dict[species] = layer(x=x, edge_index=edge_index,
-                                          edge_dirs=edge_dirs_dict[edge_type],
-                                          u_gate=u_gate)
-            else:
-                out_dict[species] = layer(x=x, edge_index=edge_index, u_gate=u_gate)
-
-        final_dict = {k: self.acts[k](v) for k, v in out_dict.items()}
-        return final_dict, total_ljd
+        log_det = torch.zeros((), device=edge_index.device)
+        for species, z in z_dict.items():
+            gate = u_gate_dict[(species, 'transport', species)]
+            phi_dict[species], ld = self.flows[species](z, edge_index, gate)
+            log_det = log_det + ld
+        return phi_dict, log_det

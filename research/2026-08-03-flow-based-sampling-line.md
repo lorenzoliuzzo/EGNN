@@ -149,3 +149,34 @@ results.
 
 The toy-target check on the objective normalization described above. Small,
 cheap, and it either clears `src/main.py` or condemns it.
+
+## Update 2026-12-08: answered, and the pipeline rebuilt
+
+The old `src/main.py` failed the check on four counts, so the pipeline was replaced
+rather than patched:
+
+- `EquivariantScalingFlow` returned `2G·Σs` as its log-det although `s` depended on
+  the input it scaled. A random 6-site check gave −3.890 where the autograd Jacobian
+  gives −5.261, and its own test compared the formula with itself.
+- The actions were scored on the output of a Wilson-Dirac layer and ModReLU, which are
+  not part of the flow (ModReLU is not invertible), so `q` was unknown for what was scored.
+- The means-versus-sums mismatch above, and backward inside `autocast` with complex numbers.
+- There was no correction step.
+
+Now each species has a `ConditionalMatterFlow` (`src/models.py`), a stack of affine
+couplings on alternating checkerboard colours. The shift is the parallel transport of the
+frozen neighbours, and the scale is a function of the shift's gauge-invariant norm, so
+the layer is exactly gauge covariant with a triangular Jacobian. `matter_action`
+(`src/actions.py`) is a sum over the lattice. `sample_and_score` (`src/main.py`) draws
+fresh base samples and minimises the reverse KL `log q + S`. It logs the ESS and
+reweighted observables, and runs without AMP. The framing is now explicit: matter
+given the stored links, not a joint gauge sampler.
+
+The toy check is `test_reweighting_recovers_an_exact_gaussian_expectation` in
+`tests/test_models.py`. On a covariant Gaussian target with `⟨Σ|φ|²⟩ = tr M⁻¹`, an
+untrained flow reweights to the exact value within 1σ, and its unweighted samples are
+33σ off. On a 4×4 SU(2) toy, 600 training steps took ESS/N from 0.001 to 0.51, and the
+reweighted estimate came out 9.305 ± 0.059 against an exact 9.321.
+
+The L=8 4D run is not done: `data/L8_4D` is not generated in this checkout, and nothing
+from the flow is cited yet.
