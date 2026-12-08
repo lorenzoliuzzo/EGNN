@@ -80,8 +80,18 @@ What follows, cheapest first:
 - [ ] **D.1 Low-mode-aware loss.** Train on vectors pushed toward the bottom of the
   spectrum (a few inverse-iteration or CG steps on random v) or weight the loss by A⁻¹.
   Test: does the m0 = −0.2 gain rise, while the bulk ratio stays near 44×?
-- [ ] **D.2 Topology check.** Correlate the near-zero modes with each configuration's
+- [x] **D.2 Topology check.** Correlate the near-zero modes with each configuration's
   topological charge Q. If they match, the slow-down near m_c is topological.
+  **Done 2026-12-08** (`benchmarks/topology_low_modes.py`, `tests/test_topology.py`,
+  `results/topology_low_modes.json`): yes. λ₁(A) at m0 = −0.2 tracks (m0 − m_c)², m_c the
+  closest real mode of the Wilson operator (log-correlation 0.978 over 30 configurations at
+  L = 8, 0.942 over 10 at L = 16); the chirality-weighted count of real modes (2D chirality
+  iγ₁γ₂, not γ₅) equals −2Q in 26/30 (L = 8) and 6/10 (L = 16), the misses expected at
+  β = 2. Each configuration has its own m_c (−0.14 to −0.43 at L = 8), so the slow-down at
+  fixed m0 is set by where a topological mode sits: global information a local K lacks.
+  Consequence: the topological modes are few (2|Q|, growing like √V) and isolated, so they
+  are the natural target for exact deflation (D.3); the volume-proportional band behind
+  them is the coarse grid's (D.4).
 - [ ] **D.3 Exact deflation + learned M** (deflated PCG stays exact). Baseline for D.4;
   does not scale, since the band grows with V.
 - [ ] **D.4 Gauge-covariant coarse grid** (Phase 1.5): two-level M = smoother + coarse
@@ -95,15 +105,25 @@ A ladder, each rung cheaper than the next and checked against a known answer. Ev
 reference value is looked up and cited before it enters a figure; none is quoted from
 memory.
 
-- [ ] **2.1 String tension in 2D U(1)** (½ day, can go before the exam). The pure-gauge
-  theory has an exact area law, σ = −ln(I₁(β)/I₀(β)). Measure Wilson loops and Creutz
-  ratios on the existing HMC ensembles across β (`measure.wilson_loop_average`,
-  `fit_string_tension` exist). It strengthens the sampler validation (rows 1–2).
-- [ ] **2.2 The two-flavour Schwinger model with dynamical fermions** (2–3 days). It needs
-  the dynamical HMC that row 8 asks for anyway, and the learned M speeds up exactly these
-  runs. Observables: pion mass against m0 and the chiral condensate, against the continuum
+Already in the code (July, author's runs): `benchmarks/qcd_observables.py` measures, on
+quenched 2D SU(3) (8×8, β = 6), the Cornell potential with a string-tension fit checked
+against the exact 2D area law σ = −ln⟨P⟩, the pion mass from the correlator, the chiral
+condensate and a GMOR sweep (m_π² against m_q); figures `plots/qcd_ensemble_observables.png`,
+`plots/pion_mass.png`. None of it is in `numbers.json` yet, so none of it is quotable.
+2.1 and 2.2 start from it.
+
+- [ ] **2.1 String tension** (½ day, can go before the exam). Rerun `qcd_observables.py`
+  through the pipeline (seeded, cached ensemble, numbers into `numbers.json`); add the
+  same Wilson-loop/Creutz-ratio measurement on the 2D U(1) ensembles across β, where the
+  area law gives σ = −ln(I₁(β)/I₀(β)) exactly. It strengthens the sampler validation
+  (rows 1–2).
+- [ ] **2.2 The two-flavour Schwinger model with dynamical fermions** (2–3 days). The pion
+  correlator, condensate and GMOR code exist but run quenched; with dynamical fermions they
+  need the HMC that row 8 asks for anyway, and the learned M speeds up exactly these runs.
+  Observables: pion mass against m0 and the chiral condensate, against the continuum
   predictions for N_f = 2 (references to find and verify). Doing it with and without M
-  settles row 8 and measures the preconditioner in its real use.
+  settles row 8 and measures the preconditioner in its real use. The topology result of
+  D.2 matters here: near m_c, HMC with dynamical fermions must tunnel between Q sectors.
 - [ ] **2.3 Three dimensions** (2–3 days). 3D U(1): confinement at every β, with a string
   tension that becomes exponentially small (Polyakov). 3D SU(2): string tension from Creutz
   ratios against published values. The plaquette is already validated there.
