@@ -1,7 +1,8 @@
 # AI Models for Physics exam project — plan
 
 **Status:** D0 done except sending the form (examiner addresses missing) · spike says go:
-CG cost grows ~11× toward criticality at L = 32 · next is D1, Tue 15 Dec · **Last updated:** 2026-12-04
+CG cost grows ~11× toward criticality at L = 32 · D2–D4 measured early (gain 3.9–7.4×,
+transfers to L = 32, exact; wall time still 3.5× worse) · D1 reruns left · **Last updated:** 2026-12-08
 
 Living plan, same method as `~/projects/tfim/PLAN.md`: tick boxes as days finish, move dates
 when they slip, log every change of scope or date in the change log at the bottom. Numbers in
@@ -206,14 +207,36 @@ project blocks in all. D0 is extra, see the note under it.
   reads `numbers.json` with error-bar rounding, `claim(row)` drafting boxes); matplotlib
   takes the same palette, as TFIM's `src/core/plotting.py` does. Look at the food project's
   `report/slides-theme.typ` (progress strip, header band) for anything worth borrowing.
-- [ ] **D2 — the model** (Wed 16 Dec, 2 h) — `src/preconditioner.py`: transport-convolution
+- [x] **D2 — the model** (Wed 16 Dec, 2 h) — `src/preconditioner.py`: transport-convolution
   layer, `K`, `M = K K^dag`, loss. Tests: K is gauge-equivariant; M is HPD; PCG with M reaches
   the same x as CG to tolerance; the plain-CNN variant is *not* equivariant.
-- [ ] **D3 — train and measure, rows 5–6** (Mon 21 Dec, 3.5 h) — train at L = 8 (≤ 5 min), sweep
+  **Done early, 2026-12-08, on request** (to unblock the video): `TransportConv` over the empty
+  path + the 4 one-link hops, stacked 1→8→8→8→1 channels (reach 4 sites, 11,520 complex
+  weights), explicit adjoint, `axial_gauge` (maximal tree, projected onto U(1)) for a
+  gauge-fixed CNN; `tests/test_preconditioner.py` (8 tests).
+- [x] **D3 — train and measure, rows 5–6** (Mon 21 Dec, 3.5 h) — train at L = 8 (≤ 5 min), sweep
   m0, the ablation on gauge-rotated test sets. Write-up rows 5–6.
-- [ ] **D4 — transfer and exactness, rows 7–8** (Tue 22 Dec, 2.5 h) — L = 16, 32 without
+  **Measured 2026-12-08** (`benchmarks/learned_preconditioner.py`, 2018 s on the laptop GPU,
+  solves in complex128; 20 training + 10 test configurations at L = 8, 10 test at 16, 32;
+  m0 ∈ {0.2, 0, −0.1, −0.15, −0.2}; one model per mass, 1500 Adam steps, ~43 s each). Row 5:
+  gain over CG 3.9–7.4×, e.g. L = 32: 7.43(6)× at m0 = 0.2, 4.34(15)× at −0.2. The gain
+  **shrinks** toward m_c (the reach-4 network misses the long-range low modes: the case for
+  Lehner–Wettig-style coarse layers). Row 6: the transport network's iteration counts are
+  identical on gauge-rotated sets (0 of 150 solves differ); the plain CNN trained on the same
+  HMC configurations is *worse* than CG (0.61–0.99×) because HMC leaves them in random
+  gauges; a CNN trained in the axial gauge gains 1.1–1.3× there at the heavier masses and drops
+  to 0.53–0.86× after a rotation. Equivariance violation of K: 2.5e-15 (CNN 0.07, fixed 0.27).
+- [x] **D4 — transfer and exactness, rows 7–8** (Tue 22 Dec, 2.5 h) — L = 16, 32 without
   retraining; the exactness table. Decide whether dynamical-fermion HMC in 2D is affordable
   for the observable check (time 10 trajectories first).
+  **Measured 2026-12-08** with D3. Row 7: trained at 8 only; at m0 = 0.2 the gain rises
+  6.1 → 7.3 → 7.4× with L, at −0.2 3.9 → 3.9 → 4.3×. Row 8 (solver table): every solve
+  reaches |r|/|b| < 1e-8; PCG solutions agree with CG to 3.6e-8, S_pf to 1.1e-10 (all models;
+  the transport model's gap shrinks to 6e-15 at rtol 1e-12). Row 9 came for free and is
+  **negative**: on the CPU at L = 32 one preconditioned step costs 15.2 CG steps, so the learned
+  solve is 3.5× *slower* in wall time at m0 = −0.2 despite 4.4× fewer iterations. The
+  dynamical-HMC half of row 8 is still open. Figure: `plots/learned_preconditioner.pdf`.
+  The summary/slides (`report/`) still carry the row 5–8 placeholders: not edited.
 - [ ] **D5 — cost, freeze** (Sun 27 Dec, 3 h) — row 9 if time; contact sheet of all figures;
   **code freeze**.
 - [ ] **D6 — summary draft** (Tue 29 Dec, 3 h) — full 2-page draft from the write-ups.
@@ -277,3 +300,11 @@ in row 7 → even-odd baseline in row 5. Rows 1–7 and the exactness table are 
   Fig. 3 parallel-transport stencil of K and Fig. 4 where the network acts in HMC
   (Sec. V); the same drawings on slides 2 and 5. CG figure shortened to 2.1 in. Table 1
   now floats to the top of page 3 above the appendix; the main text still ends on page 2.
+- 2026-12-08: D2–D4 measured early, on request (the video needed results): rows 5–8 as
+  recorded under D2–D4, plus a negative row 9 (wall time). Ablation widened with a gauge-fixed
+  CNN, because the plain CNN fails on raw HMC configurations before any rotation. A
+  first run's gauge-fixed CNN solved a slightly different system (complex64 links made the
+  axial-gauge g non-unitary); fixed in `axial_gauge`, pinned by a test, rerun. Video
+  rewritten around the measurements (s06–s08). Outlook, not exam scope: quantum link models
+  brief `research/2026-12-08-quantum-link-models.md`; follow-up parked until after the exam
+  (author's decision).

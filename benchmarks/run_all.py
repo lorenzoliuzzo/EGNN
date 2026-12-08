@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np  # noqa: E402
 
-from src.plotting import plot_cg_cost  # noqa: E402
+from src.plotting import plot_cg_cost, plot_learned_preconditioner  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "results"
@@ -51,13 +51,59 @@ def cg_numbers() -> dict:
     return out
 
 
+def mean_err(values: np.ndarray) -> dict:
+    # spread over independent test configurations; the iteration counts are deterministic
+    return {"value": float(values.mean()), "err": float(values.std(ddof=1) / np.sqrt(len(values)))}
+
+
+def preconditioner_numbers() -> dict:
+    data = np.load(RESULTS / "learned_preconditioner.npz")
+    side = json.loads((RESULTS / "learned_preconditioner.json").read_text())
+    out = {}
+    for L in np.unique(data["L"]):
+        for m0 in np.unique(data["m0"]):
+            tag = f"L{int(L)}.m{m0:+.2f}"
+            for rotated, rot_tag in ((0, ""), (1, ".rot")):
+                sel = (data["L"] == L) & (data["m0"] == m0) & (data["rotated"] == rotated)
+                iters = {s: data["iterations"][sel & (data["solver"] == k)]
+                         for k, s in enumerate(side["solvers"])}
+                for solver, n in iters.items():
+                    out[f"{tag}{rot_tag}.{solver}.iters_median"] = float(np.median(n))
+                for solver in side["solvers"][1:]:
+                    out[f"{tag}{rot_tag}.{solver}.gain"] = mean_err(iters["cg"] / iters[solver])
+    for k, solver in enumerate(side["solvers"][1:], start=1):
+        for key in ("x_rel_err", "residual", "spf_rel_err"):
+            out[f"{solver}.max_{key}"] = float(data[key][data["solver"] == k].max())
+    for variant, value in side["equivariance_violation"].items():
+        out[f"equivariance_violation.{variant}"] = value
+    out["train_seconds"] = float(np.mean([t["seconds"] for t in side["training"].values()]))
+    out["n_params"] = side["n_params"]
+    for m0 in np.unique(data["cpu_m0"]):
+        sel = data["cpu_m0"] == m0
+        out[f"cpu.L32.m{m0:+.2f}.time_gain"] = mean_err(
+            data["cpu_cg_seconds"][sel] / data["cpu_pcg_seconds"][sel])
+        out[f"cpu.L32.m{m0:+.2f}.iter_gain"] = mean_err(
+            data["cpu_cg_iters"][sel] / data["cpu_pcg_iters"][sel])
+        out[f"cpu.L32.m{m0:+.2f}.slowdown"] = mean_err(
+            data["cpu_pcg_seconds"][sel] / data["cpu_cg_seconds"][sel])
+    # one preconditioned iteration in units of one plain CG iteration, wall time on the CPU
+    out["cpu.L32.step_cost"] = mean_err(
+        (data["cpu_pcg_seconds"] / data["cpu_pcg_iters"])
+        / (data["cpu_cg_seconds"] / data["cpu_cg_iters"]))
+    return out
+
+
 def figures() -> None:
     # flat dotted keys, the form report/common.typ's num() looks up
     numbers = {f"cg.{k}": v for k, v in cg_numbers().items()}
+    if (RESULTS / "learned_preconditioner.npz").exists():
+        numbers.update({f"lp.{k}": v for k, v in preconditioner_numbers().items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
     for kind in ("report", "slide"):
         print(plot_cg_cost(RESULTS, PLOTS, kind))
+        if (RESULTS / "learned_preconditioner.npz").exists():
+            print(plot_learned_preconditioner(RESULTS, PLOTS, kind))
 
 
 def main() -> None:
@@ -66,8 +112,9 @@ def main() -> None:
     parser.add_argument("--figures", action="store_true")
     args = parser.parse_args()
     if args.compute:
-        from benchmarks import cg_cost
+        from benchmarks import cg_cost, learned_preconditioner
         cg_cost.main()
+        learned_preconditioner.main()
     if args.figures or not args.compute:
         figures()
 

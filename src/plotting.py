@@ -298,3 +298,73 @@ def plot_cg_cost(results_dir: Path, plots_dir: Path, kind: str = "report") -> Pa
     fig.savefig(out)
     plt.close(fig)
     return out
+
+
+def plot_learned_preconditioner(results_dir: Path, plots_dir: Path, kind: str = "report") -> Path:
+    """Rows 5-7: (a) iterations against m0, CG dashed and the learned M solid, median over
+    the test configurations; (b) the gain at the lightest mass in the training gauge (solid)
+    and after a gauge rotation (hatched): transport network, plain CNN, CNN in the axial
+    gauge; (c) the gain against L, trained at L = 8 only
+    (benchmarks/learned_preconditioner.py)."""
+    data = np.load(results_dir / "learned_preconditioner.npz")
+    fig, (ax_it, ax_rot, ax_l) = figure("report-wide" if kind == "report" else kind, 1, 3)
+    volumes = np.unique(data["L"]).astype(int)
+    masses = np.unique(data["m0"])[::-1]
+    light = masses[-1]
+
+    def iters(L: int, m0: float, solver: int, rotated: int = 0) -> np.ndarray:
+        sel = ((data["L"] == L) & (data["m0"] == m0) & (data["solver"] == solver)
+               & (data["rotated"] == rotated))
+        return data["iterations"][sel]
+
+    def gain(L: int, m0: float, solver: int, rotated: int = 0) -> tuple[float, float]:
+        ratio = iters(L, m0, 0, rotated) / iters(L, m0, solver, rotated)
+        return ratio.mean(), ratio.std(ddof=1) / np.sqrt(len(ratio))
+
+    for L in volumes:
+        color = color_for_l(L)
+        ax_it.plot(masses, [np.median(iters(L, m, 0)) for m in masses], "o--", color=color,
+                   alpha=0.6, mfc="none")
+        ax_it.plot(masses, [np.median(iters(L, m, 1)) for m in masses], "o-", color=color,
+                   label=f"$L = {L}$")
+    ax_it.set_xlabel(r"bare mass $m_0$")
+    ax_it.set_ylabel("iterations to $10^{-8}$")
+    ax_it.invert_xaxis()
+    ax_it.legend(title="dashed: CG")
+
+    # solid: the gauge each model was trained in; hatched: after a random gauge rotation
+    width, group = 0.3, 2.2
+    models = ((1, "equivariant", ACCENT), (2, "plain CNN", MUTED), (3, "CNN, axial gauge", INK))
+    for k, (solver, name, color) in enumerate(models):
+        for j, L in enumerate(volumes):
+            for rotated, hatch in ((0, None), (1, "///")):
+                g, e = gain(L, light, solver, rotated)
+                x = j * group + k * 2 * width + rotated * width
+                ax_rot.bar(x, g, width, yerr=e, color=color if not rotated else "none",
+                           edgecolor=color, hatch=hatch, lw=1,
+                           label=name if j == 0 and not rotated else None)
+    ax_rot.axhline(1.0, color=INK, lw=0.8)
+    ax_rot.set_xticks([j * group + 2.5 * width for j in range(len(volumes))],
+                      [f"$L = {L}$" for L in volumes])
+    ax_rot.set_ylabel(f"gain over CG at $m_0 = {light:g}$")
+    ax_rot.legend(loc="upper left")
+    ax_rot.grid(axis="x", visible=False)
+
+    for m0 in masses:
+        shade = 0.25 + 0.75 * (masses[0] - m0) / (masses[0] - masses[-1])
+        g = np.array([gain(L, m0, 1) for L in volumes])
+        ax_l.errorbar(volumes, g[:, 0], g[:, 1], fmt="o-", color=ACCENT, alpha=shade,
+                      label=f"$m_0 = {m0:g}$")
+    ax_l.set_xscale("log", base=2)
+    ax_l.set_xticks(volumes, [str(L) for L in volumes])
+    ax_l.set_xlabel("lattice size $L$ (trained at 8)")
+    ax_l.set_ylabel("gain over CG")
+    ax_l.legend()
+    for ax, tag in ((ax_it, "a"), (ax_rot, "b"), (ax_l, "c")):
+        panel_label(ax, tag)
+    plots_dir.mkdir(exist_ok=True)
+    out = plots_dir / ("learned_preconditioner.pdf" if kind == "report"
+                       else "learned_preconditioner_slide.pdf")
+    fig.savefig(out)
+    plt.close(fig)
+    return out
