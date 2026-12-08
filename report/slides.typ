@@ -10,9 +10,6 @@
   date: [AI Models for Physics · 12 January 2027],
 )
 
-#let pending(when) = align(center + horizon, text(fill: muted, size: 0.9em)[
-  _Measured on #when — this slide is a placeholder._])
-
 #title-slide(subtitle: [an exact sampler, and a learned solver that cannot bias it])
 
 == Message passing along links is parallel transport
@@ -59,7 +56,7 @@
 #grid(columns: (1.1fr, 1fr), gutter: 1.2em,
   [
     $ (K psi)(x) = sum_p W_p U_p (x) psi(x + p) $
-    - parallel-transport convolutions, paths of length $<= 2$
+    - parallel-transport convolutions over one-link hops; 4 layers see 4 sites
     - $M = K K^dagger$: Hermitian positive definite for any weights
     - trained so that $M D^dagger D approx 1$
     #align(center, stencil-diagram(unit: 1.3))
@@ -75,21 +72,77 @@
 )
 
 == A gauge-equivariant network cuts the iterations
-#pending[21 Dec]
+
+#figure(image("../plots/learned_preconditioner_slide.pdf", height: 66%))
+#grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
+  text(size: 0.8em)[(a) at $L = 32$, $m_0 = -0.2$:
+    #num("lp.L32.m-0.20.cg.iters_median", digits: 0) →
+    #num("lp.L32.m-0.20.transport.iters_median", digits: 0) iterations],
+  text(size: 0.8em)[(b) solid: training gauge; hatched: after a random rotation],
+  text(size: 0.8em)[(c) trained at $L = 8$ only, applied unchanged up to $L = 32$],
+)
 
 == Equivariance is what makes it generalize
-#pending[21 Dec]
+
+#table(columns: (2.2fr, 1fr, 1fr),
+  [gain over CG, $L = 32$, $m_0 = 0.2$], [training gauge], [rotated],
+  [transport network], [#num("lp.L32.m+0.20.transport.gain")],
+    [#num("lp.L32.m+0.20.rot.transport.gain")],
+  [plain CNN], [#num("lp.L32.m+0.20.cnn.gain")], [#num("lp.L32.m+0.20.rot.cnn.gain")],
+  [CNN in the axial gauge], [#num("lp.L32.m+0.20.cnn_fixed.gain")],
+    [#num("lp.L32.m+0.20.rot.cnn_fixed.gain")],
+)
+#v(0.4em)
+- the transport network's iteration counts are identical, configuration by configuration
+- HMC leaves configurations in random gauges: to a plain CNN the links are noise
+- fixing the gauge buys a gauge-blind network a gain that a rotation takes away
+#claim(6)[Holds: the equivariant gain is unchanged, the CNN's drops below 1.]
 
 == Trained at L = 8, it transfers to larger lattices
-#pending[22 Dec]
 
-== Exactness is untouched
-#pending[22 Dec]
+#table(columns: (1.6fr, 1fr, 1fr, 1fr),
+  [gain over CG], [$L = 8$], [$L = 16$], [$L = 32$],
+  [$m_0 = 0.2$], [#num("lp.L8.m+0.20.transport.gain")],
+    [#num("lp.L16.m+0.20.transport.gain")], [#num("lp.L32.m+0.20.transport.gain")],
+  [$m_0 = -0.2$], [#num("lp.L8.m-0.20.transport.gain")],
+    [#num("lp.L16.m-0.20.transport.gain")], [#num("lp.L32.m-0.20.transport.gain")],
+)
+#v(0.4em)
+- the same #num("lp.n_params", digits: 0) weights on lattices 16 times larger, no retraining
+- the gain *shrinks* toward the critical mass: the slow modes span the lattice, $K$ sees
+  4 sites
+#claim(7)[Holds. Row 5 holds in part: fewer iterations at every $m_0$, but least near
+$m_c$.]
+
+== Exactness is untouched, but time is not yet saved
+
+#grid(columns: (1fr, 1fr), gutter: 1.2em,
+  [
+    *Exactness* (all solves, all models)
+    - every solve: $||r|| \/ ||b|| < 10^(-8)$
+    - solution vs CG: within #num("lp.transport.max_x_rel_err", sci: true)
+    - pseudofermion action: within #num("lp.transport.max_spf_rel_err", sci: true)
+    - equivariance of $K$: violated by
+      #num("lp.equivariance_violation.transport", sci: true)
+    #claim(8)[Solver half holds; the HMC plaquette is still to run.]
+  ],
+  [
+    *Wall time* (CPU, $L = 32$, $m_0 = -0.2$)
+    - one PCG step = #num("lp.cpu.L32.step_cost") CG steps
+    - #num("lp.cpu.L32.m-0.20.iter_gain")× fewer iterations
+    - but #num("lp.cpu.L32.m-0.20.slowdown")× *slower* on the clock
+    #text(size: 0.8em, fill: muted)[Cheaper layers and a coarse grid that reaches the
+    slow modes are the way to turn fewer steps into less time.]
+  ],
+)
 
 == What it shows, and what it does not
 
-- *Shown so far:* lattice gauge theory as gauge-equivariant message passing; an exact,
-  validated sampler; the Dirac solve as the cost to attack.
-- *To be shown:* rows 5–8.
+- *Shown:* lattice gauge theory as gauge-equivariant message passing; an exact, validated
+  sampler; a learned preconditioner that cuts CG iterations
+  #num("lp.L32.m-0.20.transport.gain")–#num("lp.L32.m+0.20.transport.gain")× at
+  $L = 32$, in any gauge, without changing an answer.
+- *Not shown:* a saving in time; a gain that grows toward criticality; the dynamical HMC
+  check.
 - *Limits:* 2D only; the chiral electroweak transport with a Wilson term is not exactly
   gauge invariant; flows set aside (no accept/reject, unresolved volume scaling).

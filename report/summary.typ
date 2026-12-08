@@ -102,9 +102,13 @@
     Schwinger model conjugate gradient needs #num("cg.L32.growth", digits: 0) times more
     iterations near the critical mass at $L = 32$. A gauge-equivariant network is trained
     to precondition that solve; it changes how fast the solver converges and never what it
-    converges to, so the sampler stays exact. The measurements that test it, and when they
-    are made, are set out in Table 1. #text(fill: muted)[Results of the preconditioner: to
-    be added.]
+    converges to, so the sampler stays exact. Trained on $8 times 8$ lattices only, it cuts
+    the iterations at $L = 32$ by a factor #num("lp.L32.m-0.20.transport.gain") near the
+    critical mass and #num("lp.L32.m+0.20.transport.gain") away from it, with the same count
+    after a random gauge rotation, while a plain CNN of the same size is slower than no
+    preconditioner. Every solution agrees with conjugate gradient to solver tolerance. The gain
+    is smallest where it is needed most, and one preconditioned step costs
+    #num("lp.cpu.L32.step_cost", digits: 0) plain ones, so wall time is not yet reduced.
   ]
 ]
 #if twocol {
@@ -127,8 +131,8 @@ operators of the theory, and the question is where a network can help without ma
 simulation approximate.
 
 @sec-graph and @sec-sampler build and validate the exact simulation, @sec-cost locates its
-cost, @sec-precond introduces the learned preconditioner and @sec-results how it is
-tested; methods are in @sec-methods. Every number is written by the code that computed
+cost, @sec-precond introduces the learned preconditioner and @sec-results measures it;
+methods are in @sec-methods. Every number is written by the code that computed
 it.
 
 = Gauge theory on a graph <sec-graph>
@@ -208,12 +212,15 @@ $L = 8$ finite volume cuts the low modes off and the cost barely moves.
 
 The network $K$ is a stack of parallel-transport convolutions @lehner2023 (@fig-stencil),
 $ (K psi)(x) = sum_p W_p U_p (x) psi(x + p), $ <eq-ptc>
-over paths $p$ of length $<= 2$ with learned spin matrices $W_p$.
+over the empty path and the four one-link hops, with a learned $4 times 4$ spin matrix
+$W_p$ for each path and pair of channels. Four layers of eight channels
+(#num("lp.n_params", digits: 0) complex weights) let each site see four links away.
 
 #figure(
   stencil-diagram(unit: if twocol { 0.72 } else { 0.8 }),
-  caption: [One layer of $K$, @eq-ptc, around $x$: straight paths (accent) and the two
-    corner paths to each diagonal site, each with its own $W_p$ and transport $U_p$.],
+  caption: [Two layers of $K$, @eq-ptc, around $x$. Each layer hops one link with its own
+    $W_p U_p$; composed, they reach every site within two links, along the straight paths
+    (accent) and both corner paths to each diagonal site. The trained $K$ stacks four.],
 ) <fig-stencil>
  It is linear in $psi$
 and gauge-equivariant by construction. Preconditioned CG uses $M = K K^dagger$, Hermitian
@@ -222,7 +229,10 @@ random vectors. Since $M$ changes how fast CG converges and never what it conver
 the HMC ensemble stays exact (@fig-flow). This is the setting of Calì et al. @cali2023, rebuilt on the
 graph operators of @sec-graph. The ablation replaces $U_p$ in @eq-ptc by the identity: a
 plain convolutional network with the same weights, which tests whether the gauge
-structure, rather than the capacity, makes the difference @favoni2022.
+structure, rather than the capacity, makes the difference @favoni2022. HMC leaves each
+configuration in a random gauge, so a second CNN is trained and tested in the axial gauge,
+with every link of a maximal tree set to one: the best a gauge-blind network can be
+offered.
 
 #figure(
   hmc-flow-diagram(size: if twocol { 0.85em } else { 0.9em }),
@@ -231,57 +241,112 @@ structure, rather than the capacity, makes the difference @favoni2022.
     stays exact.],
 ) <fig-flow>
 
-= Results and next steps <sec-results>
+= Results <sec-results>
 
-The preconditioner is tested by four claims, rows 5–8 of Table 1, each with the
-condition under which it holds fixed before the run. All reuse the cached ensembles of
-@sec-cost, with ten held-out configurations per volume, over the mass window where the
-cost grows, $m_0 in {0, -0.1, -0.15, -0.2}$, plus $-0.22$ and $-0.25$ to bracket the
-critical mass.
+The learned preconditioner cuts the iterations on lattices it never saw, does so in any
+gauge, and leaves every solution unchanged; it does not yet save time. The four claims of
+Table 1 and their conditions were fixed on 4 December, before the run. One model per mass
+is trained at $L = 8$ and tested on ten held-out configurations per volume, at
+$m_0 in {0.2, 0, -0.1, -0.15, -0.2}$ (@sec-methods).
+
+_Row 5._ At $L = 32$ and $m_0 = -0.2$ preconditioned CG needs
+#num("lp.L32.m-0.20.transport.iters_median", digits: 0) iterations against
+#num("lp.L32.m-0.20.cg.iters_median", digits: 0) for CG, a gain of
+#num("lp.L32.m-0.20.transport.gain"); at $m_0 = 0.2$ it is
+#num("lp.L32.m+0.20.transport.gain") (@fig-lp(a)). The second half of the claim fails: the
+gain shrinks toward the critical mass instead of growing. There the slowest modes of
+$D^dagger D$ span the lattice, while $K$ reaches four sites; this is what the multigrid
+structure of Lehner and Wettig @lehner2023 addresses. The even–odd baseline was not run.
+
+_Row 6._ A random gauge rotation of every configuration changes nothing physical. The
+transport network's iteration counts stay the same solve by solve, and $K$ violates
+equivariance by #num("lp.equivariance_violation.transport", sci: true). The plain CNN is
+slower than CG in every gauge, with a gain of #num("lp.L32.m+0.20.cnn.gain") at
+$m_0 = 0.2$: in random gauges the links look like noise to it. In the axial gauge it
+reaches #num("lp.L32.m+0.20.cnn_fixed.gain"), and after a rotation it falls to
+#num("lp.L32.m+0.20.rot.cnn_fixed.gain") (@fig-lp(b)).
+
+_Row 7._ Trained at $L = 8$ only, the gain at $m_0 = 0.2$ rises from
+#num("lp.L8.m+0.20.transport.gain") to #num("lp.L16.m+0.20.transport.gain") at $L = 16$
+and #num("lp.L32.m+0.20.transport.gain") at $L = 32$; at $m_0 = -0.2$ it goes from
+#num("lp.L8.m-0.20.transport.gain") to #num("lp.L32.m-0.20.transport.gain")
+(@fig-lp(c)). The weights act locally, so they apply to any volume.
+
+_Row 8._ Every solve stops at $||r|| \/ ||b|| < 10^(-8)$. The PCG solutions differ from
+CG's by at most #num("lp.transport.max_x_rel_err", sci: true) and the pseudofermion
+action by #num("lp.transport.max_spf_rel_err", sci: true); both CNNs stay within
+#num("lp.cnn_fixed.max_x_rel_err", sci: true). These gaps are the solver tolerance
+amplified by the condition number, of the same size for all three models. A plaquette from
+dynamical-fermion HMC, the other half of the claim, was not run.
+
+_Wall time._ On four CPU threads at $L = 32$ one preconditioned step costs
+#num("lp.cpu.L32.step_cost") CG steps, so at $m_0 = -0.2$ the learned solve takes
+#num("lp.cpu.L32.m-0.20.slowdown") times longer despite
+#num("lp.cpu.L32.m-0.20.iter_gain") times fewer iterations.
+
+#wide-figure(
+  image("../plots/learned_preconditioner.pdf", width: 100%),
+  caption: [The learned preconditioner on held-out configurations. (a) Median iterations,
+    CG dashed and PCG solid. (b) Gain over CG at $m_0 = -0.2$ in the gauge each model was
+    trained in (solid) and after a random gauge rotation (hatched), mean and standard error
+    over ten configurations. (c) The equivariant model's gain against volume, trained at
+    $L = 8$. `benchmarks/learned_preconditioner.py`, #num("lp.train_seconds", digits: 0) s
+    of training per model.],
+) <fig-lp>
 
 #wide-figure(
   kind: table,
   supplement: [Table],
   table(
-    columns: (auto, 1.2fr, 2.2fr, 1.8fr, auto),
-    align: (center, left, left, left, center),
+    columns: (auto, 1.25fr, 1.45fr, 2.3fr, auto),
+    align: (center, left, left, left, left),
     stroke: (x, y) => if y <= 1 { (top: 0.6pt) } else { none },
     inset: (x: 5pt, y: 3.5pt),
-    table.header([Row], [Claim], [Measurement], [Holds if], [Date]),
-    [5], [$M$ cuts the iterations],
-      [PCG iterations against $m_0$ at $L = 16$; plain and even–odd CG as baselines],
-      [fewer at every $m_0$, more so toward $m_c$], [21 Dec],
-    [6], [equivariance makes it generalize],
-      [the same on gauge-rotated configurations, equivariant net against plain CNN],
-      [equivariant gain unchanged, CNN's drops], [21 Dec],
-    [7], [it transfers across volume],
-      [train at $L = 8$, apply at $L = 16, 32$ without retraining],
-      [the gain persists at $L = 32$], [22 Dec],
-    [8], [the ensemble is unchanged],
-      [$||x_"PCG" - x_"CG"|| \/ ||x||$, pseudofermion action; plaquette if HMC fits],
-      [agreement to $10^(-8)$], [22 Dec],
+    table.header([Row], [Claim], [Holds if (4 Dec)], [Measured (8 Dec)], [Verdict]),
+    [5], [$M$ cuts the iterations], [fewer at every $m_0$, more so toward $m_c$],
+      [#num("lp.L32.m-0.20.transport.gain") to #num("lp.L32.m+0.20.transport.gain")×
+      fewer at $L = 32$; smallest at $m_c$], [in part],
+    [6], [equivariance makes it generalize], [equivariant gain unchanged, CNN's drops],
+      [same counts after rotation; axial-gauge CNN
+      #num("lp.L32.m+0.20.cnn_fixed.gain") → #num("lp.L32.m+0.20.rot.cnn_fixed.gain")],
+      [holds],
+    [7], [it transfers across volume], [the gain persists at $L = 32$],
+      [#num("lp.L8.m+0.20.transport.gain") at $L = 8$, #num("lp.L32.m+0.20.transport.gain")
+      at 32 ($m_0 = 0.2$)], [holds],
+    [8], [the ensemble is unchanged], [agreement to solver tolerance],
+      [$x$ to #num("lp.transport.max_x_rel_err", sci: true), $S_"pf"$ to
+      #num("lp.transport.max_spf_rel_err", sci: true); HMC plaquette not run],
+      [solver half],
+    [–], [it saves time], [added after the run],
+      [#num("lp.cpu.L32.m-0.20.slowdown")× slower at $L = 32$, $m_0 = -0.2$ (CPU)],
+      [fails],
     table.hline(stroke: 0.6pt),
   ),
-  caption: [The measurements still to be made: a claim, a measurement and a condition
-    fixed in advance.],
+  caption: [The claims, each with the condition fixed before the run, and what was
+    measured. Rows 1–4 are the validations of @sec-graph–@sec-cost.],
 ) <tab-plan>
 
 _Next steps._ The July validation runs of @sec-sampler are rerun through the pipeline of
-@fig-cg, so every number comes from one cache (15 Dec); $K$ and $M$ are built with tests
-for equivariance, positive definiteness and an unchanged solution (16 Dec); rows 5–8 are
-measured (21–22 Dec); code freeze 27 Dec, summary and code sent 7 Jan. If row 5 shows no
-gain at these volumes, the fallback is the L-CNN task @favoni2022: regress Wilson loops
-with both networks and compare them on gauge-rotated data, the same inductive bias at a
-fraction of the cost.
+@fig-cg, so every number comes from one cache (15 Dec); dynamical-fermion HMC with and
+without $M$ settles the second half of row 8 if ten trajectories fit in an evening; code
+freeze 27 Dec, summary and code sent 7 Jan.
 
 = Conclusions and limits <sec-conclusions>
 
-#text(fill: muted)[To be written from the results.] Limits already known: the study is 2D
-only, while 4D SU(3) is where learned preconditioners pay in practice @lehner2023; the
-electroweak transport with a Wilson term is not an exactly gauge-invariant chiral theory
-@nielsen1981, so quantitative claims rest on the vector-like sectors; flow-based samplers
-@kanwar2020 were set aside because they lack an exactness guarantee without reweighting
-and their scaling to large volumes is unresolved @abbott2022scaling.
+Built from the theory's own parallel transports, a network can speed up an exact solve
+without touching its answer: on configurations it never saw, from $L = 8$ to $L = 32$,
+it cuts conjugate gradient's iterations three- to sevenfold, in any gauge. Equivariance is
+what makes this possible: the same layers without the links are worse than no
+preconditioner, and fixing the gauge buys a gauge-blind network a gain that a rotation takes
+away. Two results limit the claim. The gain is smallest near the critical mass, where the
+solve is most expensive, because a local $K$ cannot reach modes that span the lattice; and
+a preconditioned step costs fifteen CG steps, so fewer iterations do not yet mean less
+time. Coarse-grid layers @lehner2023 address both. The study is 2D only, while 4D SU(3) is
+where learned preconditioners pay in practice @lehner2023; the electroweak transport with a
+Wilson term is not an exactly gauge-invariant chiral theory @nielsen1981, so quantitative
+claims rest on the vector-like sectors; flow-based samplers @kanwar2020 were set aside
+because they lack an exactness guarantee without reweighting and their scaling to large
+volumes is unresolved @abbott2022scaling.
 
 #heading(numbering: none)[Appendix: numerical methods] <sec-methods>
 
@@ -311,10 +376,17 @@ $beta = 2$, three configurations per volume, 20 trajectories apart after 200 of 
 Condition numbers come from the full spectrum of the dense $D^dagger D$ (LAPACK
 @anderson1999), affordable up to $L = 16$.
 
-_Training (planned)._ $K$ is trained at $L = 8$ with Adam @kingma2015 on
-$||M D^dagger D v - v||^2$ over random vectors $v$, within five minutes of CPU time.
+_Training._ The preconditioner ensembles are HMC configurations at $beta = 2$: 30 at
+$L = 8$ (20 for training, 10 held out) and 10 each at $L = 16, 32$. One model per mass is
+trained with Adam @kingma2015 on $||M D^dagger D v - v||^2 \/ ||v||^2$ over Gaussian
+vectors $v$, which needs no solves: 1500 steps of four configurations, learning rate
+$3 times 10^(-3)$ on a cosine schedule, starting from $K = 1 \/ (2 + m_0)$. Training runs
+in single precision, the solves in double. The axial gauge transformation is rebuilt from
+the links along a maximal tree and projected back onto U(1), since single-precision links
+drift from unit modulus and would otherwise make it non-unitary.
 
-_Software and compute._ PyTorch @paszke2019 and PyTorch Geometric @fey2019; every
-measurement runs on four CPU threads of a laptop.
+_Software and compute._ PyTorch @paszke2019 and PyTorch Geometric @fey2019. The CG cost
+study and the timings run on four CPU threads of a laptop; training and the solves of
+@fig-lp on its GPU.
 
 #bibliography("refs.bib", title: [References], style: "american-physics-society")

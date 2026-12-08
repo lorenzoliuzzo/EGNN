@@ -347,19 +347,27 @@ def plot_learned_preconditioner(results_dir: Path, plots_dir: Path, kind: str = 
     ax_rot.set_xticks([j * group + 2.5 * width for j in range(len(volumes))],
                       [f"$L = {L}$" for L in volumes])
     ax_rot.set_ylabel(f"gain over CG at $m_0 = {light:g}$")
+    # headroom above the tallest bar keeps the legend off the bars
+    ax_rot.set_ylim(0, 1.7 * ax_rot.get_ylim()[1])
     ax_rot.legend(loc="upper left")
     ax_rot.grid(axis="x", visible=False)
 
     for m0 in masses:
         shade = 0.25 + 0.75 * (masses[0] - m0) / (masses[0] - masses[-1])
         g = np.array([gain(L, m0, 1) for L in volumes])
-        ax_l.errorbar(volumes, g[:, 0], g[:, 1], fmt="o-", color=ACCENT, alpha=shade,
-                      label=f"$m_0 = {m0:g}$")
+        ax_l.errorbar(volumes, g[:, 0], g[:, 1], fmt="o-", color=ACCENT, alpha=shade)
+        # labelled at the line's end: a legend has nowhere to go that misses the data
+        ax_l.annotate(f"${m0:g}$", (volumes[-1], g[-1, 0]), xytext=(6, 0),
+                      textcoords="offset points", va="center", color=ACCENT, alpha=shade)
     ax_l.set_xscale("log", base=2)
     ax_l.set_xticks(volumes, [str(L) for L in volumes])
-    ax_l.set_xlabel("lattice size $L$ (trained at 8)")
+    ax_l.set_xlabel("lattice size $L$")
     ax_l.set_ylabel("gain over CG")
-    ax_l.legend()
+    ax_l.set_xlim(volumes[0] / 1.25, volumes[-1] * 1.9)
+    bottom, top = ax_l.get_ylim()
+    ax_l.set_ylim(bottom, top + 0.12 * (top - bottom))
+    ax_l.annotate("$m_0$", (volumes[-1], ax_l.get_ylim()[1]), xytext=(6, 0),
+                  textcoords="offset points", va="top", color=MUTED)
     for ax, tag in ((ax_it, "a"), (ax_rot, "b"), (ax_l, "c")):
         panel_label(ax, tag)
     plots_dir.mkdir(exist_ok=True)
