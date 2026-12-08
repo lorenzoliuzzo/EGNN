@@ -152,13 +152,16 @@ def assemble(quality: str, out: Path, theme: str = "light") -> None:
     )
     srt = out.with_suffix(".srt")
     write_srt(merge_srt(videos), srt)
-    # The subtitles sit in a paper-coloured band added under the frame, so they never cover
-    # an axis label. Colours are ASS &HAABBGGRR: the report's ink on paper.
+    # The subtitles sit in the frame's bottom strip, below style.SAFE_BOTTOM, on a box of
+    # the paper colour, so the video stays 16:9 and fills a phone or monitor. Colours are ASS
+    # &HAABBGGRR: the report's ink on paper.
+    paper = band_colour[2:]
+    box = f"&H00{paper[4:6]}{paper[2:4]}{paper[0:2]}"
     style = (
-        f"FontName=Noto Serif,FontSize=11,PrimaryColour={text_colour},BorderStyle=1,Outline=0,"
-        "Shadow=0,MarginV=8,MarginL=40,MarginR=40,WrapStyle=0"
+        f"FontName=Noto Serif,FontSize=16,PrimaryColour={text_colour},BorderStyle=3,"
+        f"OutlineColour={box},BackColour={box},Outline=2,Shadow=0,MarginV=6,"
+        "MarginL=30,MarginR=30,WrapStyle=0"
     )
-    band = f"pad=iw:ceil(ih*1.2/2)*2:0:0:color={band_colour}"
     subprocess.run(
         [
             "ffmpeg",
@@ -168,7 +171,7 @@ def assemble(quality: str, out: Path, theme: str = "light") -> None:
             "-i",
             str(out),
             "-vf",
-            f"{band},subtitles={srt}:force_style='{style}'",
+            f"subtitles={srt}:force_style='{style}'",
             "-c:a",
             "copy",
             str(out.with_name(out.stem + "_subtitled.mp4")),

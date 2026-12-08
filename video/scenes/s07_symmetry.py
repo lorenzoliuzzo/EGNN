@@ -17,7 +17,7 @@ from video.style import ACCENT, INK, MUTED, Narrated, axes, label, number, show_
 
 MASS = "+0.20"  # the heaviest mass, where the gauge-fixed CNN does best
 MODELS = (("transport", "equivariant", ACCENT), ("cnn", "plain CNN", MUTED),
-          ("cnn_fixed", "CNN, fixed gauge", INK))
+          ("cnn_fixed", "gauge-fixed \\ CNN", INK))
 
 
 def gain(solver: str, rotated: bool) -> float:
@@ -32,18 +32,18 @@ def bar(ax, x: float, value: float, color: str, rotated: bool) -> Polygon:
 
 
 def tag_on(ax, x: float, value: float, color: str):
-    return label(f"$times$ {value:.1f}", 0.7, color).next_to(ax.c2p(x, value), UP, 0.1)
+    return label(f"{value:.1f}", 0.7, color).next_to(ax.c2p(x, value), UP, 0.1)
 
 
 class S07Symmetry(Narrated):
     SCENE = "s07"
 
     def construct(self) -> None:
-        ax, labels = axes([0, 3, 1], [0, 8, 2], "", "gain over plain CG", x_length=7.4,
-                          y_length=4.4, x_tick=lambda v: "")
-        VGroup(ax, labels).move_to(2.3 * LEFT + 0.3 * DOWN)
+        ax, labels = axes([0, 3, 1], [0, 8, 2], "", "gain over plain CG", x_length=6.6,
+                          y_length=4.2, x_tick=lambda v: "")
+        VGroup(ax, labels).move_to(2.9 * LEFT + 0.3 * UP)
         centers = [0.5, 1.5, 2.5]
-        names = VGroup(*[label(name, 0.72, color).next_to(ax.c2p(c, 0), DOWN, 0.25)
+        names = VGroup(*[label(name, 0.62, color).next_to(ax.c2p(c, 0), DOWN, 0.25)
                          for c, (_, name, color) in zip(centers, MODELS)])
         bars = {}
         for c, (solver, _, color) in zip(centers, MODELS):
@@ -57,14 +57,14 @@ class S07Symmetry(Narrated):
             return GrowFromEdge(shape, DOWN), FadeIn(tag)
 
         def note(text: str, y: float, color: str = MUTED):
-            return label(text, 0.75, color).move_to([2.4, y, 0], aligned_edge=LEFT)
+            return label(text, 0.75, color).move_to([2.0, y, 0], aligned_edge=LEFT)
 
         with self.beat():
             title = label("turn every frame at random", 1.0, INK).to_edge(UP, 0.6)
             self.play(FadeIn(title), run_time=self.segment_seconds())
             self.cue()
-            legend = VGroup(note("solid: the gauge it was trained in", 1.6, INK),
-                            note("outline: after a random rotation", 1.1))
+            legend = VGroup(note("solid: the gauge it trained in", 1.9, INK),
+                            note("outline: randomly rotated", 1.4))
             self.play(show_axes(ax, labels), FadeIn(legend))
             self.cue()
             one = DashedLine(ax.c2p(0, 1), ax.c2p(3, 1), color=INK, stroke_width=2)
@@ -90,7 +90,7 @@ class S07Symmetry(Narrated):
         with self.beat():
             self.play(FadeOut(noise), FadeIn(names[2]), run_time=self.segment_seconds())
             self.cue()
-            axial = note("axial gauge: tree links set to 1", 0.4, INK)
+            axial = note("axial gauge: \\ tree links set to 1", 0.4, INK)
             self.play(FadeIn(axial))
             self.cue()
             self.play(*show("cnn_fixed", False))
@@ -98,8 +98,8 @@ class S07Symmetry(Narrated):
             self.play(*show("cnn_fixed", True))
             self.play(Indicate(bars["cnn_fixed", True][1], color=INK))
             self.cue()
-            moral = VGroup(note("the CNN learned one gauge", -0.5, INK),
-                           note("the transport network learned the physics", -1.0, ACCENT))
-            self.play(FadeIn(moral[0]))
+            moral = VGroup(note("the CNN learned one gauge", 0.5, INK),
+                           note("the transport network \\ learned the physics", -0.4, ACCENT))
+            self.play(FadeOut(axial), FadeIn(moral[0]))
             self.play(FadeIn(moral[1]))
         self.play(*[FadeOut(m) for m in self.mobjects])

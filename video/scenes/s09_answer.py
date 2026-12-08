@@ -8,13 +8,13 @@ class S09Answer(Narrated):
     SCENE = "s09"
 
     def construct(self) -> None:
-        dots, pos = sites(5, 0.8)
-        grid = VGroup(dots, links(pos, 5)).shift(3.6 * LEFT)
+        dots, pos = sites(5, 0.7)
+        grid = VGroup(dots, links(pos, 5)).shift(5.1 * LEFT)
         question = label("faster, and still exact?", 1.0, INK)
-        question.move_to([0.2 + question.width / 2, 2.0, 0])
+        question.move_to([-2.9 + question.width / 2, 2.0, 0])
 
         def row(text: str, y: float, color: str = INK) -> VGroup:
-            return label(text, 0.85, color).move_to([0.2, y, 0], aligned_edge=LEFT)
+            return label(text, 0.85, color).move_to([-2.9, y, 0], aligned_edge=LEFT)
 
         with self.beat():
             self.play(FadeIn(grid[0]), FadeIn(question), run_time=self.segment_seconds())

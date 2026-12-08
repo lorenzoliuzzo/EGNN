@@ -20,7 +20,7 @@ from video.style import ACCENT, INK, MUTED, Narrated, label, tex
 S = 3.0
 CORNER = {"A": np.array([-S / 2, -S / 2, 0]), "B": np.array([S / 2, -S / 2, 0]),
           "C": np.array([S / 2, S / 2, 0]), "D": np.array([-S / 2, S / 2, 0])}
-SHIFT = 2.6 * LEFT + 0.2 * DOWN
+SHIFT = 3.3 * LEFT + 0.2 * DOWN
 # forward links (src, dst) with their U(1) angles in degrees; the loop A-B-C-D-A runs
 # with AB and BC and against DC and AD
 LINKS = [("A", "B", 40), ("B", "C", 75), ("D", "C", 20), ("A", "D", 30)]
@@ -58,7 +58,7 @@ class S02Invariance(Narrated):
             return group
 
         def place(m, y):
-            return m.move_to([1.3 + m.width / 2, y, 0])
+            return m.move_to([0.2 + m.width / 2, y, 0])
 
         with self.beat():
             self.play(*[FadeIn(d) for d in dials.values()], run_time=self.segment_seconds())

@@ -32,7 +32,7 @@ from video.style import (
     tex,
 )
 
-CENTER = 3.2 * LEFT + 0.2 * DOWN
+CENTER = 3.9 * LEFT + 0.2 * DOWN
 R = 0.9  # phase-space units per scene unit is 1/R
 
 
@@ -47,11 +47,11 @@ def leapfrog(q: float, p: float, eps: float, n: int) -> list[tuple[float, float]
 
 
 def place(m, y):
-    return m.move_to([0.9 + m.width / 2, y, 0])
+    return m.move_to([-0.4 + m.width / 2, y, 0])
 
 
 def aside(m, y):
-    return m.move_to([1.6 + m.width / 2, y, 0])
+    return m.move_to([0.6 + m.width / 2, y, 0])
 
 
 class S03Sampler(Narrated):
@@ -60,9 +60,9 @@ class S03Sampler(Narrated):
     def construct(self) -> None:
         rings = VGroup(*[Circle(radius=R * r, color=RULE, stroke_width=2).move_to(CENTER)
                          for r in (0.6, 1.2, 1.8, 2.4)])
-        q_ax = Arrow(CENTER + 2.8 * LEFT, CENTER + 2.8 * RIGHT, buff=0, color=MUTED,
+        q_ax = Arrow(CENTER + 2.6 * LEFT, CENTER + 2.6 * RIGHT, buff=0, color=MUTED,
                      stroke_width=2, tip_length=0.15)
-        p_ax = Arrow(CENTER + 2.8 * DOWN, CENTER + 2.8 * UP, buff=0, color=MUTED,
+        p_ax = Arrow(CENTER + 2.6 * DOWN, CENTER + 2.6 * UP, buff=0, color=MUTED,
                      stroke_width=2, tip_length=0.15)
         q_lab = label("field $phi$", 0.75, MUTED).next_to(q_ax.get_end(), DOWN, 0.15)
         p_lab = label("momentum $p$", 0.75, MUTED).next_to(p_ax.get_end(), RIGHT, 0.15)
@@ -98,8 +98,8 @@ class S03Sampler(Narrated):
             self.play(*[FadeOut(m) for m in self.mobjects])
             ax, labels = axes([0, 3, 1], [0, 0.9, 0.3], "coupling $beta$",
                               "plaquette $chevron.l cos theta_P chevron.r$",
-                              x_length=7.0, y_length=4.2)
-            VGroup(ax, labels).move_to(2.6 * LEFT + 0.1 * DOWN)
+                              x_length=6.2, y_length=4.4)
+            VGroup(ax, labels).move_to(3.0 * LEFT + 0.2 * UP)
             self.play(show_axes(ax, labels))
             self.cue()
             beta = np.linspace(0.02, 3, 120)
@@ -116,7 +116,7 @@ class S03Sampler(Narrated):
                         0.6)
             self.play(FadeIn(point, scale=0.5), FadeIn(value), FadeIn(ref))
             self.cue()
-            worst = label(f"largest deviation over $beta in [0.25, 3]$: "
+            worst = label(f"largest deviation over \\ $beta in [0.25, 3]$: "
                           f"{fmt('quoted.u1_max_dev_sigma', '.1f')} $sigma$", 0.8, MUTED)
             aside(worst, -0.2)
             self.play(FadeIn(worst))
@@ -124,13 +124,14 @@ class S03Sampler(Narrated):
         su2 = result_card("SU(2) in 3D, $beta = 0.5$", [
             (f"plaquette {fmt('quoted.su2_plaquette_b05', 'pm.4f')}", INK),
             ("strong coupling $beta slash 4 = 0.125$", MUTED),
-        ]).move_to(3.3 * LEFT + 0.4 * DOWN)
+        ])
         ew = result_card("electroweak: SU(2)×U(1) + Higgs", [
             ("photon mass: 0", INK),
             (f"$rho =$ {fmt('quoted.ew_rho', 'pm.4f')}", INK),
             (f"$M_W slash M_Z =$ {fmt('quoted.ew_mw_over_mz', '.4f')}", ACCENT),
             (f"$cos theta_W =$ {fmt('quoted.ew_cos_theta_w', '.4f')}", MUTED),
-        ]).move_to(3.3 * RIGHT + 0.4 * DOWN)
+        ])
+        VGroup(su2, ew).arrange(RIGHT, buff=0.5, aligned_edge=UP).move_to(0.35 * DOWN)
         with self.beat():
             self.play(*[FadeOut(m) for m in self.mobjects])
             more = label("the same graph, other gauge groups", 1.0, INK).to_edge(UP, 0.8)
@@ -152,8 +153,8 @@ def result_card(title: str, lines: list[tuple[str, str]]) -> VGroup:
     """A framed card: its frame, its title, then one mobject per line, in that order."""
     head = label(title, 0.85, INK)
     rows = [label(text, 0.8, color) for text, color in lines]
-    body = VGroup(head, *rows).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
-    frame = RoundedRectangle(width=max(body.width + 0.7, 5.6), height=body.height + 0.7,
+    body = VGroup(head, *rows).arrange(DOWN, buff=0.22, aligned_edge=LEFT)
+    frame = RoundedRectangle(width=body.width + 0.7, height=body.height + 0.6,
                              corner_radius=0.12, color=MUTED, stroke_width=2)
     body.move_to(frame)
     return VGroup(frame, head, *rows)

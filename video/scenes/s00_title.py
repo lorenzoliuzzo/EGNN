@@ -5,7 +5,7 @@ from video.style import ACCENT, INK, MUTED, Narrated, label
 
 
 def card(title: str, body: str, accent: bool = False) -> VGroup:
-    box = RoundedRectangle(width=5.2, height=1.1, corner_radius=0.12,
+    box = RoundedRectangle(width=5.8, height=1.15, corner_radius=0.12,
                            color=ACCENT if accent else MUTED, stroke_width=2.5)
     head = label(title, 0.85, ACCENT if accent else INK)
     text = label(body, 0.7, MUTED)
@@ -37,7 +37,7 @@ class S00Title(Narrated):
             card("3 · where the time goes", "the Dirac solve"),
             card("4 · a network", "that cannot bias it", accent=True),
             card("5 · what it buys", "measured on unseen lattices", accent=True),
-        ).arrange_in_grid(rows=3, cols=2, buff=(0.4, 0.22)).move_to(DOWN * 1.3)
+        ).arrange_in_grid(rows=3, cols=2, buff=(0.4, 0.18)).move_to(DOWN * 0.95)
         with self.beat():
             self.play(FadeOut(grid), sub.animate.set_opacity(0.6))
             for c in cards:

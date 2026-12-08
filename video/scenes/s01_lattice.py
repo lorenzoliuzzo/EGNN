@@ -17,7 +17,7 @@ from manim import (
 from video.lattice import dial, link, links, sites
 from video.style import ACCENT, INK, MUTED, Narrated, label
 
-N, SPACING = 5, 1.15
+N, SPACING = 5, 1.2
 RNG = np.random.default_rng(4)
 
 
@@ -26,12 +26,12 @@ class S01Lattice(Narrated):
 
     def construct(self) -> None:
         dots, pos = sites(N, SPACING)
-        VGroup(dots).shift(1.8 * LEFT)
+        VGroup(dots).shift(3.4 * LEFT)
         for k in pos:
-            pos[k] = pos[k] + 1.8 * LEFT
+            pos[k] = pos[k] + 3.4 * LEFT
         arrows = links(pos, N)
         def place(m, y):
-            return m.move_to([1.2 + m.width / 2, y, 0])
+            return m.move_to([-0.4 + m.width / 2, y, 0])
 
 
         with self.beat():

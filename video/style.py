@@ -38,6 +38,7 @@ __all__ = [
     "MUTED",
     "PAPER",
     "RULE",
+    "SAFE_BOTTOM",
     "VIOLET",
     "Narrated",
     "axes",
@@ -97,6 +98,16 @@ def color_for_l(lattice_size: int) -> str:
     lifted = rgb + 0.35 * (255 - rgb)
     return "#" + "".join(f"{round(c):02x}" for c in lifted)
 
+
+def legible(size: float) -> float:
+    """The drawn size of text asked for at `size`: small text grows most (ticks at 0.6 by
+    about 40%, body text at 0.85 by 20%) and titles at 1.6 not at all, so it reads on a
+    phone without the large type outgrowing the frame."""
+    return size + 0.25 * min(max((1.6 - size) / 1.0, 0.0), 1.0)
+
+
+# The bottom of the frame is the subtitle strip: nothing a scene draws goes below this.
+SAFE_BOTTOM = -3.0
 
 WORDS_PER_SECOND = 2.5
 BEAT_PAUSE = 0.8 if VOICE else 0.5  # the breath between paragraphs
@@ -169,7 +180,7 @@ def _typst_svg(source: str) -> Path:
 def _from_typst(source: str, size: float, color: str) -> SVGMobject:
     mob = SVGMobject(str(_typst_svg(source)), height=None)
     # 10 pt Typst text -> size 1 is about the height of 0.3 manim units per line of text.
-    scale = size * 0.042
+    scale = legible(size) * 0.042
     mob.scale(scale)
     for part in mob.family_members_with_points():
         if part.get_fill_opacity() == 0 and part.get_stroke_width() > 0:
@@ -192,7 +203,7 @@ def label(body: str, size: float = 0.8, color: str = INK) -> SVGMobject:
 
 def value_text(body: str, size: float = 0.8, color: str = ACCENT) -> Text:
     """Text that changes every frame (a live counter): Pango, not Typst, for speed."""
-    return Text(body, font="Noto Serif", font_size=34 * size, color=color)
+    return Text(body, font="Noto Serif", font_size=34 * legible(size), color=color)
 
 
 # --- plots ---------------------------------------------------------------------------------

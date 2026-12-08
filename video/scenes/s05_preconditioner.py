@@ -19,11 +19,11 @@ from manim import (
 from video.lattice import stencil
 from video.style import ACCENT, INK, MUTED, Narrated, fmt, label, tex
 
-CENTER = 3.6 * LEFT + 0.3 * DOWN
+CENTER = 4.7 * LEFT + 0.3 * DOWN
 
 
 def place(m, y):
-    return m.move_to([0.0 + m.width / 2, y, 0])
+    return m.move_to([-2.4 + m.width / 2, y, 0])
 
 
 def box(text: str, color: str = INK, width: float = 2.4) -> VGroup:
@@ -134,7 +134,7 @@ class S05Preconditioner(Narrated):
             self.play(Indicate(accept, color=INK))
             self.cue()
             slow = label("a bad network: slower", 0.85, INK)
-            slow.move_to([3.0 + slow.width / 2, -2.0, 0])
+            slow.move_to([1.6 + slow.width / 2, -2.0, 0])
             self.play(FadeIn(slow))
             self.cue()
             wrong = label("never wrong", 0.95, ACCENT).next_to(slow, DOWN, 0.35).align_to(slow, LEFT)

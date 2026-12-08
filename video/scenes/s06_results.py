@@ -39,9 +39,9 @@ class S06Results(Narrated):
             self.play(FadeIn(question), run_time=self.segment_seconds())
             self.cue()
             ax, labels = axes([0, 0.4, 0.1], [0, 800, 200], "bare mass $m_0$",
-                              "iterations, $L = 32$", x_length=7.0, y_length=4.4,
+                              "iterations, $L = 32$", x_length=7.0, y_length=4.1,
                               x_tick=lambda v: f"{0.2 - v:.1f}".replace("-", "−"))
-            VGroup(ax, labels).move_to(2.6 * LEFT + 0.4 * DOWN)
+            VGroup(ax, labels).move_to(2.6 * LEFT + 0.05 * DOWN)
             cg_line = polyline(ax, x, cg, MUTED, 4)
             cg_tag = place(label("plain CG", 0.85, MUTED), 1.4)
             self.play(show_axes(ax, labels))
