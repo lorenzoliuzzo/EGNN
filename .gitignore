@@ -8,3 +8,11 @@ sm_dataset/
 data/
 # benchmark ensembles, regenerated on first run
 results/ensembles/
+
+# Rendered video
+video/media/
+video/media-dark/
+video/narration/
+video/*.mp4
+video/*.srt
+video/.typst-cache/
