@@ -14,9 +14,9 @@ numbers (VIDEO_STYLE_GUIDE.md).
 
 Can a neural network make an exact physics simulation faster, | without making it any less exact? | This video builds one answer, for lattice gauge theory.
 
-> Four cards in a row: "1 · a theory on a graph", "2 · an exact sampler", "3 · where the time goes", "4 · a network that cannot bias it".
+> Five cards: "1 · a theory on a graph", "2 · an exact sampler", "3 · where the time goes", "4 · a network that cannot bias it", "5 · what it buys".
 
-Here is the plan. | First, we put a gauge theory on a graph, so that a message between neighbours is a parallel transport. | Then we check that the sampler built on it is exact. | We find where it spends its time, | and we place a network exactly there, where it can save time but cannot change the answer.
+Here is the plan. | First, we put a gauge theory on a graph, so that a message between neighbours is a parallel transport. | Then we check that the sampler built on it is exact. | We find where it spends its time, | we place a network exactly there, where it can save time but cannot change the answer, | and we measure what it buys.
 
 ## s01 lattice
 
@@ -52,6 +52,10 @@ To sample configurations we use Hybrid Monte Carlo. | Every link gets a random m
 
 That last test is what makes the sampler exact, for any step size. | We can check it. | In two dimensions, the average plaquette of U(1) is known exactly, | and the sampler lands on the exact curve within its error bars, | across the whole range of couplings.
 
+> Two result cards side by side. Left, "SU(2), 3D, β = 0.5": the measured plaquette against the strong-coupling value β/4. Right, "electroweak, SU(2)×U(1) + Higgs": photon mass 0, ρ, and M_W/M_Z against cos θ_W.
+
+The same graph carries other gauge groups. | In three-dimensional SU(2) at strong coupling, the plaquette sits on the leading analytic value. | Switch on the Higgs field in the electroweak sector, | and the photon stays massless, | while the W and Z bosons get masses in exactly the ratio the Standard Model predicts.
+
 ## s04 cost
 
 > Axes: CG iterations against the bare mass, which decreases to the right. Curves for L = 8, 16, 32 are drawn one after the other in the report's colours.
@@ -61,6 +65,10 @@ Now add quarks. | Every step of the trajectory then has to solve a large linear 
 > The L = 32 curve rises steeply; a bracket shows its growth from the first to the last mass.
 
 On a small lattice the cost barely moves. | On a lattice of 32 by 32 sites it grows {cg.L32.growth:.0f} times. | The solver, not the gauge field, is where the time goes.
+
+> The iteration plot fades; new axes: the condition number κ of D†D against m0 on a log axis, L = 8 and 16 (measured by dense eigensolves). Then tex "κ = λ_max / λ_min", the largest κ at L = 16, and tex "iterations ∝ sqrt(κ)".
+
+Why does it slow down? | The pace of conjugate gradient is set by the condition number, the ratio of the largest to the smallest eigenvalue of the matrix. | As the mass approaches its critical value, the smallest eigenvalue heads to zero. | At L = 16 the condition number already reaches {cg.L16.m-0.20.cond_max:sig2}, | and the iteration count grows like its square root.
 
 ## s05 preconditioner
 
@@ -72,18 +80,50 @@ So that is where we put the network. | It is built from the same parallel transp
 
 From the network K we build the preconditioner M = K K†, | which is positive definite for any weights. | Conjugate gradient with M still converges to the exact solution, | only in fewer steps if M is good.
 
+> The loss as tex "cal(L) = || M A v - v ||^2"; a random vector v drawn as noise on the grid, passed through A then M and compared to itself. Then three tags: "4 layers × 8 channels: reach of 4 sites", "trained at L = 8 on 20 configurations", the parameter count and training time.
+
+How does it learn? | We feed it a random vector, | apply the Dirac operator and then the preconditioner, | and penalise how far the result lands from where it started. | A perfect M would bring every vector back exactly, | so training needs no solutions at all. | Four layers of eight channels let each site see four sites away, | and one model trains in about {lp.train_seconds:.0f} seconds, on small 8 by 8 lattices only.
+
 > The HMC loop as boxes (momenta, leapfrog, accept) with the solve under the leapfrog and the network box feeding it; a dashed "never enters" line between the network and the accept box.
 
 And here is why it cannot bias the physics. | The network sits inside the solver. | The accept or reject test never sees it. | So a bad network makes the simulation slow, | never wrong.
 
-## s06 next
+## s06 results
 
-> Four cards appear one by one, each with a claim, its pass condition and its date: row 5 "fewer iterations toward m_c", row 6 "survives gauge rotation, a plain CNN does not", row 7 "trained at L = 8, works at L = 32", row 8 "ensemble unchanged".
+> Axes: iterations against m0 at L = 32, median over 10 held-out configurations: plain CG in muted grey, the learned M in accent; a double arrow and the gain at the lightest mass; a tag "never seen in training".
 
-What remains is to measure it, | with each test and its pass condition fixed in advance. | Does the network cut the iterations near the critical mass? | Does it keep working on gauge-rotated configurations, where a plain network fails? | Trained on a small lattice, does it transfer to larger ones? | And is the sampled ensemble unchanged?
+So, does it work? | Here is plain conjugate gradient again, on 32 by 32 lattices the network never saw. | And here is the same solve, with the learned preconditioner. | At the lightest mass it needs {lp.L32.m-0.20.transport.gain:.1f} times fewer iterations, | averaged over ten held-out configurations.
 
-## s07 answer
+> One row per lattice size with the gain at the lightest mass, in the L colours; then the gain at the heaviest mass.
 
-> The lattice from s01 returns, with the network box and a check mark on "exact". The final line: "built from the theory, placed where it cannot do harm".
+It was trained only on 8 by 8 lattices, where the gain is {lp.L8.m-0.20.transport.gain:.1f}-fold. | At 16 by 16 it is {lp.L16.m-0.20.transport.gain:.1f}-fold, | and at 32 by 32, {lp.L32.m-0.20.transport.gain:.1f}-fold: the same weights work on lattices sixteen times larger. | Away from the critical mass the gain grows to {lp.L32.m+0.20.transport.gain:.1f}-fold.
 
-So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it can only change the speed. | Whether it does change the speed is the measurement that comes next.
+## s07 symmetry
+
+> Bars at L = 32 and m0 = 0.2: the gain over CG of each model on the configurations as trained (solid) and after a random gauge rotation (hatched); a line at 1, "plain CG". First the equivariant network's pair.
+
+Now the test that makes the symmetry matter. | Take the same configurations and turn every site's frame at random. | Nothing physical changes, and plain conjugate gradient needs as many steps, give or take one from rounding. | Nor does the transport network notice: | its gain is the same, to the last iteration.
+
+> The plain CNN's pair appears, both bars just under the line at 1.
+
+Now take the transports out. | The same layers become a plain convolutional network, | and trained on the same configurations, it does no better than no preconditioner at all. | Monte Carlo leaves every configuration in a random gauge, so to a CNN the links are noise.
+
+> The gauge-fixed CNN's pair: the solid bar above 1, the hatched one below.
+
+We can help it, by fixing the gauge first | and setting as many links as possible to one. | In that gauge the CNN finds a small gain, {lp.L32.m+0.20.cnn_fixed.gain:.1f}-fold. | Rotate the frames, and it drops to {lp.L32.m+0.20.rot.cnn_fixed.gain:.1f}, slower than plain conjugate gradient. | The CNN learned one gauge. The transport network learned the physics.
+
+## s08 limits
+
+> Three lines of a table: the residual every solve reaches, the largest difference from the plain CG solution and from its pseudofermion action, and the equivariance violation of K.
+
+And the answer never changes. | Every solve stops at the same residual, one part in a hundred million. | The learned solutions agree with plain conjugate gradient to the same precision, | and the network is gauge equivariant to the last digit a computer can hold.
+
+> Two caveat cards: "gain smallest near m_c: reach 4 sites < slow modes", and the CPU wall-time comparison at L = 32 with the cost of one preconditioned step in plain CG steps.
+
+Two honest caveats. | First, the gain is smallest where it is needed most: | near the critical mass, the slowest modes stretch across the whole lattice, farther than a network that sees four sites can reach. | Second, one preconditioned step costs as much as {lp.cpu.L32.step_cost:.0f} plain ones, | so on a CPU the learned solve still takes {lp.cpu.L32.m-0.20.slowdown:.1f} times longer on the clock.
+
+## s09 answer
+
+> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain in accent, then "next: cheaper steps that reach the slow modes".
+
+So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, without changing a single answer. | Turning fewer steps into less time, with cheaper layers and a coarse grid that reaches the slow modes, is what comes next.

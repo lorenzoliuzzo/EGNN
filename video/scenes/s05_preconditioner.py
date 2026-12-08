@@ -5,6 +5,7 @@ from manim import (
     UP,
     Arrow,
     Create,
+    CurvedArrow,
     DashedLine,
     Dot,
     FadeIn,
@@ -16,7 +17,7 @@ from manim import (
 )
 
 from video.lattice import stencil
-from video.style import ACCENT, INK, MUTED, Narrated, label, tex
+from video.style import ACCENT, INK, MUTED, Narrated, fmt, label, tex
 
 CENTER = 3.6 * LEFT + 0.3 * DOWN
 
@@ -66,6 +67,46 @@ class S05Preconditioner(Narrated):
             self.cue()
             fewer = label("same solution, fewer steps", 0.8, ACCENT).next_to(solve, RIGHT, 0.3)
             self.play(FadeIn(fewer))
+
+        v_box, a_box, m_box = box("random $v$", INK, 2.0), box("$A = D^dagger D$", INK, 2.3), \
+            box("$M$", ACCENT, 1.4)
+        out_box = box("$M A v$", ACCENT, 1.8)
+        chain = VGroup(v_box, a_box, m_box, out_box).arrange(RIGHT, buff=0.7).move_to(1.3 * UP)
+        links_ = VGroup(*[Arrow(p.get_right(), q.get_left(), buff=0.1, color=MUTED,
+                                stroke_width=3) for p, q in zip(chain[:-1], chain[1:])])
+        back = CurvedArrow(out_box.get_bottom(), v_box.get_bottom(), angle=-1.2, color=ACCENT,
+                           stroke_width=3, tip_length=0.15)
+        with self.beat():
+            self.play(*[FadeOut(m) for m in self.mobjects])
+            question = label("how does it learn?", 1.0, INK).to_edge(UP, 0.7)
+            self.play(FadeIn(question), run_time=self.segment_seconds())
+            self.cue()
+            self.play(FadeIn(v_box))
+            self.cue()
+            self.play(LaggedStart(FadeIn(links_[0]), FadeIn(a_box), FadeIn(links_[1]),
+                                  FadeIn(m_box), FadeIn(links_[2]), FadeIn(out_box),
+                                  lag_ratio=0.3), run_time=2.0)
+            self.cue()
+            loss = tex("cal(L) = || M A v - v ||^2", 1.2).move_to(0.9 * DOWN)
+            self.play(Create(back), FadeIn(loss))
+            self.cue()
+            perfect = label("$M = A^(-1)$ brings every $v$ back: $cal(L) = 0$", 0.8, MUTED)
+            perfect.next_to(loss, DOWN, 0.35)
+            self.play(FadeIn(perfect))
+            self.cue()
+            no_solve = label("no solutions needed to train", 0.85, ACCENT)
+            no_solve.next_to(perfect, DOWN, 0.3)
+            self.play(FadeIn(no_solve))
+            self.cue()
+            self.play(FadeOut(VGroup(perfect, no_solve)))
+            reach = label("4 layers × 8 channels: each site sees 4 sites away", 0.8, INK)
+            reach.next_to(loss, DOWN, 0.35)
+            self.play(FadeIn(reach))
+            self.cue()
+            cost = label(f"{fmt('lp.n_params', '.0f')} complex weights, trained at $L = 8$ "
+                         f"in {fmt('lp.train_seconds', '.0f')} s", 0.8, MUTED)
+            cost.next_to(reach, DOWN, 0.3)
+            self.play(FadeIn(cost))
 
         momenta, leap, accept = box("momenta"), box("leapfrog"), box("accept / reject")
         VGroup(momenta, leap, accept).arrange(RIGHT, buff=0.9).move_to(1.4 * UP)

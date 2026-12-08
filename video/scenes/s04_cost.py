@@ -87,4 +87,28 @@ class S04Cost(Narrated):
             self.cue()
             where = place(label("the solve is where \\ the time goes", 0.85, MUTED), -1.9)
             self.play(FadeIn(where))
+
+        with self.beat():
+            self.play(*[FadeOut(m) for m in self.mobjects])
+            k_ax, k_labels = axes([0, 0.7, 0.1], [1, 5, 1], "bare mass $m_0$",
+                                  "condition number $kappa$", x_length=7.2, y_length=4.6,
+                                  log_y=True, x_tick=lambda v: f"{0.5 - v:.1f}".replace("-", "−"))
+            VGroup(k_ax, k_labels).move_to(2.3 * LEFT + 0.1 * DOWN)
+            self.play(show_axes(k_ax, k_labels), run_time=self.segment_seconds())
+            self.cue()
+            ratio = place(tex("kappa = lambda_max / lambda_min", 1.0), 1.6)
+            k_curves = VGroup()
+            for size in (8, 16):
+                kappa = np.array([number(f"cg.L{size}.m{m:+.2f}.cond_max") for m in masses])
+                k_curves.add(polyline(k_ax, x, np.log10(kappa), color_for_l(size), 4))
+            self.play(FadeIn(ratio), Create(k_curves[0]), run_time=1.5)
+            self.cue()
+            self.play(Create(k_curves[1]), run_time=1.5)
+            self.cue()
+            worst = place(label(f"$kappa$ up to {fmt('cg.L16.m-0.20.cond_max', 'sig2')} at "
+                                "$L = 16$", 0.85, color_for_l(16)), 0.5)
+            self.play(FadeIn(worst), Indicate(k_curves[1], color=color_for_l(16)))
+            self.cue()
+            law = place(tex("\"iterations\" prop sqrt(kappa)", 1.1, ACCENT), -0.7)
+            self.play(FadeIn(law))
         self.play(*[FadeOut(m) for m in self.mobjects])

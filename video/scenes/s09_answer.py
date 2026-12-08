@@ -1,11 +1,11 @@
 from manim import LEFT, Circumscribe, Create, FadeIn, FadeOut, VGroup
 
 from video.lattice import links, sites
-from video.style import ACCENT, INK, MUTED, Narrated, label
+from video.style import ACCENT, INK, MUTED, Narrated, fmt, label
 
 
-class S07Answer(Narrated):
-    SCENE = "s07"
+class S09Answer(Narrated):
+    SCENE = "s09"
 
     def construct(self) -> None:
         dots, pos = sites(5, 0.8)
@@ -25,10 +25,11 @@ class S07Answer(Narrated):
             placed = row("inside the solver, outside the accept test", 0.1)
             self.play(FadeIn(placed))
             self.cue()
-            speed = row("it can only change the speed", -0.7, ACCENT)
+            speed = row(f"up to {fmt('lp.L32.m+0.20.transport.gain', '.0f')}$times$ fewer "
+                        "steps, no answer changed", -0.7, ACCENT)
             self.play(FadeIn(speed), Circumscribe(speed, color=ACCENT))
             self.cue()
-            nxt = row("how much: the next measurement", -1.6, MUTED)
+            nxt = row("next: cheaper steps that reach the slow modes", -1.6, MUTED)
             self.play(FadeIn(nxt))
         self.wait(1.0)
         self.play(*[FadeOut(m) for m in self.mobjects])

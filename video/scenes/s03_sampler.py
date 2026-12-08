@@ -11,6 +11,7 @@ from manim import (
     FadeIn,
     FadeOut,
     LaggedStart,
+    RoundedRectangle,
     VGroup,
 )
 from scipy.special import i0, i1
@@ -119,7 +120,43 @@ class S03Sampler(Narrated):
                           f"{fmt('quoted.u1_max_dev_sigma', '.1f')} $sigma$", 0.8, MUTED)
             aside(worst, -0.2)
             self.play(FadeIn(worst))
+
+        su2 = result_card("SU(2) in 3D, $beta = 0.5$", [
+            (f"plaquette {fmt('quoted.su2_plaquette_b05', 'pm.4f')}", INK),
+            ("strong coupling $beta slash 4 = 0.125$", MUTED),
+        ]).move_to(3.3 * LEFT + 0.4 * DOWN)
+        ew = result_card("electroweak: SU(2)×U(1) + Higgs", [
+            ("photon mass: 0", INK),
+            (f"$rho =$ {fmt('quoted.ew_rho', 'pm.4f')}", INK),
+            (f"$M_W slash M_Z =$ {fmt('quoted.ew_mw_over_mz', '.4f')}", ACCENT),
+            (f"$cos theta_W =$ {fmt('quoted.ew_cos_theta_w', '.4f')}", MUTED),
+        ]).move_to(3.3 * RIGHT + 0.4 * DOWN)
+        with self.beat():
+            self.play(*[FadeOut(m) for m in self.mobjects])
+            more = label("the same graph, other gauge groups", 1.0, INK).to_edge(UP, 0.8)
+            self.play(FadeIn(more), run_time=self.segment_seconds())
+            self.cue()
+            self.play(FadeIn(su2[0]), FadeIn(su2[1]), FadeIn(su2[2]))
+            self.play(FadeIn(su2[3]))
+            self.cue()
+            self.play(FadeIn(ew[0]), FadeIn(ew[1]))
+            self.cue()
+            self.play(FadeIn(ew[2]))
+            self.cue()
+            self.play(FadeIn(ew[3]), FadeIn(ew[4]))
+            self.play(FadeIn(ew[5]))
         self.play(*[FadeOut(m) for m in self.mobjects])
+
+
+def result_card(title: str, lines: list[tuple[str, str]]) -> VGroup:
+    """A framed card: its frame, its title, then one mobject per line, in that order."""
+    head = label(title, 0.85, INK)
+    rows = [label(text, 0.8, color) for text, color in lines]
+    body = VGroup(head, *rows).arrange(DOWN, buff=0.3, aligned_edge=LEFT)
+    frame = RoundedRectangle(width=max(body.width + 0.7, 5.6), height=body.height + 0.7,
+                             corner_radius=0.12, color=MUTED, stroke_width=2)
+    body.move_to(frame)
+    return VGroup(frame, head, *rows)
 
 
 def _err(key: str) -> float:
