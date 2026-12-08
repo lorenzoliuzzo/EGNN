@@ -77,9 +77,17 @@ A = D†D and of K†AK (same spectrum as MA) on one held-out configuration per 
   a fraction 2/(4V) of it: training cannot see them.
 
 What follows, cheapest first:
-- [ ] **D.1 Low-mode-aware loss.** Train on vectors pushed toward the bottom of the
+- [x] **D.1 Low-mode-aware loss.** Train on vectors pushed toward the bottom of the
   spectrum (a few inverse-iteration or CG steps on random v) or weight the loss by A⁻¹.
   Test: does the m0 = −0.2 gain rise, while the bulk ratio stays near 44×?
+  **Done 2026-12-08** (`benchmarks/lowmode_loss.py`, `results/lowmode_loss.json`; v mixes
+  noise with a random combination of the 16 lowest eigenvectors of A on each training
+  configuration, low-mode fraction f; trained on the CPU, same seeds and steps). f = 0.5
+  raises the L = 32 gain at every mass: 7.43 → 8.39 (m0 = 0.2), 5.58 → 6.48 (−0.15),
+  4.34 → 5.14 (−0.2); f = 0.9 starves the bulk and is worse. It does not cure the
+  critical slow-down: the gain still falls 8.4 → 5.1 toward m_c, and at L = 16,
+  m0 = −0.2, κ(K†AK) only drops 2308 → 1673 (80 → 59 without the two lowest modes). The
+  loss reaches the band, not the topological modes. Adopt f = 0.5 as the default.
 - [x] **D.2 Topology check.** Correlate the near-zero modes with each configuration's
   topological charge Q. If they match, the slow-down near m_c is topological.
   **Done 2026-12-08** (`benchmarks/topology_low_modes.py`, `tests/test_topology.py`,
