@@ -60,6 +60,35 @@ small learned operator there, prolong back (the multigrid structure of Lehner & 
 This targets the other failure: the gain shrinking toward m_c. Measure: does the gain at
 m0 = −0.2 now grow with L instead of falling?
 
+## Diagnosis of the critical-mass problem (measured 2026-12-08)
+
+`benchmarks/critical_spectrum.py` → `results/critical_spectrum.json`: dense spectra of
+A = D†D and of K†AK (same spectrum as MA) on one held-out configuration per volume.
+
+- The learned M shrinks κ by the same **43–45×** at every mass and volume: it fits the
+  bulk of the spectrum and nothing specific about its bottom.
+- At m0 = −0.2 there are **2 isolated near-zero modes** at every volume (two flavours of
+  one mode; topological in origin is the working hypothesis, untested). Taking them out
+  drops κ(MA) from 143,539 to 8 at L = 8.
+- Behind them a **low-mode band grows with the volume**: the modes to remove to reach
+  κ ≈ 5 are 2 (L = 8), 16 (L = 16), 64 (L = 32), about one per 16 sites. The slowest
+  modes spread over 36–77% of the sites.
+- The loss ‖MAv − v‖² on random v weights every eigenvector equally, so the low modes are
+  a fraction 2/(4V) of it: training cannot see them.
+
+What follows, cheapest first:
+- [ ] **D.1 Low-mode-aware loss.** Train on vectors pushed toward the bottom of the
+  spectrum (a few inverse-iteration or CG steps on random v) or weight the loss by A⁻¹.
+  Test: does the m0 = −0.2 gain rise, while the bulk ratio stays near 44×?
+- [ ] **D.2 Topology check.** Correlate the near-zero modes with each configuration's
+  topological charge Q. If they match, the slow-down near m_c is topological.
+- [ ] **D.3 Exact deflation + learned M** (deflated PCG stays exact). Baseline for D.4;
+  does not scale, since the band grows with V.
+- [ ] **D.4 Gauge-covariant coarse grid** (Phase 1.5): two-level M = smoother + coarse
+  correction, still Hermitian positive definite. The volume-proportional band is what a
+  coarse grid of locally coherent block vectors is for.
+- [ ] **D.5 Predicted vs measured iterations** from the spectra (outliers + bulk κ).
+
 ## Phase 2 — test more theory and experiment (mostly after the exam)
 
 A ladder, each rung cheaper than the next and checked against a known answer. Every
@@ -87,10 +116,10 @@ memory.
   Dynamical 4D fermions are out of laptop reach.
 - Parked separately: quantum link models (`research/2026-12-08-quantum-link-models.md`).
 
-## Decisions for the author
+## Decisions
 
-1. Phase 1 inside the exam (before the 27 Dec freeze), squeezing D1's reruns, or after?
-2. Phase 2: start with 2.1 (cheap, before the exam) or hold all of it until after
-   12 Jan?
-3. Phase 1.5 (coarse grid): attempt before the exam if Phase 1 is done early, or keep it
-   as the talk's "next step"?
+- 2026-12-08, author: **Phase 1 before the code freeze**, ahead of D1's reruns.
+- 2026-12-08, author: **2.1 and 2.2 before the exam** (2D string tension; the two-flavour
+  Schwinger model with dynamical fermions, which also settles row 8). 2.3, 2.4 after
+  12 Jan.
+- Open: Phase 1.5 (coarse grid) before the exam only if Phase 1 finishes early.
