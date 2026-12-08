@@ -1,0 +1,96 @@
+# Cheaper preconditioners, then more physics — plan
+
+**Status:** proposed 2026-12-08, not started · **Parent:** `2026-12-03-ai4p-exam-plan.md`
+(this extends its row 9 and its "what comes next") · **Exam-critical:** Phase 1 only
+
+## Why
+
+The learned preconditioner cuts CG iterations 3.9–7.4× but is 3.5× *slower* on the clock
+(CPU, L = 32, m0 = −0.2), because one preconditioned step costs 15.2 plain CG steps. To first
+order
+
+    time gain ≈ iteration gain / step cost        (measured: 4.35 / 15.2 = 0.29 ≈ 0.28)
+
+so wall time is saved only when the step cost falls below the iteration gain. The step cost
+is set by K: one application of M = K K† is about 2 · Σ_layers (c_in · c_out) · 5 paths
+· 16 complex multiplies per site = 23,040 for the 1→8→8→8→1 model, against a few hundred
+for D†D. There are two levers: make M cheaper per step (Phase 1), or make each step worth
+more by reaching the slow modes (Phase 1.5, coarse grid).
+
+## Phase 1 — measure cheaper networks (before code freeze, 27 Dec)
+
+Claim, fixed before the run (row 9 of Table 1):
+**a learned M saves wall time** — holds if the best model has a CPU time gain > 1, its
+standard error excluding 1, at L = 32 and m0 = −0.2, on held-out configurations. If not,
+report the Pareto front and the step cost at which it would break even.
+
+Unchanged from rows 5–8: same ensembles, same train/test split, train at L = 8, rtol 1e-8,
+CG in double precision, the gauge-rotation and exactness checks re-run for every model kept.
+
+- [ ] **1.0 Profile one step** (½ day). Time A, M (split into K, K†, the hops, the einsum)
+  and CG's vector work, on four CPU threads and on the GPU (check `nvidia-smi` first: it is
+  shared). Output: seconds and multiply count per site for each part, in
+  `results/step_profile.json`. This says which of the following tasks can pay.
+- [ ] **1.1 Same network, faster code** (1 day). These change no weight and no iteration
+  count, so only the time moves:
+  fuse the five paths into one gather and one batched matmul; drop the identity-path copy;
+  `torch.compile` (part of torch, no new dependency); apply M in single precision inside the
+  double-precision CG (the residual stays double, so the answer is unchanged; check the
+  iteration count does not grow, else note it and keep double).
+  Test: outputs match the current `K` to 1e-12 (double) and the PCG solution is unchanged.
+- [ ] **1.2 Architecture sweep** (1–2 days, mostly GPU training at ~45 s per model).
+  Grid: channels {2, 4, 8} × layers {1, 2, 3, 4}, plus a restricted spin structure
+  (W_p in the span of 1 and γ_μ instead of a full 4×4) at the two best sizes. Train at
+  m0 ∈ {0.2, −0.2}: about 30 models, under an hour. Measure the iteration gain at
+  L = 8, 16, 32 and the CPU step cost. Output: `benchmarks/preconditioner_sweep.py`,
+  `results/preconditioner_sweep.{json,npz}`, and a Pareto figure (time gain against
+  multiply count per site).
+- [ ] **1.3 Even–odd baseline, alone and combined** (1 day). Solve the Schur complement on
+  odd sites (half the unknowns, the standard classical trick, promised in row 5). Then train
+  the best sweep model on the even–odd operator. This is the honest competitor: a learned M
+  that beats plain CG but not even–odd CG is not yet useful.
+  Test: even–odd CG reaches the same x as full CG.
+- [ ] **1.4 Verdict and write-up** (½ day). Row 9 in Table 1 with its verdict, one figure,
+  one paragraph in Sec. VI, one slide; the video's caveat beat updated if the answer
+  changes.
+
+**If Phase 1 ends early — 1.5 Coarse grid (optional, else post-exam).** One coarse layer:
+restrict to 2×2 blocks with learned, gauge-covariant restriction and prolongation, apply a
+small learned operator there, prolong back (the multigrid structure of Lehner & Wettig).
+This targets the other failure: the gain shrinking toward m_c. Measure: does the gain at
+m0 = −0.2 now grow with L instead of falling?
+
+## Phase 2 — test more theory and experiment (mostly after the exam)
+
+A ladder, each rung cheaper than the next and checked against a known answer. Every
+reference value is looked up and cited before it enters a figure; none is quoted from
+memory.
+
+- [ ] **2.1 String tension in 2D U(1)** (½ day, can go before the exam). The pure-gauge
+  theory has an exact area law, σ = −ln(I₁(β)/I₀(β)). Measure Wilson loops and Creutz
+  ratios on the existing HMC ensembles across β (`measure.wilson_loop_average`,
+  `fit_string_tension` exist). It strengthens the sampler validation (rows 1–2).
+- [ ] **2.2 The two-flavour Schwinger model with dynamical fermions** (2–3 days). It needs
+  the dynamical HMC that row 8 asks for anyway, and the learned M speeds up exactly these
+  runs. Observables: pion mass against m0 and the chiral condensate, against the continuum
+  predictions for N_f = 2 (references to find and verify). Doing it with and without M
+  settles row 8 and measures the preconditioner in its real use.
+- [ ] **2.3 Three dimensions** (2–3 days). 3D U(1): confinement at every β, with a string
+  tension that becomes exponentially small (Polyakov). 3D SU(2): string tension from Creutz
+  ratios against published values. The plaquette is already validated there.
+- [ ] **2.4 Four-dimensional SU(3), quenched QCD** (a week or more). Feasibility first: time
+  one HMC trajectory at 4⁴ and 8⁴ on the laptop. Then plaquette at β = 6.0, Creutz ratios
+  and the static potential (`qcd_observables.py` already fits a Cornell potential in 2D),
+  the Sommer scale r₀/a, all against the literature. Last, the learned preconditioner on the
+  4D SU(3) Wilson–Dirac operator: the setting where Lehner & Wettig report real speed-ups,
+  and where the transport layers carry 3×3 colour matrices (`TransportConv` takes any N_c).
+  Dynamical 4D fermions are out of laptop reach.
+- Parked separately: quantum link models (`research/2026-12-08-quantum-link-models.md`).
+
+## Decisions for the author
+
+1. Phase 1 inside the exam (before the 27 Dec freeze), squeezing D1's reruns, or after?
+2. Phase 2: start with 2.1 (cheap, before the exam) or hold all of it until after
+   12 Jan?
+3. Phase 1.5 (coarse grid): attempt before the exam if Phase 1 is done early, or keep it
+   as the talk's "next step"?
