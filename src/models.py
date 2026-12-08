@@ -16,18 +16,20 @@ ALL_SPECIES = [f"{s}_g{g}" for s in base_species for g in GENERATIONS] + ['higgs
 
 
 class ComplexLinear(nn.Module):
-    """W z + b for complex z, stored as two real linear maps (W = A + iB)."""
+    """W z for complex z, stored as two real linear maps (W = A + iB).
+
+    No bias: a constant added to every group component does not transform
+    with G, so any trained bias would break gauge covariance.
+    """
 
     def __init__(self, in_c: int, out_c: int):
         super().__init__()
         self.w_real = nn.Linear(in_c, out_c, bias=False)
         self.w_imag = nn.Linear(in_c, out_c, bias=False)
-        self.b_real = nn.Parameter(torch.zeros(out_c))
-        self.b_imag = nn.Parameter(torch.zeros(out_c))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        res_real = self.w_real(x.real) - self.w_imag(x.imag) + self.b_real
-        res_imag = self.w_real(x.imag) + self.w_imag(x.real) + self.b_imag
+        res_real = self.w_real(x.real) - self.w_imag(x.imag)
+        res_imag = self.w_real(x.imag) + self.w_imag(x.real)
         return torch.complex(res_real, res_imag)
 
 
