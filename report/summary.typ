@@ -635,7 +635,8 @@ $m_pi L approx 3.7$, where finite-volume effects are not yet negligible.
 The results of @sec-results compare against plain CG, use one training recipe and test
 on configurations like the training ones. This section changes each of the three
 (`benchmarks/even_odd.py`, `training_variants.py`, `mass_conditioned.py`,
-`finetune_deflated.py`, `out_of_distribution.py`), and asks how firm a single gain is.
+`finetune_deflated.py`, `out_of_distribution.py`), and asks how firm a single gain is
+(`evaluation_checks.py`, `many_rhs.py`).
 
 _A stronger baseline._ Production codes first apply even–odd preconditioning: they solve
 the Schur complement on the odd sites, half the size and better conditioned. It cuts CG's
@@ -701,6 +702,17 @@ so the network pays for itself after #num("ev.e3.L32.m-0.20.break_even_solves", 
 solves, #num("ev.e3.L32.m-0.20.break_even_trajectories", digits: 0) HMC trajectories, and
 after #num("ev.e3.L16.m+0.20.break_even_trajectories", digits: 0) at $L = 16$ and
 $m_0 = 0.2$, the least favourable case (`benchmarks/evaluation_checks.py`).
+
+_A whole propagator._ A pion correlator needs one solve per colour and spin of a point
+source, twelve in 4D SU(3), all on one configuration, so whatever $M$ costs to set up is
+shared (`benchmarks/many_rhs.py`). On $8^4$ at $m_0 = -0.7$ the twelve solves take
+#num("rhs.su3.cg_iterations", digits: 0) CG iterations and
+#num("rhs.su3.pcg_iterations", digits: 0) preconditioned ones, but
+#num("rhs.su3.cg_seconds", digits: 0) s against #num("rhs.su3.pcg_seconds", digits: 0) s:
+the propagator is #num("rhs.su3.amortised_gain", digits: 2) times faster, and
+#num("rhs.u1.amortised_gain", digits: 2) times for the four solves of 2D U(1) at $L = 32$.
+Setting $M$ up takes #num("rhs.su3.setup_seconds", sci: true) s, nothing next to the
+solves: what limits the gain is the cost of each preconditioned step, not the setup.
 
 _Unlike the training data._ At couplings it was not trained on, $beta = 1.5$ and $3$, the
 gain at $m_0 = -0.2$ and $L = 32$ is #num("ood.coupling.b1.5.m-0.20.gain") and

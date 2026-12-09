@@ -1,0 +1,82 @@
+{
+ "su3": {
+  "cg_seconds": 88.75026822733344,
+  "pcg_seconds": 57.67746399299843,
+  "setup_seconds": 0.0012889313366031274,
+  "cg_iterations": 5973.0,
+  "pcg_iterations": 451.0,
+  "amortised_gain": 1.5396244150481921,
+  "setup_share": 2.2406501693468794e-05,
+  "n_rhs": 12,
+  "rows": [
+   {
+    "cg_seconds": 101.5122179119935,
+    "pcg_seconds": 59.56528054099181,
+    "setup_seconds": 0.0014255300047807395,
+    "cg_iterations": 6227,
+    "pcg_iterations": 463,
+    "amortised_gain": 1.7041771252384301,
+    "setup_share": 2.3931657444372928e-05
+   },
+   {
+    "cg_seconds": 83.95973966800375,
+    "pcg_seconds": 53.745906910000485,
+    "setup_seconds": 0.0012951899989275262,
+    "cg_iterations": 5746,
+    "pcg_iterations": 433,
+    "amortised_gain": 1.5621229829190433,
+    "setup_share": 2.4097812505993503e-05
+   },
+   {
+    "cg_seconds": 80.77884710200306,
+    "pcg_seconds": 59.721204528003,
+    "setup_seconds": 0.0011460740061011165,
+    "cg_iterations": 5946,
+    "pcg_iterations": 457,
+    "amortised_gain": 1.352573136987103,
+    "setup_share": 1.919003513003994e-05
+   }
+  ]
+ },
+ "u1": {
+  "cg_seconds": 1.854737879000216,
+  "pcg_seconds": 1.0859620653403301,
+  "setup_seconds": 0.00019297300120039532,
+  "cg_iterations": 2884.0,
+  "pcg_iterations": 448.6666666666667,
+  "amortised_gain": 1.7381524273636406,
+  "setup_share": 0.0001835829121441924,
+  "n_rhs": 4,
+  "rows": [
+   {
+    "cg_seconds": 1.7871066279913066,
+    "pcg_seconds": 0.9612069450085983,
+    "setup_seconds": 0.00019020399486180395,
+    "cg_iterations": 2802,
+    "pcg_iterations": 404,
+    "amortised_gain": 1.8588640811383088,
+    "setup_share": 0.00019784123039990356
+   },
+   {
+    "cg_seconds": 1.7156785190018127,
+    "pcg_seconds": 0.9265908070083242,
+    "setup_seconds": 0.00019824900664389133,
+    "cg_iterations": 2712,
+    "pcg_iterations": 381,
+    "amortised_gain": 1.8512071413304472,
+    "setup_share": 0.0002139095248883577
+   },
+   {
+    "cg_seconds": 2.061428490007529,
+    "pcg_seconds": 1.3700884440040682,
+    "setup_seconds": 0.0001904660020954907,
+    "cg_iterations": 3138,
+    "pcg_iterations": 561,
+    "amortised_gain": 1.5043860596221659,
+    "setup_share": 0.00013899798114431604
+   }
+  ]
+ },
+ "commit": "3712e0e",
+ "wall_seconds": 1472.1
+}

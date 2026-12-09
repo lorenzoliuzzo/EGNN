@@ -230,8 +230,10 @@ Evaluation (each changes no model, only what is reported):
   configurations of 2.2; 4D at m0 = −0.75 and −0.8.
   **Done**: m0 = −0.2 gain 8.6 (β = 1.5), 5.8 (β = 3) vs 6.8 at β = 2; dynamical within
   10% of quenched (7.2 vs 7.7 at −0.15); 4D 14.9 at both masses.
-- [ ] **E.6 Many right-hand sides.** The twelve propagator solves of a pion correlator
+- [x] **E.6 Many right-hand sides.** The twelve propagator solves of a pion correlator
   with M built once per configuration: setup cost amortised as in real use.
+  **Done**: 4D 8^4, m0 = −0.7: 5973 → 451 iterations, 88.8 s → 57.7 s (1.54×); 2D L = 32
+  four solves 1.74×. Setup 1.3 ms, negligible: the per-step cost limits the gain.
 
 Training (each tested on the fresh L = 16, 32 ensembles, against the current model):
 - [x] **T.1 Unrolled-PCG loss.** Minimise the relative residual after k ≈ 10 steps of PCG
