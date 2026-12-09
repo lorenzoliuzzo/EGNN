@@ -1,4 +1,4 @@
-// The 10-slide talk (~10 min). Theme: ~/projects/tfim/presentation/presentation_conf.typ.
+// The 12-slide talk (~12 min). Theme: ~/projects/tfim/presentation/presentation_conf.typ.
 // Build from the repository root: typst compile --root . report/slides.typ
 #import "slides_conf.typ": *
 #import "common.typ": num, claim
@@ -40,8 +40,15 @@
   [electroweak $rho$], [#num("quoted.ew_rho")], [1],
   [$M_W \/ M_Z$ vs $cos theta_W$], [#num("quoted.ew_mw_over_mz", digits: 4)],
     [#num("quoted.ew_cos_theta_w", digits: 4)],
+  [2D SU(3) plaquette, #num("sc.n_betas", digits: 0) couplings],
+    [$chi^2 =$ #num("sc.scan_chi2", digits: 1)], [exact (Gross–Witten)],
 )
-#v(0.4em)
+#v(0.3em)
+- *broken on purpose, caught:* no accept/reject step
+  #num("sc.no_metropolis.pull", digits: 1)$sigma$, wrong $beta$
+  #num("sc.wrong_beta.pull", digits: 1)$sigma$ from the exact plaquette
+- *errors honest:* independent replicas scatter by
+  #num("sc.replica.spread_over_error", digits: 2) of the quoted error
 #align(center, text(size: 0.8em, fill: muted)[HMC on the group manifold, Metropolis
   accept/reject, jackknife errors inflated by $tau_"int"$.])
 
@@ -124,7 +131,7 @@ $m_c$.]
     - pseudofermion action: within #num("lp.transport.max_spf_rel_err", sci: true)
     - equivariance of $K$: violated by
       #num("lp.equivariance_violation.transport", sci: true)
-    #claim(8)[Solver half holds; the HMC plaquette is still to run.]
+    #claim(8)[Holds: the solver here, the HMC chain on the next slide.]
   ],
   [
     *Wall time* (CPU, $L = 32$, $m_0 = -0.2$)
@@ -138,13 +145,49 @@ $m_c$.]
   ],
 )
 
+== Inside dynamical HMC, the chain does not change
+
+#figure(image("../plots/schwinger_slide.pdf", height: 62%))
+#grid(columns: (1fr, 1fr, 1fr), gutter: 1em,
+  text(size: 0.8em)[(a) two-flavour Schwinger model, $16^2$: HMC with CG and with $M$,
+    same random numbers. Same accept/reject at every trajectory, plaquette to $10^(-10)$],
+  text(size: 0.8em)[(b) #num("sw.twin.iteration_gain.min", digits: 1)–#num(
+    "sw.twin.iteration_gain.max", digits: 1)× fewer CG iterations per trajectory;
+    the sampler itself checked against exact reweighting
+    (pull #num("sw.rw.pull", digits: 1))],
+  text(size: 0.8em)[(c) $m_pi prop m_"PCAC"^p$: $p =$ #num("sw.exponent"), theory $2\/3$;
+    $1\/2$ not yet excluded with five masses],
+)
+
+== Harder tests: a real baseline, new data, many seeds
+
+#table(columns: (2.3fr, 1.3fr, 2fr),
+  [test ($L = 32$, $m_0 = -0.2$ unless noted)], [gain over baseline], [verdict],
+  [vs even–odd CG, the production baseline], [#num("eo.claim.eo_learned_over_eo")× iterations],
+    [time: even–odd faster, #num("eo.summary.L32.m-0.20.eo.seconds", digits: 2) s vs
+    #num("eo.summary.L32.m-0.20.eo_learned.seconds", digits: 2) s],
+  [4D SU(3), $8^4$, $m_0 = -0.8$], [#num("ood.su3.m-0.80.gain")×], [holds near $m_c$],
+  [unseen couplings, $beta = 1.5$ / $3$], [#num("ood.coupling.b1.5.m-0.20.gain") /
+    #num("ood.coupling.b3.0.m-0.20.gain")], [vs #num("ood.coupling.b2.0.m-0.20.gain") at
+    $beta = 2$],
+  [dynamical configurations, $L = 16$, $m_0 = -0.15$],
+    [#num("ood.dynamical.m-0.15.dynamical.gain")], [vs
+    #num("ood.dynamical.m-0.15.quenched.gain") quenched],
+  [five training seeds], [spread #num("ev.e2.m-0.20.seed_spread", digits: 2)],
+    [$m_0 = +0.2$: spread #num("ev.e2.m+0.20.seed_spread", digits: 2), above the error],
+  [training cost paid back after], [#num("ev.e3.L32.m-0.20.break_even_trajectories",
+    digits: 0) trajectories], [17 s of training],
+  [one network for all masses], [#num("mc.scores.L32.m-0.20.conditioned_long")×],
+    [vs #num("mc.scores.L32.m-0.20.per_mass")× per-mass],
+)
+
 == What it shows, and what it does not
 
-- *Shown:* lattice gauge theory as gauge-equivariant message passing; an exact, validated
-  sampler; a learned preconditioner that cuts CG iterations
-  #num("lp.L32.m-0.20.transport.gain")–#num("lp.L32.m+0.20.transport.gain")× at
-  $L = 32$, in any gauge, without changing an answer, in less wall time than CG.
-- *Not shown:* a gain that grows toward criticality; the dynamical HMC
-  check.
-- *Limits:* 2D only; the chiral electroweak transport with a Wilson term is not exactly
+- *Shown:* lattice gauge theory as gauge-equivariant message passing; an exact sampler,
+  validated by tests that catch it when broken; a learned preconditioner that cuts CG
+  iterations #num("lp.L32.m-0.20.transport.gain")–#num("lp.L32.m+0.20.transport.gain")×
+  at $L = 32$, in any gauge, in less wall time than CG, and leaves a dynamical HMC chain
+  unchanged trajectory by trajectory; #num("su3.light.gain", digits: 0)× in 4D SU(3).
+- *Not shown:* a gain that grows toward criticality; a wall-time win over even–odd CG.
+- *Limits:* mostly 2D, 4D quenched only; the chiral electroweak transport with a Wilson term is not exactly
   gauge invariant; flows set aside (no accept/reject, unresolved volume scaling).

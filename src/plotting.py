@@ -492,9 +492,11 @@ def plot_schwinger(results_dir: Path, plots_dir: Path, kind: str = "report") -> 
               label="learned $M$")
     ax_t.set_xlabel("trajectory")
     ax_t.set_ylabel(r"$\langle P \rangle$")
-    ax_t.legend(loc="lower right")
-    ax_t.text(0.03, 0.95, rf"$m_0 = {lightest['m0']:g}$", transform=ax_t.transAxes,
-              va="top", color=MUTED)
+    # headroom above the traces for the legend, which the data would otherwise cover
+    low, high = ax_t.get_ylim()
+    ax_t.set_ylim(low, high + 0.45 * (high - low))
+    ax_t.legend(loc="upper center", ncol=2, handlelength=1.2, columnspacing=0.8,
+                title=rf"$m_0 = {lightest['m0']:g}$")
 
     m0 = np.array([r["m0"] for r in rows])
     plain = np.array([np.mean(r["twin"]["plain"]["iterations"]) for r in rows])
@@ -504,7 +506,7 @@ def plot_schwinger(results_dir: Path, plots_dir: Path, kind: str = "report") -> 
     ax_i.set_yscale("log")
     ax_i.set_xlabel(r"bare mass $m_0$")
     ax_i.set_ylabel("CG iterations per trajectory")
-    ax_i.legend(loc="upper left")
+    ax_i.legend(loc="center right")  # between the two curves, which fill top and bottom
 
     good = [r for r in rows if r["m_pcac"][0] > 0]
     mq = np.array([r["m_pcac"][0] for r in good])
@@ -516,7 +518,7 @@ def plot_schwinger(results_dir: Path, plots_dir: Path, kind: str = "report") -> 
     coefs = s["power_law"]["theory_coefficients"].values()
     ax_p.fill_between(grid, min(coefs) * grid ** (2 / 3) * e ** (1 / 3),
                       max(coefs) * grid ** (2 / 3) * e ** (1 / 3), color=RULE,
-                      label=r"$A\, m^{2/3} e^{1/3}$ (theory)")
+                      label=r"theory, $m^{2/3}$")
     p_fit = s["power_law"]["exponent"][0]
     anchor = np.exp(np.mean(np.log(mp) - p_fit * np.log(mq)))
     ax_p.plot(grid, anchor * grid ** p_fit, "--", color=INK, lw=1,
@@ -529,9 +531,9 @@ def plot_schwinger(results_dir: Path, plots_dir: Path, kind: str = "report") -> 
         axis.set_major_locator(plt.FixedLocator(ticks))
         axis.set_major_formatter(plt.FixedFormatter([f"{x:g}" for x in ticks]))
         axis.set_minor_formatter(plt.NullFormatter())
-    ax_p.set_xlabel(r"PCAC quark mass $m_\mathrm{PCAC}$")
+    ax_p.set_xlabel(r"quark mass $m_\mathrm{PCAC}$")
     ax_p.set_ylabel(r"$m_\pi$")
-    ax_p.legend(loc="upper left")
+    ax_p.legend(loc="upper left", handlelength=1.2)  # the data rise left to right
     for ax, tag in ((ax_t, "a"), (ax_i, "b"), (ax_p, "c")):
         panel_label(ax, tag)
     plots_dir.mkdir(exist_ok=True)
