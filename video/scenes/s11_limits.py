@@ -49,12 +49,9 @@ class S11Limits(Narrated):
             self.play(FadeIn(cnn))
 
         first = card("1 · the gain is smallest near the critical mass",
-                     "the slow modes span the lattice; $K$ sees 4 sites", 1.0)
-        second = card(f"2 · one preconditioned step costs "
-                      f"{fmt('lp.cpu.L32.step_cost', '.0f')} plain ones",
-                      f"CPU, $L = 32$, $m_0 = -0.2$: {fmt('lp.cpu.L32.m-0.20.slowdown', '.1f')}"
-                      f"$times$ longer on the clock, with "
-                      f"{fmt('lp.cpu.L32.m-0.20.iter_gain', '.1f')}$times$ fewer steps", -1.0)
+                     "the slow modes span the lattice; $K$ sees 8 sites", 1.0)
+        second = card("2 · the network was re-chosen after the first run",
+                      "picked by a sweep, tested on fresh configurations", -1.0)
         with self.beat():
             self.play(*[FadeOut(m) for m in self.mobjects])
             caveats = label("two honest caveats", 1.05, INK).to_edge(UP, 0.7)

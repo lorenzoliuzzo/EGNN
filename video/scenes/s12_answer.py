@@ -25,11 +25,12 @@ class S12Answer(Narrated):
             placed = row("inside the solver, outside the accept test", 0.1)
             self.play(FadeIn(placed))
             self.cue()
-            speed = row(f"up to {fmt('lp.L32.m+0.20.transport.gain', '.0f')}$times$ fewer "
-                        "steps, no answer changed", -0.7, ACCENT)
+            speed = row(f"{fmt('lp.L32.m+0.20.transport.gain', '.0f')}$times$ fewer steps, "
+                        f"{fmt('lp.cpu.L32.m+0.20.time_gain', '.0f')}$times$ less time, "
+                        "same answer", -0.7, ACCENT)
             self.play(FadeIn(speed), Circumscribe(speed, color=ACCENT))
             self.cue()
-            nxt = row("next: cheaper steps that reach the slow modes", -1.6, MUTED)
+            nxt = row("next: a coarse grid that reaches the slow modes", -1.6, MUTED)
             self.play(FadeIn(nxt))
         self.wait(1.0)
         self.play(*[FadeOut(m) for m in self.mobjects])

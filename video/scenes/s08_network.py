@@ -22,13 +22,14 @@ from video.style import ACCENT, INK, MUTED, Narrated, label, tex
 
 CROSS = np.array([2.6, 0.5, 0.0])
 ARM = 1.9
-WIDTHS = ((1, 8), (8, 8), (8, 8), (8, 1))
+WIDTHS = ((1, 4),) + ((4, 4),) * 6 + ((4, 1),)
+REACH = len(WIDTHS)
 
 
-def box(body: str, color: str = INK, width: float = 1.7, height: float = 0.9) -> VGroup:
+def box(body: str, color: str = INK, width: float = 1.05, height: float = 0.8) -> VGroup:
     frame = RoundedRectangle(width=width, height=height, corner_radius=0.1, color=color,
                              stroke_width=2.5)
-    return VGroup(frame, label(body, 0.8, color).move_to(frame))
+    return VGroup(frame, label(body, 0.6, color).move_to(frame))
 
 
 def channel_stack(center: np.ndarray) -> VGroup:
@@ -43,14 +44,14 @@ def channel_stack(center: np.ndarray) -> VGroup:
     return sheets
 
 
-def diamond(center: np.ndarray, spacing: float = 0.34) -> list[VGroup]:
-    """The sites at each distance 0..4 from x, ring by ring."""
-    rings = [VGroup() for _ in range(5)]
-    for i in range(-4, 5):
-        for j in range(-4, 5):
+def diamond(center: np.ndarray, spacing: float = 0.2) -> list[VGroup]:
+    """The sites at each distance 0..REACH from x, ring by ring."""
+    rings = [VGroup() for _ in range(REACH + 1)]
+    for i in range(-REACH, REACH + 1):
+        for j in range(-REACH, REACH + 1):
             r = abs(i) + abs(j)
-            if r <= 4:
-                rings[r].add(Circle(radius=0.06, color=MUTED, stroke_width=2)
+            if r <= REACH:
+                rings[r].add(Circle(radius=0.05, color=MUTED, stroke_width=2)
                              .move_to(center + spacing * np.array([i, j, 0.0])))
     return rings
 
@@ -108,16 +109,17 @@ class S08Network(Narrated):
                             ACCENT).move_to(2.2 * DOWN)
             self.play(FadeIn(verdict), Indicate(layer, color=ACCENT, scale_factor=1.04))
 
-        boxes = VGroup(*[box(f"${a} -> {b}$") for a, b in WIDTHS]).arrange(RIGHT, buff=0.55)
+        boxes = VGroup(*[box(f"${a} -> {b}$") for a, b in WIDTHS]).arrange(RIGHT, buff=0.32)
         source = label("$psi$", 0.9, INK)
         target = label("$K psi$", 0.9, ACCENT)
-        VGroup(source, boxes, target).arrange(RIGHT, buff=0.55).move_to(2.1 * UP)
-        arrows = VGroup(*[Arrow(a.get_right(), b.get_left(), buff=0.08, color=MUTED,
-                                stroke_width=3, tip_length=0.14)
+        VGroup(source, boxes, target).arrange(RIGHT, buff=0.4).move_to(2.3 * UP)
+        arrows = VGroup(*[Arrow(a.get_right(), b.get_left(), buff=0.05, color=MUTED,
+                                stroke_width=3, tip_length=0.1,
+                                max_tip_length_to_length_ratio=0.5)
                           for a, b in zip([source, *boxes], [*boxes, target])])
         arrows[-1].set_color(ACCENT)
-        rings = diamond(np.array([0.0, -1.0, 0.0]))
-        centre = Dot(rings[0][0].get_center(), radius=0.09, color=ACCENT)
+        rings = diamond(np.array([-3.0, -1.0, 0.0]))
+        centre = Dot(rings[0][0].get_center(), radius=0.08, color=ACCENT)
         with self.beat():
             self.play(*[FadeOut(m) for m in self.mobjects])
             self.play(FadeIn(source), LaggedStart(*[FadeIn(b) for b in boxes], lag_ratio=0.2),
@@ -126,13 +128,13 @@ class S08Network(Narrated):
             self.play(Indicate(boxes[0][1], color=ACCENT), Indicate(boxes[-1][1], color=ACCENT))
             self.cue()
             self.play(FadeIn(rings[0]), FadeIn(centre))
-            for k in range(1, 5):
+            for k in range(1, REACH + 1):
                 self.play(Indicate(boxes[k - 1], color=ACCENT, scale_factor=1.06),
                           FadeIn(rings[k].copy().set_color(ACCENT)), FadeIn(rings[k]),
-                          run_time=0.6)
+                          run_time=0.4)
             self.cue()
-            reach = label("output at $x$: every site within 4 links", 0.85, ACCENT)
-            reach.next_to(rings[4], RIGHT, 0.6).shift(0.2 * DOWN)
+            reach = label(f"output at $x$: every site within {REACH} links", 0.85, ACCENT)
+            reach.next_to(rings[REACH], RIGHT, 0.6).shift(0.2 * DOWN)
             self.play(FadeIn(reach))
 
         with self.beat():
@@ -144,14 +146,14 @@ class S08Network(Narrated):
                            MUTED).move_to(2.1 * UP)
             self.play(FadeIn(matrix))
             self.cue()
-            paths = tex("K = sum_(\"paths\" P, thin |P| <= 4) W_P thin U_P", 1.0).move_to(1.0 * UP)
+            paths = tex("K = sum_(\"paths\" P, thin |P| <= 8) W_P thin U_P", 1.0).move_to(1.0 * UP)
             along = label("$U_P$: the product of the links along $P$", 0.8, MUTED)
             along.next_to(paths, DOWN, 0.3)
             self.play(FadeIn(paths), FadeIn(along))
             self.cue()
             hopping = tex("D^(-1) = 1/(m_0 + 2r) sum_(n = 0)^infinity (kappa H)^n", 1.0)
             hopping.move_to(0.9 * DOWN + 2.0 * LEFT)
-            cut = label("$K$: learned, cut at four hops", 0.8, ACCENT).next_to(hopping, RIGHT, 0.4)
+            cut = label("$K$: learned, cut at eight hops", 0.8, ACCENT).next_to(hopping, RIGHT, 0.4)
             self.play(FadeIn(hopping))
             self.play(FadeIn(cut))
             self.cue()

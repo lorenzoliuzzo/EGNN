@@ -64,7 +64,7 @@ class S09Results(Narrated):
         with self.beat():
             self.play(FadeOut(VGroup(held, question)))
             rows = VGroup()
-            for k, size in enumerate((8, 16, 32)):
+            for k, size in enumerate((8, 16, 32, 64)):
                 row = label(f"$L = {size}$: $times$ "
                             f"{fmt(f'lp.L{size}.m{light:+.2f}.transport.gain', '.1f')}",
                             0.85, color_for_l(size))
@@ -73,7 +73,10 @@ class S09Results(Narrated):
             self.cue()
             self.play(FadeIn(rows[1]))
             self.cue()
-            self.play(FadeIn(rows[2]), Indicate(rows[2], color=color_for_l(32)))
+            self.play(FadeIn(rows[2]))
+            self.cue()
+            self.play(FadeIn(rows[3]))
+            self.play(Indicate(rows[3], color=color_for_l(64)))
             self.cue()
             heavy = place(label(f"at $m_0 = {max(masses):g}$: $times$ "
                                 f"{fmt(f'lp.L32.m{max(masses):+.2f}.transport.gain', '.1f')}",

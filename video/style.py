@@ -85,8 +85,8 @@ else:
     INK, MUTED, RULE, ACCENT = "#1B1F1C", "#6E7A70", "#D3DCD5", "#B4552F"
     COOL, GOLD, VIOLET = "#24747A", "#B37E18", "#6C4FA8"
 
-# src/plotting.color_for_l: viridis over log2 L in [8, 32], span (0.05, 0.80)
-_L_COLORS = {8: "#471365", 16: "#277e8e", 32: "#7ad151"}
+# src/plotting.color_for_l: viridis over log2 L in [8, 64], span (0.05, 0.80)
+_L_COLORS = {8: "#471365", 16: "#355f8d", 32: "#1e9c89", 64: "#7ad151"}
 
 
 def color_for_l(lattice_size: int) -> str:

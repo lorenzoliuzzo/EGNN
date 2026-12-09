@@ -99,7 +99,7 @@ class S07Preconditioner(Narrated):
             self.play(FadeIn(no_solve))
             self.cue()
             self.play(FadeOut(VGroup(perfect, no_solve)))
-            reach = label("4 layers × 8 channels: each site sees 4 sites away", 0.8, INK)
+            reach = label("8 layers × 4 channels: each site sees 8 sites away", 0.8, INK)
             reach.next_to(loss, DOWN, 0.35)
             self.play(FadeIn(reach))
             self.cue()

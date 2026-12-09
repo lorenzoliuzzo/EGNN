@@ -118,9 +118,9 @@ Let us open the network up. | One layer works on a few fields over the lattice, 
 
 The weights act on spin, | the links act on the gauge index, | so turning the frames turns every term the same way, | and the layer is gauge equivariant, whatever it has learned.
 
-> Four boxes in a row, "1 → 8", "8 → 8", "8 → 8", "8 → 1", with ψ in and Kψ out; beside them a diamond of sites around x grows by one ring per layer.
+> Eight boxes in a row, "1 → 4", six "4 → 4", "4 → 1", with ψ in and Kψ out; below them a diamond of sites around x grows by one ring per layer.
 
-Four of these layers are stacked: | one field in, eight channels inside, one field out. | Each layer reaches one link further, | so the output at a site depends on everything within four links of it.
+Eight of these layers are stacked: | one field in, four channels inside, one field out. | Each layer reaches one link further, | so the output at a site depends on everything within eight links of it.
 
 > Tags: "no nonlinearity: K is a matrix", "nonlinear in the links: products along paths"; then tex "K ≈ D^(-1) ⇒ M = K K^† ≈ (D^† D)^(-1)" and the tag "a learned, short hopping expansion".
 
@@ -132,9 +132,9 @@ There is no nonlinearity, on purpose: | conjugate gradient needs the preconditio
 
 So, does it work? | Here is plain conjugate gradient again, on 32 by 32 lattices the network never saw. | And here is the same solve, with the learned preconditioner. | At the lightest mass it needs {lp.L32.m-0.20.transport.gain:.1f} times fewer iterations, | averaged over ten held-out configurations.
 
-> One row per lattice size with the gain at the lightest mass, in the L colours; then the gain at the heaviest mass.
+> One row per lattice size, 8 to 64, with the gain at the lightest mass, in the L colours; then the gain at the heaviest mass.
 
-It was trained only on 8 by 8 lattices, where the gain is {lp.L8.m-0.20.transport.gain:.1f}-fold. | At 16 by 16 it is {lp.L16.m-0.20.transport.gain:.1f}-fold, | and at 32 by 32, {lp.L32.m-0.20.transport.gain:.1f}-fold: the same weights work on lattices sixteen times larger. | Away from the critical mass the gain grows to {lp.L32.m+0.20.transport.gain:.1f}-fold.
+It was trained only on 8 by 8 lattices, where the gain is {lp.L8.m-0.20.transport.gain:.1f}-fold. | At 16 by 16 it is {lp.L16.m-0.20.transport.gain:.1f}-fold, | and at 32 by 32, {lp.L32.m-0.20.transport.gain:.1f}-fold. | At 64 by 64, where plain conjugate gradient needs {lp.L64.m-0.20.cg.iters_median:.0f} iterations, it is {lp.L64.m-0.20.transport.gain:.1f}-fold: the same weights work on lattices sixty-four times larger. | Away from the critical mass the gain grows to {lp.L32.m+0.20.transport.gain:.1f}-fold.
 
 ## s10 symmetry
 
@@ -156,12 +156,12 @@ We can help it, by fixing the gauge first | and setting as many links as possibl
 
 And the answer never changes. | Every solve stops at the same residual, one part in a hundred million. | The learned solutions agree with plain conjugate gradient to the same precision, | and the network is gauge equivariant to the last digit a computer can hold.
 
-> Two caveat cards: "gain smallest near m_c: reach 4 sites < slow modes", and the CPU wall-time comparison at L = 32 with the cost of one preconditioned step in plain CG steps.
+> Two caveat cards: "gain smallest near m_c: reach 8 sites < slow modes", and "the network was re-chosen after the first run: a sweep at one mass, tested on fresh configurations".
 
-Two honest caveats. | First, the gain is smallest where it is needed most: | near the critical mass, the slowest modes stretch across the whole lattice, farther than a network that sees four sites can reach. | Second, one preconditioned step costs as much as {lp.cpu.L32.step_cost:.0f} plain ones, | so on a CPU the learned solve still takes {lp.cpu.L32.m-0.20.slowdown:.1f} times longer on the clock.
+Two honest caveats. | First, the gain is smallest where it is needed most: | near the critical mass, the slowest modes stretch across the whole lattice, farther than a network that sees eight sites can reach. | Second, this network is not the one I first planned: the first, wider and shallower, was slower than plain conjugate gradient on the clock, | so I chose a deeper one with a sweep at one mass, and tested it on fresh configurations it had never been scored on.
 
 ## s12 answer
 
-> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain in accent, then "next: cheaper steps that reach the slow modes".
+> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain and time saving in accent, then "next: a coarse grid that reaches the slow modes".
 
-So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, without changing a single answer. | Turning fewer steps into less time, with cheaper layers and a coarse grid that reaches the slow modes, is what comes next.
+So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, without changing a single answer, and on a CPU the solve takes {lp.cpu.L32.m+0.20.time_gain:.0f} times less time. | A coarse grid that reaches the slow modes near the critical mass is what comes next.
