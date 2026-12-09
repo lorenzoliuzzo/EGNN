@@ -16,6 +16,7 @@ from src.plotting import (  # noqa: E402
     plot_cg_cost,
     plot_learned_preconditioner,
     plot_qcd_observables,
+    plot_schwinger,
 )
 
 ROOT = Path(__file__).parent.parent
@@ -198,6 +199,49 @@ def sampler_numbers() -> dict:
     return out
 
 
+def schwinger_numbers() -> dict:
+    """The dynamical two-flavour Schwinger model (benchmarks/schwinger_dynamical.py)."""
+    s = json.loads((RESULTS / "schwinger_dynamical.json").read_text())
+
+    def pair(v: list) -> dict:
+        return {"value": v[0], "err": v[1]}
+
+    rw = s["reweighting"]
+    rows = s["ensembles"]
+    twins = [r["twin"] for r in rows]
+    out = {"beta": s["beta"], "L": s["shape"][0], "n_masses": len(rows),
+           "n_configs": rows[0]["n_configs"], "n_traj": s["n_traj"],
+           "rw.L": rw["shape"][0], "rw.m0": rw["m0"], "rw.n_quenched": rw["n_quenched"],
+           "rw.n_eff": rw["n_eff"], "rw.quenched": pair(rw["quenched"]),
+           "rw.reweighted": pair(rw["reweighted"]), "rw.dynamical": pair(rw["dynamical"]),
+           "rw.pull": rw["pull"], "rw.fermion_effect_sigma": rw["fermion_effect_sigma"],
+           "twin.n_traj": len(twins[0]["plain"]["plaquette"]),
+           "twin.max_plaquette_diff": max(t["max_plaquette_diff"] for t in twins),
+           "twin.max_dh_diff": max(t["max_dh_diff"] for t in twins),
+           "twin.n_same_accepts": sum(bool(t["same_accepts"]) for t in twins),
+           "twin.iteration_gain.min": min(t["iteration_gain"] for t in twins),
+           "twin.iteration_gain.max": max(t["iteration_gain"] for t in twins),
+           "twin.time_gain.min": min(t["time_gain"] for t in twins),
+           "twin.time_gain.max": max(t["time_gain"] for t in twins),
+           "m0.max": max(r["m0"] for r in rows), "m0.min": min(r["m0"] for r in rows),
+           "acceptance.min": min(r["acceptance"] for r in rows),
+           "tau_charge.max": max(r["tau_charge"] for r in rows),
+           "exponent": pair(s["power_law"]["exponent"]),
+           "exponent_pull": (s["power_law"]["exponent"][0] - 2 / 3)
+           / s["power_law"]["exponent"][1],
+           "power_law.chi2": s["power_law"]["chi2"], "power_law.dof": s["power_law"]["dof"],
+           "power_law.n": s["power_law"]["n"],
+           "coefficient": pair(s["power_law"]["coefficient_at_two_thirds"])}
+    for r in rows:
+        tag = f"m{r['m0']:+.2f}"
+        out[f"{tag}.m_pi"] = pair(r["m_pi"])
+        out[f"{tag}.m_pcac"] = pair(r["m_pcac"])
+        out[f"{tag}.plaquette"] = pair(r["plaquette"])
+        out[f"{tag}.iteration_gain"] = r["twin"]["iteration_gain"]
+        out[f"{tag}.time_gain"] = r["twin"]["time_gain"]
+    return out
+
+
 def su3_numbers() -> dict:
     """The 4D quenched SU(3) pilot (benchmarks/su3_preconditioner.py): its lightest and
     heaviest bare masses as `light` and `heavy`."""
@@ -224,6 +268,29 @@ def su3_numbers() -> dict:
     return out
 
 
+# plan Phase 3 results: file stem in results/ -> prefix in numbers.json
+PHASE3 = {"even_odd": "eo", "training_variants": "tv", "mass_conditioned": "mc",
+          "finetune_deflated": "ft", "out_of_distribution": "ood",
+          "evaluation_checks": "ev", "many_rhs": "rhs"}
+
+
+def flatten(tree: dict, prefix: str = "") -> dict:
+    """A result file's numbers as flat dotted keys: a [mean, error] pair becomes
+    {"value", "err"}, a number stays a number; per-row lists, strings and the git commit
+    are left out, the report quoting only summaries."""
+    out = {}
+    for key, value in tree.items():
+        name = f"{prefix}{key}"
+        if isinstance(value, dict):
+            out.update(flatten(value, f"{name}."))
+        elif (isinstance(value, list) and len(value) == 2
+              and all(isinstance(x, (int, float)) for x in value) and value[1] >= 0):
+            out[name] = {"value": float(value[0]), "err": float(value[1])}
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            out[name] = value
+    return out
+
+
 def figures() -> None:
     # flat dotted keys, the form report/common.typ's num() looks up
     numbers = {f"cg.{k}": v for k, v in cg_numbers().items()}
@@ -235,8 +302,14 @@ def figures() -> None:
         numbers.update({f"qcd.{k}": v for k, v in qcd_numbers().items()})
     if (RESULTS / "su3_preconditioner.json").exists():
         numbers.update({f"su3.{k}": v for k, v in su3_numbers().items()})
+    if (RESULTS / "schwinger_dynamical.json").exists():
+        numbers.update({f"sw.{k}": v for k, v in schwinger_numbers().items()})
     if (RESULTS / "sampler_checks.json").exists():
         numbers.update({f"sc.{k}": v for k, v in sampler_numbers().items()})
+    for stem, prefix in PHASE3.items():
+        if (RESULTS / f"{stem}.json").exists():
+            tree = json.loads((RESULTS / f"{stem}.json").read_text())
+            numbers.update({f"{prefix}.{k}": v for k, v in flatten(tree).items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
     for kind in ("report", "slide"):
@@ -245,6 +318,8 @@ def figures() -> None:
             print(plot_learned_preconditioner(RESULTS, PLOTS, kind))
         if (RESULTS / "qcd_observables.json").exists():
             print(plot_qcd_observables(RESULTS, PLOTS, kind))
+        if (RESULTS / "schwinger_dynamical.json").exists():
+            print(plot_schwinger(RESULTS, PLOTS, kind))
 
 
 def main() -> None:
@@ -258,6 +333,7 @@ def main() -> None:
             learned_preconditioner,
             qcd_observables,
             sampler_checks,
+            schwinger_dynamical,
             su3_preconditioner,
         )
         cg_cost.main()
@@ -265,6 +341,7 @@ def main() -> None:
         qcd_observables.main()
         learned_preconditioner.main()
         su3_preconditioner.main()
+        schwinger_dynamical.main()
     if args.figures or not args.compute:
         figures()
 

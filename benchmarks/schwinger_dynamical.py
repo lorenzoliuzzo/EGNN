@@ -111,6 +111,9 @@ def dense_log_det(smc: SchwingerHMC, u: torch.Tensor) -> float:
 
 
 def reweighting_check() -> dict:
+    path = ENSEMBLES / f"schwinger_reweighting_L{SMALL[0]}_b{BETA}_m{SMALL_M0:+.2f}.json"
+    if path.exists():
+        return json.loads(path.read_text())
     torch.manual_seed(1000)
     quenched = StandardModelHMC(lattice_shape=SMALL, groups={"u1": 1}, betas={"u1": BETA},
                                 eps=0.2, n_leapfrog=10)
@@ -144,6 +147,8 @@ def reweighting_check() -> dict:
     print(f"6x6 m0={SMALL_M0}: quenched {quenched_plaq[0]:.4f}({quenched_plaq[1]:.4f}) | "
           f"reweighted {reweighted[0]:.4f}({reweighted[1]:.4f}), n_eff {n_eff:.0f} | dynamical "
           f"{measured[0]:.4f}({measured[1]:.4f}) | pull {out['pull']:+.2f}", flush=True)
+    ENSEMBLES.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(out) + "\n")
     return out
 
 
@@ -233,7 +238,7 @@ def measure(ens: dict) -> dict:
             "cg_per_trajectory": float(np.mean(ens["iterations"])),
             "seconds_per_trajectory": float(np.mean(ens["seconds"])),
             "model_m0": ens["model_m0"],
-            "twin": {k: v for k, v in ens["twin"].items() if k not in ("plain", "learned")}}
+            "twin": ens["twin"]}
 
 
 def power_law(rows: list[dict]) -> dict:

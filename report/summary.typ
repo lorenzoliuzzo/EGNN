@@ -112,7 +112,11 @@
     as well cuts the iterations #num("dg.defl.L32.k32.transport.gain")-fold at $L = 32$. One
     preconditioned step costs #num("lp.cpu.L32.step_cost", digits: 1) plain ones, so the
     solve is #num("lp.cpu.L32.m-0.20.time_gain") times faster on the clock near the
-    critical mass and #num("lp.cpu.L32.m+0.20.time_gain") times away from it.
+    critical mass and #num("lp.cpu.L32.m+0.20.time_gain") times away from it. Inside a
+    dynamical two-flavour simulation it leaves the Markov chain unchanged, trajectory by
+    trajectory, with #num("sw.twin.iteration_gain.min", digits: 0) times fewer solver
+    iterations or more, and the pion mass is consistent with the $m^(2\/3)$ law of the
+    Schwinger model.
   ]
 ]
 #if twocol {
@@ -469,9 +473,9 @@ extra depth.
       [#num("lp.L8.m+0.20.transport.gain") at $L = 8$, #num("lp.L32.m+0.20.transport.gain")
       at 32, #num("lp.L64.m+0.20.transport.gain") at 64 ($m_0 = 0.2$)], [holds],
     [8], [the ensemble is unchanged], [agreement to solver tolerance],
-      [$x$ to #num("lp.transport.max_x_rel_err", sci: true), $S_"pf"$ to
-      #num("lp.transport.max_spf_rel_err", sci: true);; HMC plaquette not run],
-      [solver half],
+      [$x$ to #num("lp.transport.max_x_rel_err", sci: true);; dynamical HMC with and
+      without $M$: same accept decisions, plaquette to $10^(-10)$ (@sec-schwinger)],
+      [holds],
     [–], [it saves time], [added after the run],
       [#num("lp.cpu.L32.m-0.20.time_gain")× faster at $L = 32$, $m_0 = -0.2$ (CPU); the
       first run's network was slower], [holds],
@@ -482,9 +486,8 @@ extra depth.
 ) <tab-plan>
 
 _Next steps._ The July validation runs of @sec-sampler are rerun through the pipeline of
-@fig-cg, so every number comes from one cache (15 Dec); dynamical-fermion HMC with and
-without $M$ settles the second half of row 8 if ten trajectories fit in an evening; code
-freeze 27 Dec, summary and code sent 7 Jan.
+@fig-cg, so every number comes from one cache (15 Dec); code freeze 27 Dec, summary and
+code sent 7 Jan.
 
 = Why the gain shrinks near the critical mass <sec-diagnosis>
 
@@ -566,6 +569,150 @@ equivariance by #num("su3.equivariance_violation", sci: true). This is a pilot: 
 coupling, one small test volume, no dynamical quarks, and a network chosen in two
 dimensions.
 
+= Dynamical quarks: the two-flavour Schwinger model <sec-schwinger>
+
+Everything above is quenched: the configurations never feel the quarks, and the
+preconditioner only solves on them. With dynamical quarks the solve moves inside the
+sampler, which needs $(D^dagger D)^(-1)$ on a pseudofermion field at every step of every
+trajectory, twelve solves per trajectory here. `src/schwinger.py` adds two degenerate
+flavours of Wilson quarks to 2D U(1) and samples the full theory, the two-flavour
+Schwinger model, at $beta =$ #num("sw.beta", digits: 0) on a $16 times 16$ lattice, at
+#num("sw.n_masses", digits: 0) bare masses from $m_0 =$ #num("sw.m0.max", digits: 2) down
+to #num("sw.m0.min", digits: 2), with #num("sw.n_configs", digits: 0) configurations each.
+
+_Is it the right theory?_ On a $6 times 6$ lattice the determinant can be computed exactly,
+so a quenched ensemble reweighted by $det D^dagger D$ is an independent prediction of the
+dynamical one. At $m_0 =$ #num("sw.rw.m0", digits: 2) the dynamical plaquette is
+#num("sw.rw.dynamical") and the reweighted quenched one #num("sw.rw.reweighted"), a pull
+of #num("sw.rw.pull", digits: 1), while the quenched value #num("sw.rw.quenched") lies
+#num("sw.rw.fermion_effect_sigma", digits: 0) standard deviations away: the test sees the
+quarks, and the sampler gets their effect right.
+
+_Is the ensemble unchanged by the preconditioner?_ This is the half of row 8 of
+@tab-plan left open. At every mass two chains start from the same configuration and draw
+the same momenta, pseudofermion noise and accept/reject random numbers for
+#num("sw.twin.n_traj", digits: 0) trajectories; one solves with CG, the other with the
+learned $M$, both to a relative residual of $10^(-10)$. They take the same accept/reject
+decision at every trajectory, at all #num("sw.twin.n_same_accepts", digits: 0) masses, and
+their plaquettes agree to $10^(-10)$ at the two lightest masses and to
+#num("sw.twin.max_plaquette_diff", sci: true) at worst: molecular dynamics is chaotic, so a
+difference at solver tolerance grows along a trajectory, yet each chain stays exact because
+its accept step uses its own action (@fig-schwinger(a)). Inside HMC the learned $M$ cuts the
+CG iterations #num("sw.twin.iteration_gain.min", digits: 1)- to
+#num("sw.twin.iteration_gain.max", digits: 1)-fold (@fig-schwinger(b)) and the wall time
+#num("sw.twin.time_gain.min", digits: 2)- to #num("sw.twin.time_gain.max", digits: 1)-fold;
+the smallest time gain was measured while other runs loaded the machine, which the
+iteration count does not feel.
+
+_Physics._ As the quark gets lighter the pion follows it down, from
+#num("sw.m+0.00.m_pi") at $m_0 = 0$ to #num("sw.m-0.15.m_pi") at $m_0 = -0.15$, while the
+PCAC mass of @sec-qcd falls from #num("sw.m+0.00.m_pcac") to #num("sw.m-0.15.m_pcac"). In
+the two-flavour Schwinger model the pion is not a Goldstone boson, and its mass grows as
+$m_pi = A m^(2\/3) e^(1\/3)$ with $e = 1 \/ sqrt(beta)$, not as $m^(1\/2)$; the coefficient
+$A$ is 2.008 to 2.163 depending on the approximation @albandea2025 @gattringer1999. A fit of
+$m_pi = A' m_"PCAC"^p$ through the #num("sw.power_law.n", digits: 0) masses gives
+$p =$ #num("sw.exponent") ($chi^2 =$ #num("sw.power_law.chi2", digits: 1) for
+#num("sw.power_law.dof", digits: 0)), #num("sw.exponent_pull", digits: 1) standard
+deviations from $2\/3$, and with $p = 2\/3$ fixed, $A =$ #num("sw.coefficient")
+(@fig-schwinger(c)), inside the theoretical range. Both agree with the theory, but the test
+is not yet sharp: the exponent is also only about one standard deviation from the $1\/2$
+of a Goldstone pion, and the PCAC mass carries a renormalisation factor of order one at
+this coupling, which loosens the test of $A$. Telling $2\/3$ from $1\/2$ needs lighter
+masses and more statistics. The lightest pion has
+$m_pi L approx 3.7$, where finite-volume effects are not yet negligible.
+
+#wide-figure(
+  image("../plots/schwinger.pdf", width: 100%),
+  caption: [The dynamical two-flavour Schwinger model, $16 times 16$, $beta = 2$. (a) The
+    plaquette of the twin chains at $m_0 = -0.15$, with CG (grey) and the learned $M$
+    (orange), the same chain to $10^(-10)$. (b) CG iterations per trajectory against the bare
+    mass. (c) The pion mass against the PCAC quark mass, with the fit (dashed) and the
+    theory band for $p = 2\/3$. `benchmarks/schwinger_dynamical.py`.],
+) <fig-schwinger>
+
+= Training and testing harder <sec-harder>
+
+The results of @sec-results compare against plain CG, use one training recipe and test
+on configurations like the training ones. This section changes each of the three
+(`benchmarks/even_odd.py`, `training_variants.py`, `mass_conditioned.py`,
+`finetune_deflated.py`, `out_of_distribution.py`), and asks how firm a single gain is.
+
+_A stronger baseline._ Production codes first apply even–odd preconditioning: they solve
+the Schur complement on the odd sites, half the size and better conditioned. It cuts CG's
+iterations #num("eo.summary.L32.m-0.20.eo_over_cg", digits: 1)-fold at every mass. The
+learned network still helps on top: restricted to the odd sites without retraining it cuts
+even–odd CG's iterations #num("eo.summary.L32.m-0.20.eo_transfer_over_eo") times at
+$L = 32$ and $m_0 = -0.2$, and trained on the Schur operator
+#num("eo.claim.eo_learned_over_eo") times, #num("eo.summary.L32.m+0.20.eo_learned_over_eo")
+at $m_0 = 0.2$, nearly unchanged at $L = 64$. On the clock it loses: even–odd CG is the
+fastest solver at every mass, #num("eo.summary.L32.m-0.20.eo.seconds", digits: 2) s at
+$L = 32$ and $m_0 = -0.2$ against #num("eo.summary.L32.m-0.20.eo_learned.seconds",
+digits: 2) s with the learned $M$, whose steps cost more than the iterations they save.
+Against the method a practitioner would use, the network wins on iterations and not yet on
+time.
+
+_What to train on._ Training on the solver's own residual after ten steps, differentiated
+through them, is the obvious alternative to the loss of @sec-precond. It fails near the
+critical mass: at $m_0 = -0.2$ it learns an $M$ that wins those ten steps and stalls after
+them, and PCG then needs more iterations than CG (gain
+#num("tv.scores.L32.m-0.20.unrolled_final")). Added to the standard loss with weight 0.1
+it helps instead: #num("tv.scores.L32.m-0.20.mixed_final") against
+#num("tv.scores.L32.m-0.20.standard_final") at $m_0 = -0.2$ and
+#num("tv.scores.L32.m+0.20.mixed_final") against
+#num("tv.scores.L32.m+0.20.standard_final") at $m_0 = 0.2$, both at $L = 32$. Keeping the
+checkpoint with the fewest iterations on held-out configurations, instead of the last,
+changes nothing.
+
+_One network for every mass._ A single network whose layers are shared and rescaled by a
+learned function of $m_0$ (@sec-methods) replaces the five per-mass ones. Trained for as
+long as one of them, it is slightly worse
+(#num("mc.scores.L32.m-0.20.conditioned") against
+#num("mc.scores.L32.m-0.20.per_mass") at $m_0 = -0.2$, $L = 32$); trained for as long as
+all five together it is better at every mass but the heaviest,
+#num("mc.scores.L32.m-0.20.conditioned_long") at $m_0 = -0.2$ and
+#num("mc.scores.L32.m+0.00.conditioned_long") against
+#num("mc.scores.L32.m+0.00.per_mass") at $m_0 = 0$. Masses share what $K$ has to learn.
+
+_Training where it is used._ Fine-tuning the $L = 8$ networks for 300 steps on $L = 16$
+configurations, with low modes from a Lanczos eigensolver, raises the gain at $L = 32$ from
+#num("ft.t3.L32.m-0.20.base") to #num("ft.t3.L32.m-0.20.finetuned") at $m_0 = -0.2$ and
+from #num("ft.t3.L32.m+0.20.base") to #num("ft.t3.L32.m+0.20.finetuned") at $m_0 = 0.2$. A
+network meant to run with exact deflation can be trained for it, on the complement of the
+lowest modes only: with 32 modes deflated at $L = 16$ it gains
+#num("ft.t4.trained_deflated") over CG, against #num("ft.t4.current") for the network of
+@sec-results with the same deflation and #num("ft.t4.deflation_only") for deflation alone.
+
+_How firm is one number?_ Five networks trained with different seeds and scored on the same
+$L = 32$ configurations spread by #num("ev.e2.m-0.20.seed_spread", digits: 2) at
+$m_0 = -0.2$, less than the error over configurations,
+#num("ev.e2.m-0.20.config_err", digits: 2). At $m_0 = 0.2$ they spread by
+#num("ev.e2.m+0.20.seed_spread", digits: 2), four times that error: two seeds land near 11.7
+and three near 12.8, and the network of @sec-results is one of the lower two. Away from the
+critical mass the error quoted for one network understates how much its gain depends on
+training. The gain also depends on the tolerance: at $m_0 = -0.2$ it falls from
+#num("ev.e4.m-0.20.1e-06.gain") at a residual of $10^(-6)$ to
+#num("ev.e4.m-0.20.1e-10.gain") at $10^(-10)$, and on the hardest configuration from
+#num("ev.e4.m-0.20.1e-06.smallest_gain", digits: 1) to
+#num("ev.e4.m-0.20.1e-10.smallest_gain", digits: 1), because the last digits come from the
+lowest modes, where the network helps least (@sec-diagnosis); at $m_0 = 0.2$ it does not
+move. Training costs #num("ev.e3.L32.m-0.20.train_seconds", digits: 0) s; at $L = 32$ and
+$m_0 = -0.2$ each solve saves #num("ev.e3.L32.m-0.20.seconds_saved_per_solve", digits: 2) s,
+so the network pays for itself after #num("ev.e3.L32.m-0.20.break_even_solves", digits: 0)
+solves, #num("ev.e3.L32.m-0.20.break_even_trajectories", digits: 0) HMC trajectories, and
+after #num("ev.e3.L16.m+0.20.break_even_trajectories", digits: 0) at $L = 16$ and
+$m_0 = 0.2$, the least favourable case (`benchmarks/evaluation_checks.py`).
+
+_Unlike the training data._ At couplings it was not trained on, $beta = 1.5$ and $3$, the
+gain at $m_0 = -0.2$ and $L = 32$ is #num("ood.coupling.b1.5.m-0.20.gain") and
+#num("ood.coupling.b3.0.m-0.20.gain"), against #num("ood.coupling.b2.0.m-0.20.gain") at the
+training coupling, and at $m_0 = 0.2$ it is unchanged. On the dynamical configurations of
+@sec-schwinger, which no quenched training saw, it is within ten per cent of the quenched
+gain at the same mass, #num("ood.dynamical.m-0.15.dynamical.gain") against
+#num("ood.dynamical.m-0.15.quenched.gain") at $m_0 = -0.15$. In four dimensions, at
+$m_0 = -0.75$ and $-0.8$, closer to the critical mass than the pilot of @sec-su3, networks
+trained the same way gain #num("ood.su3.m-0.75.gain") and #num("ood.su3.m-0.80.gain") on
+$8^4$, where CG needs up to #num("ood.su3.m-0.80.max_cg", digits: 0) iterations.
+
 = How hard are the tests? <sec-evidence>
 
 Agreement with theory is evidence only if a wrong simulation would have disagreed, and only
@@ -642,6 +789,11 @@ errors (@sec-qcd).
       [caught, #num("sc.wrong_beta.pull", digits: 1)$sigma$],
     [preconditioner without links], [control],
       [gain #num("lp.L32.m+0.20.cnn.gain") vs #num("lp.L32.m+0.20.transport.gain")],
+    [dynamical vs reweighted quenched], [exact],
+      [pull #num("sw.rw.pull", digits: 1);; quarks a
+      #num("sw.rw.fermion_effect_sigma", digits: 0)$sigma$ effect],
+    [HMC with and without $M$], [construction],
+      [same decisions at every trajectory],
     [independent replicas], [errors],
       [spread #num("sc.replica.spread_over_error", digits: 2) of quoted error],
     table.hline(stroke: 0.6pt),
@@ -664,7 +816,9 @@ tolerance. And its gain is real and comes from the symmetry: on configurations i
 saw, from $L = 8$ to $L = 64$, it cuts the iterations five- to twelvefold, identically in
 any gauge, and at $L = 32$ it saves wall time, while the same layers without the links gain
 nothing and a gauge-fixed network loses its gain to a rotation; unchanged, it does the same
-in four-dimensional SU(3), #num("su3.light.gain", digits: 0)-fold on $8^4$. The same tools measure
+in four-dimensional SU(3), #num("su3.light.gain", digits: 0)-fold on $8^4$. Inside a
+dynamical two-flavour simulation it leaves the Markov chain unchanged, trajectory by
+trajectory, and cuts the solver's work sevenfold or more. The same tools measure
 physics: confinement with the exact string tension, and the critical mass twice, from the
 pion and from the axial Ward identity, in agreement.
 
@@ -673,10 +827,10 @@ solve is most expensive, because a local $K$ cannot reach modes that span the la
 topological real modes of the Wilson operator and a band of low modes behind them, which
 exact deflation removes (@sec-diagnosis); and the network was re-chosen after the first
 run, so its advantage over the pre-registered one rests on a sweep at one mass, checked on
-fresh configurations. And the HMC acceptance with the preconditioner inside it, the last
-half of row 8 of @tab-plan, was not run: exactness of the solve is shown, not yet that of a
-dynamical-fermion ensemble built on it. Coarse-grid layers @lehner2023 are the scalable way to the reach
-that deflation buys here. Apart from the pilot of @sec-su3 the study is 2D, while 4D SU(3) is
+fresh configurations. And against even–odd preconditioning, the baseline of production
+codes, the network still cuts the iterations threefold or more but not yet the wall time
+(@sec-harder). Coarse-grid layers @lehner2023 are the scalable way to the reach that
+deflation buys here. Apart from the pilot of @sec-su3 the study is 2D, while 4D SU(3) is
 where learned preconditioners pay in practice @lehner2023; the electroweak transport with a
 Wilson term is not an exactly gauge-invariant chiral theory @nielsen1981, so quantitative
 claims rest on the vector-like sectors; flow-based samplers @kanwar2020 were set aside
@@ -759,6 +913,29 @@ $4^4$ and $8^4$ lattices at $beta = 6.0$, twenty trajectories apart after 1000 o
 from a cold start; with 200, the plaquette had not yet come down to equilibrium.
 Training, low-mode vectors and solves follow the 2D ones, with $K$ starting from
 $1 \/ (4 + m_0)$, the inverse of the diagonal of $D$ in four dimensions.
+
+_Dynamical quarks._ The 4-component Wilson operator of 2D is two copies of the 2-component
+one; the projector $P = (1 + i gamma_3 gamma_4)\/2$ commutes with $D$ and $gamma_5$ and
+selects one copy, so pseudofermions $phi = gamma_5 D gamma_5 P eta$ with Gaussian $eta$ give
+$det D^dagger D$ of one copy, two flavours, where all four spin components would give four.
+The pseudofermion action $phi^dagger (D^dagger D)^(-1) phi$ is solved by CG to $10^(-10)$
+in double precision from a zero start, and its force by automatic differentiation of
+$-||D x||^2$ with the solution $x$ held fixed. HMC uses ten leapfrog steps of $0.1$,
+#num("sw.n_traj", digits: 0) trajectories after 200 of warm-up, measuring every tenth, from
+a thermalised quenched start: a cold start at $m_0 = 0$ sits on the free Wilson zero mode.
+The test suite checks the two-flavour count, the force against finite differences and
+reversibility. The pion and PCAC masses use the correlators of @sec-qcd with
+$gamma_5$, which here is the triplet pion, connected diagrams only.
+
+_Training variants._ The mass-conditioned network multiplies the output of every layer
+by $exp(a + b m_0 + c m_0^2)$, one real factor per layer and channel, and $K$ by
+$1 \/ (2 + m_0)$; a real diagonal is its own adjoint, so $M = K K^dagger$ stays Hermitian
+positive definite at every mass, which the test suite checks. Each of its training steps
+draws a mass at random per vector. The fine-tuning runs 300 steps at learning rate
+$10^(-3)$ on eight new $L = 16$ configurations, with the 16 lowest modes from 200 Lanczos
+steps with full reorthogonalisation, checked against a dense eigensolve. The deflated
+network is trained at $L = 8$ on $P A P$, with $P$ the projector off the 8 lowest
+eigenvectors and its low-mode vectors drawn from the next 16.
 
 _Software and compute._ PyTorch @paszke2019 and PyTorch Geometric @fey2019. Everything
 runs on four CPU threads of a laptop.

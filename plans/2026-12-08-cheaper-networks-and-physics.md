@@ -68,7 +68,7 @@ CG in double precision, the gauge-rotation and exactness checks re-run for every
   repeats, the restricted spin structure, the Pareto figure. Decision needed: whether the
   report's headline model (pre-registered 4 Dec as C8×4) is replaced or the new one is
   reported as Phase 1's result next to it.
-- [ ] **1.3 Even–odd baseline, alone and combined** (1 day). Solve the Schur complement on
+- [x] **1.3 Even–odd baseline, alone and combined** (1 day). Solve the Schur complement on
   odd sites (half the unknowns, the standard classical trick, promised in row 5). Then train
   the best sweep model on the even–odd operator. This is the honest competitor: a learned M
   that beats plain CG but not even–odd CG is not yet useful.
@@ -203,36 +203,57 @@ because it decides whether the headline survives; then training aimed at the wea
 report admits (the gain shrinking toward m_c).
 
 Evaluation (each changes no model, only what is reported):
-- [ ] **E.1 Classical baselines** = 1.3 above, widened. Even–odd (Schur complement on the
+- [x] **E.1 Classical baselines** = 1.3 above, widened. Even–odd (Schur complement on the
   odd sites) CG, and Jacobi/SSOR-type diagonal preconditioning, at L = 8–64 and the five
   masses. Claim: the learned M still gains over even–odd CG, and the two stack.
   Holds if the even–odd + M iteration gain over even–odd CG is > 1 with its error
   excluding 1 at L = 32, m0 = −0.2. Test: every solver reaches CG's x to 1e-7.
-- [ ] **E.2 Training-seed spread.** Five training seeds per mass (C4×8, f = 0.5), each
+  **Done 2026-12-09, holds**: 3.29 ± 0.13 (`benchmarks/even_odd.py`); 3.4–5.9 at every
+  mass and volume. Even–odd alone 2.4× over CG. On the clock even–odd CG is fastest
+  (L = 32, m0 = −0.2: 0.17 s vs 0.37 s with M). Jacobi is a no-op (the diagonal of D†D is
+  constant); SSOR not run.
+- [x] **E.2 Training-seed spread.** Five training seeds per mass (C4×8, f = 0.5), each
   scored on the same L = 32 test configurations. Report the seed spread next to the
   configuration spread. Holds (the headline is not one lucky run) if the seed spread of
   the gain is below its quoted configuration error times √2.
-- [ ] **E.3 Break-even.** Training seconds divided by the seconds saved per solve, and per
+  **Done, holds at m0 = −0.2, fails at +0.2**: spread 0.06 vs error 0.27 at −0.2; 0.59 vs
+  0.15 at +0.2 (seeds land at 11.7 or 12.8; the reported model is one of the lower).
+- [x] **E.3 Break-even.** Training seconds divided by the seconds saved per solve, and per
   HMC trajectory (about twelve solves), at L = 16 and 32 on the CPU.
-- [ ] **E.4 Tolerance and worst case.** Gains at rtol 1e-6, 1e-8, 1e-10, and the worst of
+  **Done**: 17 s of training pays back after 83 solves (7 trajectories) at L = 32,
+  m0 = −0.2; 49 trajectories at worst (L = 16, m0 = +0.2).
+- [x] **E.4 Tolerance and worst case.** Gains at rtol 1e-6, 1e-8, 1e-10, and the worst of
   the test configurations alongside the mean.
-- [ ] **E.5 Out of distribution.** Quenched β = 1.5 and 3 (trained at 2); the dynamical
+  **Done**: at m0 = −0.2 the gain falls from 7.02 (1e-6) to 6.31 (1e-10), worst
+  configuration 5.6 → 4.0; flat at +0.2.
+- [x] **E.5 Out of distribution.** Quenched β = 1.5 and 3 (trained at 2); the dynamical
   configurations of 2.2; 4D at m0 = −0.75 and −0.8.
+  **Done**: m0 = −0.2 gain 8.6 (β = 1.5), 5.8 (β = 3) vs 6.8 at β = 2; dynamical within
+  10% of quenched (7.2 vs 7.7 at −0.15); 4D 14.9 at both masses.
 - [ ] **E.6 Many right-hand sides.** The twelve propagator solves of a pion correlator
   with M built once per configuration: setup cost amortised as in real use.
 
 Training (each tested on the fresh L = 16, 32 ensembles, against the current model):
-- [ ] **T.1 Unrolled-PCG loss.** Minimise the relative residual after k ≈ 10 steps of PCG
+- [x] **T.1 Unrolled-PCG loss.** Minimise the relative residual after k ≈ 10 steps of PCG
   with M (differentiable end to end), alone or added to the current loss. Holds if the
   L = 32 gain at m0 = −0.2 rises beyond E.2's seed spread.
-- [ ] **T.2 One model for all masses.** m0 as an input (per-channel scale and shift), or one
+  **Done: alone fails** (0.38, worse than CG: short-horizon bias); **added to the current
+  loss (weight 0.1) holds**: 7.28 ± 0.28 vs 6.74 ± 0.24, beyond the 0.06 seed spread;
+  13.3 vs 11.8 at +0.2.
+- [x] **T.2 One model for all masses.** m0 as an input (per-channel scale and shift), or one
   model trained at the hardest mass; against the per-mass models at every mass.
-- [ ] **T.3 Fine-tune at L = 16** with low modes from a few Lanczos steps instead of the
+  **Done**: scale only (a shift would make K affine and M not HPD). With one model's
+  budget slightly worse (6.4 vs 6.7 at −0.2); with five models' budget better at every mass
+  but +0.2 (8.3 vs 6.7 at −0.2). The hardest-mass model loses at heavy masses (6.6 vs 11.8).
+- [x] **T.3 Fine-tune at L = 16** with low modes from a few Lanczos steps instead of the
   dense eigensolve, which stops at L = 16.
-- [ ] **T.4 Train on the deflated complement** (A with the k lowest modes projected out),
+  **Done**: L = 32 gain 6.74 → 7.28 at −0.2, 11.8 → 12.8 at +0.2.
+- [x] **T.4 Train on the deflated complement** (A with the k lowest modes projected out),
   for use with deflation; against D.3's 23× at L = 16, k = 32.
-- [ ] **T.5 Select by iterations.** Checkpoint and seed chosen by the iteration count on a
+  **Done**: 31.8 ± 1.1 vs 25.2 ± 0.4 for the current model with the same deflation.
+- [x] **T.5 Select by iterations.** Checkpoint and seed chosen by the iteration count on a
   held-out configuration, not by the loss.
+  **Done, no gain**: the selected checkpoint is the last or within errors of it.
 
 Order: E.1, E.2, E.3, E.4 (before the code freeze), then T.1, T.5, T.2; T.3, T.4, E.5,
 E.6 if time allows.

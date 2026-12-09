@@ -471,3 +471,71 @@ def plot_qcd_observables(results_dir: Path, plots_dir: Path, kind: str = "report
     fig.savefig(out)
     plt.close(fig)
     return out
+
+
+def plot_schwinger(results_dir: Path, plots_dir: Path, kind: str = "report") -> Path:
+    """The dynamical two-flavour Schwinger model (benchmarks/schwinger_dynamical.py):
+    (a) the plaquette along twin chains from one state and seed, with and without the
+    learned preconditioner; (b) CG iterations per trajectory with and without it, at every
+    bare mass; (c) the pion mass against the PCAC quark mass, with the fitted power law and
+    the m^(2/3) law for the range of theoretical coefficients."""
+    s = json.loads((results_dir / "schwinger_dynamical.json").read_text())
+    fig, (ax_t, ax_i, ax_p) = figure("report-wide" if kind == "report" else kind, 1, 3)
+    rows = s["ensembles"]
+
+    lightest = min(rows, key=lambda r: r["m0"])
+    twin = lightest["twin"]
+    n = np.arange(1, len(twin["plain"]["plaquette"]) + 1)
+    ax_t.plot(n, twin["plain"]["plaquette"], "-", color=MUTED, lw=2.5, alpha=0.6,
+              label="CG")
+    ax_t.plot(n, twin["learned"]["plaquette"], "o", ms=2.5, color=ACCENT,
+              label="learned $M$")
+    ax_t.set_xlabel("trajectory")
+    ax_t.set_ylabel(r"$\langle P \rangle$")
+    ax_t.legend(loc="lower right")
+    ax_t.text(0.03, 0.95, rf"$m_0 = {lightest['m0']:g}$", transform=ax_t.transAxes,
+              va="top", color=MUTED)
+
+    m0 = np.array([r["m0"] for r in rows])
+    plain = np.array([np.mean(r["twin"]["plain"]["iterations"]) for r in rows])
+    learned = np.array([np.mean(r["twin"]["learned"]["iterations"]) for r in rows])
+    ax_i.plot(m0, plain, "o-", color=MUTED, label="CG")
+    ax_i.plot(m0, learned, "o-", color=ACCENT, label="learned $M$")
+    ax_i.set_yscale("log")
+    ax_i.set_xlabel(r"bare mass $m_0$")
+    ax_i.set_ylabel("CG iterations per trajectory")
+    ax_i.legend(loc="upper left")
+
+    good = [r for r in rows if r["m_pcac"][0] > 0]
+    mq = np.array([r["m_pcac"][0] for r in good])
+    mq_err = np.array([r["m_pcac"][1] for r in good])
+    mp = np.array([r["m_pi"][0] for r in good])
+    mp_err = np.array([r["m_pi"][1] for r in good])
+    e = 1 / np.sqrt(s["beta"])
+    grid = np.geomspace(mq.min() * 0.7, mq.max() * 1.4, 50)
+    coefs = s["power_law"]["theory_coefficients"].values()
+    ax_p.fill_between(grid, min(coefs) * grid ** (2 / 3) * e ** (1 / 3),
+                      max(coefs) * grid ** (2 / 3) * e ** (1 / 3), color=RULE,
+                      label=r"$A\, m^{2/3} e^{1/3}$ (theory)")
+    p_fit = s["power_law"]["exponent"][0]
+    anchor = np.exp(np.mean(np.log(mp) - p_fit * np.log(mq)))
+    ax_p.plot(grid, anchor * grid ** p_fit, "--", color=INK, lw=1,
+              label=rf"fit, $p = {p_fit:.2f}$")
+    ax_p.errorbar(mq, mp, mp_err, mq_err, fmt="o", color=ACCENT, label=r"$m_\pi$")
+    ax_p.set_xscale("log")
+    ax_p.set_yscale("log")
+    # the data span less than a decade, where log axes label every minor tick and overlap
+    for axis, ticks in ((ax_p.xaxis, (0.05, 0.1, 0.2)), (ax_p.yaxis, (0.2, 0.3, 0.5))):
+        axis.set_major_locator(plt.FixedLocator(ticks))
+        axis.set_major_formatter(plt.FixedFormatter([f"{x:g}" for x in ticks]))
+        axis.set_minor_formatter(plt.NullFormatter())
+    ax_p.set_xlabel(r"PCAC quark mass $m_\mathrm{PCAC}$")
+    ax_p.set_ylabel(r"$m_\pi$")
+    ax_p.legend(loc="upper left")
+    for ax, tag in ((ax_t, "a"), (ax_i, "b"), (ax_p, "c")):
+        panel_label(ax, tag)
+    plots_dir.mkdir(exist_ok=True)
+    out = plots_dir / ("schwinger.pdf" if kind == "report" else "schwinger_slide.pdf")
+    fig.savefig(out)
+    plt.close(fig)
+    return out
