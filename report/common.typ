@@ -19,8 +19,13 @@
 }
 
 // `num("statics.hc_inflection.open.N16")` prints 0.91 ± 0.02; a bare number prints with
-// `digits` places. A key missing from numbers.json fails the build (and the test).
+// `digits` places. A key missing from numbers.json fails the build (and the test), except
+// in a draft (`--input draft=1`), which marks it in red so text can precede its run.
+#let draft = sys.inputs.at("draft", default: "0") == "1"
 #let num(key, digits: 3, sci: false) = {
+  if draft and key not in numbers {
+    return text(fill: red, weight: "bold")[⟨#key⟩]
+  }
   let v = numbers.at(key)
   if sci {
     // Values spanning many decades (variational errors): one-digit mantissa.

@@ -6,7 +6,7 @@
 // report/report.typ), copied as is: physics-article style, Computer Modern, "I. SECTION"
 // headings, "FIG. 1." captions; the two-column layout follows REVTeX (APS), with
 // full-width figures floated across the page.
-#import "common.typ": num, claim, ink, muted, accent
+#import "common.typ": num, numbers, claim, ink, muted, accent
 #import "diagrams.typ": lattice-diagram, hmc-flow-diagram, stencil-diagram, network-diagram
 
 #let twocol = sys.inputs.at("columns", default: "1") == "2"
@@ -134,9 +134,10 @@ operators of the theory, and the question is where a network can help without ma
 simulation approximate.
 
 @sec-lgt recalls lattice gauge theory, @sec-graph and @sec-sampler build and validate the
-exact simulation, @sec-cost locates its cost, @sec-precond introduces the learned
-preconditioner and its structure, @sec-results measures it, and @sec-diagnosis traces where
-it falls short; methods are in
+exact simulation, @sec-qcd measures confinement and the pion with it, @sec-cost locates
+its cost, @sec-precond introduces the learned
+preconditioner and its structure, @sec-results measures it, @sec-diagnosis traces where
+it falls short, and @sec-su3 carries it to four-dimensional SU(3); methods are in
 @sec-methods. Every number is written by the code that computed it.
 
 = Lattice gauge theory in brief <sec-lgt>
@@ -233,6 +234,56 @@ the photon stays massless and $rho =$ #num("quoted.ew_rho"), with
 $M_W \/ M_Z =$ #num("quoted.ew_mw_over_mz", digits: 4) against
 $cos theta_W =$ #num("quoted.ew_cos_theta_w", digits: 4), the tree-level relations of the
 Standard Model @navas2024.
+
+= Confinement and the pion <sec-qcd>
+
+Quenched two-dimensional SU(3), the gauge group of the strong force on a plane, confines
+exactly, and its pion tests the Wilson fermions the rest of this summary solves for. Both
+are measured on #num("qcd.n_configs", digits: 0) configurations of a $16 times 16$
+lattice at $beta = 6$ (@fig-qcd, @sec-methods).
+
+_String tension._ In two dimensions the plaquettes of the Wilson action are independent
+variables, so a Wilson loop of area $A$ in lattice units is the product of $A$ plaquettes,
+$W = chevron.l P chevron.r^A$ @gross1980, up to corrections that vanish exponentially with
+the volume. The potential between static charges is then linear at every distance, with
+string tension $sigma = -ln chevron.l P chevron.r$. The plaquette
+#num("qcd.plaquette", digits: 4) gives $sigma =$ #num("qcd.sigma_area_law"). Two
+measurements that do not assume the area law agree with it: the Creutz ratio
+@creutz1980 $chi(2, 2) = -ln[W(2,2) W(1,1) \/ W(2,1)^2]$, in which perimeter and corner
+terms cancel, gives #num("qcd.sigma_creutz22"); a straight line through $-ln W$ against
+$A$ over every loop up to $A = 4$ has slope #num("qcd.sigma_area_fit") and intercept
+#num("qcd.area_fit_intercept"), where the area law puts zero (@fig-qcd(a)). Larger loops
+are lost in the noise, since $W(3,3) approx chevron.l P chevron.r^9 approx 5 times 10^(-4)$:
+the signal falls exponentially with the area while the noise does not, the same problem
+that makes string tensions expensive in four dimensions.
+
+_Pion._ The lightest meson is read off the correlator $C(t) = sum_arrow(x) "tr" |S(arrow(x),
+t; 0)|^2$, with $S = D^(-1)$ the quark propagator from a point source: one Dirac solve per
+colour and spin component, so that the trace is gauge invariant. By $D^dagger = gamma_5 D
+gamma_5$ it is the correlator of the pseudoscalar $overline(psi) gamma_5 psi$, and on the
+periodic lattice it falls as $cosh[m_pi (t - T\/2)]$. Its effective mass reaches a plateau
+from $t = 3$ (@fig-qcd(b)), giving $m_pi =$ #num("qcd.m+0.30.m_pi") at $m_0 = 0.3$ down to
+#num("qcd.m-0.10.m_pi") at $m_0 = -0.1$. With Wilson fermions the quark mass is not $m_0$
+but $m_0 - m_c$: the Wilson term of @sec-lgt shifts the point where the quark is massless.
+The straight line $m_pi^2 = B (m_0 - m_c)$ through the six masses places it at
+$m_c =$ #num("qcd.m_c") (@fig-qcd(c)), the end of the mass range where the Dirac solve of
+@sec-cost becomes expensive. That $m_pi^2$ is linear in the quark mass is the
+Gell-Mann–Oakes–Renner form, but in two dimensions it is not a statement about Goldstone
+bosons, which cannot exist there @coleman1973; the same law holds in the large-$N_c$
+solution of two-dimensional QCD @thooft1974. These measurements replace the July ones
+(an $8 times 8$ lattice, 20 configurations), whose pion came from distance shells of a
+single summed source with the quark mass taken as $m_0$.
+
+#wide-figure(
+  if "qcd.n_configs" in numbers { image("../plots/qcd_observables.pdf", width: 100%) } else {
+    rect(width: 100%, height: 4cm, stroke: red)[figure pending]
+  },
+  caption: [Quenched 2D SU(3), $16 times 16$, $beta = 6$. (a) $-ln W$ of the Wilson loops
+    against their area, and the exact area law $-A ln chevron.l P chevron.r$ (dashed).
+    (b) The cosh effective mass of the pion at each bare mass $m_0$, with its plateau.
+    (c) $m_pi^2$ against $m_0$ and the line that locates the critical mass $m_c$.
+    `benchmarks/qcd_observables.py`, jackknife errors.],
+) <fig-qcd>
 
 = The cost of the Dirac solve <sec-cost>
 
@@ -343,10 +394,13 @@ reaches #num("lp.L32.m+0.20.cnn_fixed.gain"), and after a rotation it falls to
 #num("lp.L32.m+0.20.rot.cnn_fixed.gain") (@fig-lp(b)).
 
 _Row 7._ Trained at $L = 8$ only, the gain at $m_0 = 0.2$ rises from
-#num("lp.L8.m+0.20.transport.gain") to #num("lp.L16.m+0.20.transport.gain") at $L = 16$
-and #num("lp.L32.m+0.20.transport.gain") at $L = 32$; at $m_0 = -0.2$ it goes from
-#num("lp.L8.m-0.20.transport.gain") to #num("lp.L32.m-0.20.transport.gain")
-(@fig-lp(c)). The weights act locally, so they apply to any volume.
+#num("lp.L8.m+0.20.transport.gain") to #num("lp.L16.m+0.20.transport.gain") at $L = 16$,
+#num("lp.L32.m+0.20.transport.gain") at $L = 32$ and #num("lp.L64.m+0.20.transport.gain")
+at $L = 64$, a lattice 64 times larger than any it was trained on; at $m_0 = -0.2$ it goes
+from #num("lp.L8.m-0.20.transport.gain") to #num("lp.L32.m-0.20.transport.gain") and
+#num("lp.L64.m-0.20.transport.gain") (@fig-lp(c)). The weights act locally, so they apply
+to any volume; what changes with the volume is the spectrum they meet, and at $L = 64$ plain
+CG needs #num("lp.L64.m-0.20.cg.iters_median", digits: 0) iterations at $m_0 = -0.2$.
 
 _Row 8._ Every solve stops at $||r|| \/ ||b|| < 10^(-8)$. The PCG solutions differ from
 CG's by at most #num("lp.transport.max_x_rel_err", sci: true) and the pseudofermion
@@ -391,7 +445,7 @@ extra depth.
       [holds],
     [7], [it transfers across volume], [the gain persists at $L = 32$],
       [#num("lp.L8.m+0.20.transport.gain") at $L = 8$, #num("lp.L32.m+0.20.transport.gain")
-      at 32 ($m_0 = 0.2$)], [holds],
+      at 32, #num("lp.L64.m+0.20.transport.gain") at 64 ($m_0 = 0.2$)], [holds],
     [8], [the ensemble is unchanged], [agreement to solver tolerance],
       [$x$ to #num("lp.transport.max_x_rel_err", sci: true), $S_"pf"$ to
       #num("lp.transport.max_spf_rel_err", sci: true);; HMC plaquette not run],
@@ -463,10 +517,34 @@ of the spectrum and deflation its bottom. At $L = 32$
 the volume. The eigensolve is not counted, and in HMC it would follow every update; a
 coarse grid @lehner2023 is the scalable way to give $K$ the same reach.
 
+= Toward four dimensions: quenched SU(3) <sec-su3>
+
+The physics case for learned preconditioners is four-dimensional QCD @lehner2023, and
+nothing in the construction is two-dimensional: a site has eight hops instead of four, the
+links are $3 times 3$ matrices, and the transport convolution of @eq-ptc takes both as they
+come. A pilot (`benchmarks/su3_preconditioner.py`) trains the network of @sec-precond,
+unchanged apart from its eight hop directions, on #num("su3.n_train", digits: 0) quenched
+SU(3) configurations of a $4^4$ lattice at $beta = 6.0$, and tests it on
+#num("su3.n_test", digits: 0) configurations of $8^4$, sixteen times the volume. The
+sampler reproduces the plaquette at this coupling, #num("su3.plaquette.L8") against the
+literature value 0.5937.
+
+At $m_0 =$ #num("su3.light.m0", digits: 2), the lightest mass tested and the closest to
+the critical mass, CG needs #num("su3.light.cg_iters", digits: 0) iterations and the
+preconditioner cuts them #num("su3.light.gain")-fold; at $m_0 =$
+#num("su3.heavy.m0", digits: 2) the gain is #num("su3.heavy.gain"). After a random SU(3)
+rotation of every link and of the source the gain is #num("su3.light.rot.gain"), and the
+same layers on identity links reach #num("su3.light.cnn.gain"). On four CPU threads the
+learned solve at the lightest mass takes #num("su3.light.time_ratio") of CG's time. Every
+solution agrees with CG's to #num("su3.max_x_rel_err", sci: true), and $K$ violates SU(3)
+equivariance by #num("su3.equivariance_violation", sci: true). This is a pilot: one
+coupling, one small test volume, no dynamical quarks, and a network chosen in two
+dimensions.
+
 = Conclusions and limits <sec-conclusions>
 
 Built from the theory's own parallel transports, a network can speed up an exact solve
-without touching its answer: on configurations it never saw, from $L = 8$ to $L = 32$,
+without touching its answer: on configurations it never saw, from $L = 8$ to $L = 64$,
 it cuts conjugate gradient's iterations five- to twelvefold, in any gauge, and at $L = 32$
 it saves wall time. Equivariance is what makes this possible: the same layers without the
 links gain nothing, and fixing the gauge buys a gauge-blind network a gain that a rotation
@@ -476,7 +554,7 @@ topological real modes of the Wilson operator and a band of low modes behind the
 exact deflation removes (@sec-diagnosis); and the network was re-chosen after the first
 run, so its advantage over the pre-registered one rests on a sweep at one mass, checked on
 fresh configurations. Coarse-grid layers @lehner2023 are the scalable way to the reach
-that deflation buys here. The study is 2D only, while 4D SU(3) is
+that deflation buys here. Apart from the pilot of @sec-su3 the study is 2D, while 4D SU(3) is
 where learned preconditioners pay in practice @lehner2023; the electroweak transport with a
 Wilson term is not an exactly gauge-invariant chiral theory @nielsen1981, so quantitative
 claims rest on the vector-like sectors; flow-based samplers @kanwar2020 were set aside
@@ -512,7 +590,7 @@ Condition numbers come from the full spectrum of the dense $D^dagger D$ (LAPACK
 @anderson1999), affordable up to $L = 16$.
 
 _Training._ The preconditioner ensembles are HMC configurations at $beta = 2$: 30 at
-$L = 8$ (20 for training, 10 held out) and 10 each at $L = 16, 32$. One model per mass is
+$L = 8$ (20 for training, 10 held out) and 10 each at $L = 16, 32, 64$. One model per mass is
 trained with Adam @kingma2015 on $||M D^dagger D v - v||^2 \/ ||v||^2$, which needs no
 solves: 1500 steps of four configurations, learning rate $3 times 10^(-3)$ on a cosine
 schedule, starting from $K = 1 \/ (2 + m_0)$. Each vector $v$ is half Gaussian noise and
@@ -532,6 +610,19 @@ and wall time was lowest from four to eight layers of four channels; the deepest
 was kept. Since the sweep scored on the first run's $L = 32$ test configurations, the
 results of @sec-results use fresh $L = 16$ and $32$ ones, sampled with new seeds; the
 $L = 8$ test configurations were not used by the sweep and are kept.
+
+_Confinement and the pion._ The 2D SU(3) ensemble is #num("qcd.n_configs", digits: 0)
+HMC configurations of a $16 times 16$ periodic lattice at $beta = 6$, ten trajectories apart
+after 200 of warm-up (acceptance #num("qcd.acceptance", digits: 2)). Wilson loops are
+averaged over every position and both orientations. Each pion correlator takes twelve CG
+solves of the normal equation to $10^(-10)$, on the same configurations at every mass;
+the effective mass is averaged over $t = 3$ to $7$, and every error is a jackknife over
+configurations, inflated by the integrated autocorrelation time.
+
+_Four dimensions._ The SU(3) ensembles of @sec-su3 are HMC configurations of periodic
+$4^4$ and $8^4$ lattices at $beta = 6.0$, twenty trajectories apart after 200 of warm-up.
+Training, low-mode vectors and solves follow the 2D ones, with $K$ starting from
+$1 \/ (4 + m_0)$, the inverse of the diagonal of $D$ in four dimensions.
 
 _Software and compute._ PyTorch @paszke2019 and PyTorch Geometric @fey2019. Everything
 runs on four CPU threads of a laptop.
