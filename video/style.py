@@ -58,7 +58,7 @@ RESULTS = Path(__file__).resolve().parent.parent / "results"
 
 
 def read_numbers() -> dict:
-    """The flat dictionary of every quoted number, written by benchmarks/run_all.py."""
+    """The flat dictionary of every quoted number, written by benchmarks/exam_pipeline.py."""
     return json.loads((RESULTS / "numbers.json").read_text())
 
 

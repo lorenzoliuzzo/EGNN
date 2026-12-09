@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -215,8 +216,8 @@ FIGSIZES = {
 }
 _FONT_SIZES = {"report": 8.0, "report-wide": 8.0, "slide": 17.0}
 
-# lattice size L from 8 to 32 on a log scale; light ends left out for contrast on white
-_L_RANGE = (8, 32)
+# lattice size L from 8 to 64 on a log scale; light ends left out for contrast on white
+_L_RANGE = (8, 64)
 _L_SPAN = (0.05, 0.80)
 
 
@@ -383,6 +384,69 @@ def plot_learned_preconditioner(results_dir: Path, plots_dir: Path, kind: str = 
     plots_dir.mkdir(exist_ok=True)
     out = plots_dir / ("learned_preconditioner.pdf" if kind == "report"
                        else "learned_preconditioner_slide.pdf")
+    fig.savefig(out)
+    plt.close(fig)
+    return out
+
+
+def plot_qcd_observables(results_dir: Path, plots_dir: Path, kind: str = "report") -> Path:
+    """Quenched 2D SU(3): (a) the static potential at T = 2 against the exact area law
+    V(R) = -ln<P> R; (b) the cosh effective mass of the pion at each bare mass, with its
+    plateau; (c) m_pi^2 against m0 and the straight line that locates m_c
+    (benchmarks/qcd_observables.py)."""
+    q = json.loads((results_dir / "qcd_observables.json").read_text())
+    fig, (ax_v, ax_m, ax_g) = figure("report-wide" if kind == "report" else kind, 1, 3)
+
+    loops = q["minus_log_w"]
+    area = np.array([int(k[0]) * int(k[2]) for k in loops])
+    v = np.array(list(loops.values()))
+    sigma = q["sigma_area_law"][0]
+    grid = np.linspace(0, 4.4, 50)
+    ax_v.plot(grid, sigma * grid, "--", color=MUTED,
+              label=r"area law $-A \ln\langle P\rangle$")
+    ax_v.errorbar(area, v[:, 0], v[:, 1], fmt="o", color=ACCENT,
+                  label=r"$-\ln W(R, T)$")
+    ax_v.set_xlabel("loop area $A = R T$")
+    ax_v.set_ylabel(r"$-\ln W$")
+    ax_v.set_xlim(0, 4.5)
+    ax_v.set_ylim(0, None)
+    ax_v.legend(loc="upper left")
+
+    masses = q["masses"]
+    t_min, t_max = q["plateau"]
+    for m0 in masses:
+        r = q["pion"][f"{m0:+.2f}"]
+        shade = 0.25 + 0.75 * (masses[0] - m0) / (masses[0] - masses[-1])
+        eff = np.array(r["m_eff"])
+        t = np.arange(1, len(eff) + 1)
+        keep = t <= len(eff) // 2 + 1
+        ax_m.errorbar(t[keep], eff[keep, 0], eff[keep, 1], fmt="o", ms=3, color=ACCENT,
+                      alpha=shade)
+        ax_m.hlines(r["m_pi"], t_min, t_max, color=ACCENT, alpha=shade, lw=1.5)
+        ax_m.annotate(f"${m0:g}$", (t_max, r["m_pi"]), xytext=(5, 0),
+                      textcoords="offset points", va="center", color=ACCENT, alpha=shade)
+    ax_m.set_xlabel("$t$")
+    ax_m.set_ylabel(r"$m_\mathrm{eff}(t)$")
+
+    m_pi = np.array([q["pion"][f"{m0:+.2f}"]["m_pi"] for m0 in masses])
+    err = np.array([q["pion"][f"{m0:+.2f}"]["err"] for m0 in masses])
+    m_c, b = q["gmor_m_c"][0], q["gmor_slope"][0]
+    line = np.linspace(m_c, max(masses), 50)
+    ax_g.plot(line, b * (line - m_c), "--", color=MUTED,
+              label=r"$B\,(m_0 - m_c)$")
+    ax_g.errorbar(masses, m_pi ** 2, 2 * m_pi * err, fmt="o", color=ACCENT,
+                  label=r"$m_\pi^2$")
+    ax_g.axvline(m_c, color=MUTED, lw=0.8, ls=":")
+    ax_g.annotate("$m_c$", (m_c, 0), xytext=(4, 6), textcoords="offset points",
+                  color=MUTED)
+    ax_g.set_xlabel(r"bare mass $m_0$")
+    ax_g.set_ylabel(r"$m_\pi^2$")
+    ax_g.set_ylim(0, None)
+    ax_g.legend(loc="upper left")
+    for ax, tag in ((ax_v, "a"), (ax_m, "b"), (ax_g, "c")):
+        panel_label(ax, tag)
+    plots_dir.mkdir(exist_ok=True)
+    out = plots_dir / ("qcd_observables.pdf" if kind == "report" else "qcd_observables_slide.pdf")
     fig.savefig(out)
     plt.close(fig)
     return out

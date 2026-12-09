@@ -4,7 +4,13 @@ import numpy as np
 import torch
 from scipy.optimize import fsolve
 
-from src.dirac import WilsonDiracOperator, conjugate_gradient, g5_spin_last
+from src.dirac import (
+    WilsonDiracOperator,
+    conjugate_gradient,
+    g5_spin_last,
+    normal_operator,
+    pcg,
+)
 from src.lattice import find_rectangular_loops
 
 # Observables are split into per-configuration kernels (take explicit field
@@ -180,6 +186,49 @@ def pion_correlator(
         if mask.any():
             C_r[r] = correlator[mask].mean().item()
     return C_r
+
+
+@torch.no_grad()
+def pion_timeslice_correlator(
+    dirac: WilsonDiracOperator,
+    u: torch.Tensor,
+    edge_index: torch.Tensor,
+    edge_dirs: torch.Tensor,
+    is_fwd: torch.Tensor,
+    lattice_shape: tuple[int, ...],
+    rtol: float = 1e-10,
+    max_iter: int = 20000,
+) -> tuple[np.ndarray, int]:
+    """C(t) = sum over x at time t (the last lattice axis) of tr |S(x, t; 0, 0)|^2, the
+    zero-momentum gamma5 pseudoscalar correlator: one solve per colour and spin of a point
+    source at the origin, so that the trace is gauge invariant. Returns C and the largest
+    CG iteration count."""
+    num_nodes = int(np.prod(lattice_shape))
+    n_c = u.shape[-1]
+    phi = torch.zeros(num_nodes, 2, dtype=u.dtype, device=u.device)
+    apply_a = normal_operator(dirac, phi, edge_index, edge_dirs, u, is_fwd)
+    total = torch.zeros(num_nodes, dtype=torch.float64)
+    worst = 0
+    for c in range(n_c):
+        for s in range(4):
+            b = torch.zeros(num_nodes, n_c, 4, dtype=u.dtype, device=u.device)
+            b[0, c, s] = 1.0
+            # D^-1 b = (D^dag D)^-1 D^dag b, with D^dag = g5 D g5
+            rhs = g5_spin_last(dirac.g5, dirac(g5_spin_last(dirac.g5, b), phi, edge_index,
+                                               edge_dirs, u, is_fwd))
+            x, n_iter, _ = pcg(apply_a, rhs, rtol=rtol, max_iter=max_iter)
+            worst = max(worst, n_iter)
+            total += (x.abs() ** 2).sum(dim=(1, 2)).double().cpu()
+    time = np.unravel_index(np.arange(num_nodes), lattice_shape)[-1]
+    return np.bincount(time, weights=total.numpy(), minlength=lattice_shape[-1]), worst
+
+
+def cosh_effective_mass(c: np.ndarray) -> np.ndarray:
+    """m_eff(t) for t = 1 .. T-2 from C(t-1) + C(t+1) = 2 cosh(m) C(t), exact for a single
+    state on a periodic lattice; nan where the ratio falls below 1 (noise)."""
+    ratio = (c[:-2] + c[2:]) / (2 * c[1:-1])
+    with np.errstate(invalid="ignore"):
+        return np.where(ratio >= 1, np.arccosh(np.maximum(ratio, 1)), np.nan)
 
 
 @torch.no_grad()

@@ -1,4 +1,5 @@
-"""Exam pipeline entry point, after ~/projects/tfim/run_all.py.
+"""Exam pipeline entry point (modelled on the TFIM project's, renamed so that a process
+match on that project's run_all.py cannot reach it).
   --compute  rerun the measurements into results/ (cg_cost: ~45 s on CPU)
   --figures  rebuild results/numbers.json and every exam figure from results/ only
 With no flag, --figures."""
@@ -11,7 +12,11 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np  # noqa: E402
 
-from src.plotting import plot_cg_cost, plot_learned_preconditioner  # noqa: E402
+from src.plotting import (  # noqa: E402
+    plot_cg_cost,
+    plot_learned_preconditioner,
+    plot_qcd_observables,
+)
 
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "results"
@@ -26,8 +31,6 @@ QUOTED = {
     "u1_plaquette_b1_exact": 0.4464,
     "u1_max_dev_sigma": 1.6,
     "su2_plaquette_b05": {"value": 0.1257, "err": 0.0030},     # strong coupling, 3D 4^3
-    "su3_string_tension": {"value": 0.833, "err": 0.140},      # qcd_observables.py
-    "su3_string_tension_exact": 0.860,
     "ew_rho": {"value": 1.0026, "err": 0.0026},                # electroweak_masses.py
     "ew_mw_over_mz": 0.9141,
     "ew_cos_theta_w": 0.9129,
@@ -134,6 +137,25 @@ def diagnosis_numbers() -> dict:
     return out
 
 
+def qcd_numbers() -> dict:
+    """Quenched 2D SU(3): string tension three ways and the pion (benchmarks/qcd_observables.py)."""
+    q = json.loads((RESULTS / "qcd_observables.json").read_text())
+
+    def pair(v: list) -> dict:
+        return {"value": v[0], "err": v[1]}
+
+    out = {"n_configs": q["n_configs"], "acceptance": q["acceptance"],
+           "L": q["shape"][0], "T": q["shape"][1], "beta": q["beta"],
+           "plaquette": pair(q["plaquette"]), "sigma_area_law": pair(q["sigma_area_law"]),
+           "sigma_creutz22": pair(q["sigma_creutz22"]),
+           "sigma_area_fit": pair(q["sigma_area_fit"]),
+           "area_fit_intercept": pair(q["area_fit_intercept"]),
+           "m_c": pair(q["gmor_m_c"]), "gmor_slope": pair(q["gmor_slope"])}
+    for m0, r in q["pion"].items():
+        out[f"m{m0}.m_pi"] = {"value": r["m_pi"], "err": r["err"]}
+    return out
+
+
 def figures() -> None:
     # flat dotted keys, the form report/common.typ's num() looks up
     numbers = {f"cg.{k}": v for k, v in cg_numbers().items()}
@@ -141,12 +163,16 @@ def figures() -> None:
         numbers.update({f"lp.{k}": v for k, v in preconditioner_numbers().items()})
     if (RESULTS / "deflation.json").exists():
         numbers.update({f"dg.{k}": v for k, v in diagnosis_numbers().items()})
+    if (RESULTS / "qcd_observables.json").exists():
+        numbers.update({f"qcd.{k}": v for k, v in qcd_numbers().items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
     for kind in ("report", "slide"):
         print(plot_cg_cost(RESULTS, PLOTS, kind))
         if (RESULTS / "learned_preconditioner.npz").exists():
             print(plot_learned_preconditioner(RESULTS, PLOTS, kind))
+        if (RESULTS / "qcd_observables.json").exists():
+            print(plot_qcd_observables(RESULTS, PLOTS, kind))
 
 
 def main() -> None:
@@ -155,8 +181,9 @@ def main() -> None:
     parser.add_argument("--figures", action="store_true")
     args = parser.parse_args()
     if args.compute:
-        from benchmarks import cg_cost, learned_preconditioner
+        from benchmarks import cg_cost, learned_preconditioner, qcd_observables
         cg_cost.main()
+        qcd_observables.main()
         learned_preconditioner.main()
     if args.figures or not args.compute:
         figures()
