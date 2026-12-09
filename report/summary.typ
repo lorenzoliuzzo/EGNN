@@ -554,7 +554,10 @@ literature value 0.5937.
 At $m_0 =$ #num("su3.light.m0", digits: 2), the lightest mass tested and the closest to
 the critical mass, CG needs #num("su3.light.cg_iters", digits: 0) iterations and the
 preconditioner cuts them #num("su3.light.gain")-fold; at $m_0 =$
-#num("su3.heavy.m0", digits: 2) the gain is #num("su3.heavy.gain"). After a random SU(3)
+#num("su3.heavy.m0", digits: 2) the gain is #num("su3.heavy.gain"). Unlike in two
+dimensions the gain does not shrink toward the critical mass, but this mass is still far
+from it: CG's cost has grown only from #num("su3.heavy.cg_iters", digits: 0) to
+#num("su3.light.cg_iters", digits: 0) iterations. After a random SU(3)
 rotation of every link and of the source the gain is #num("su3.light.rot.gain"), and the
 same layers on identity links reach #num("su3.light.cnn.gain"). On four CPU threads the
 learned solve at the lightest mass takes #num("su3.light.time_ratio") of CG's time. Every
@@ -660,7 +663,8 @@ converges, never what it converges to, and every solution agrees with CG's to so
 tolerance. And its gain is real and comes from the symmetry: on configurations it never
 saw, from $L = 8$ to $L = 64$, it cuts the iterations five- to twelvefold, identically in
 any gauge, and at $L = 32$ it saves wall time, while the same layers without the links gain
-nothing and a gauge-fixed network loses its gain to a rotation. The same tools measure
+nothing and a gauge-fixed network loses its gain to a rotation; unchanged, it does the same
+in four-dimensional SU(3), #num("su3.light.gain", digits: 0)-fold on $8^4$. The same tools measure
 physics: confinement with the exact string tension, and the critical mass twice, from the
 pion and from the axial Ward identity, in agreement.
 
