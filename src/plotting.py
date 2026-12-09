@@ -414,17 +414,27 @@ def plot_qcd_observables(results_dir: Path, plots_dir: Path, kind: str = "report
 
     masses = q["masses"]
     t_min, t_max = q["plateau"]
+    ends = []
     for m0 in masses:
         r = q["pion"][f"{m0:+.2f}"]
         shade = 0.25 + 0.75 * (masses[0] - m0) / (masses[0] - masses[-1])
         eff = np.array(r["m_eff"])
         t = np.arange(1, len(eff) + 1)
-        keep = t <= len(eff) // 2 + 1
+        keep = t <= t_max
         ax_m.errorbar(t[keep], eff[keep, 0], eff[keep, 1], fmt="o", ms=3, color=ACCENT,
                       alpha=shade)
         ax_m.hlines(r["m_pi"], t_min, t_max, color=ACCENT, alpha=shade, lw=1.5)
-        ax_m.annotate(f"${m0:g}$", (t_max, r["m_pi"]), xytext=(5, 0),
-                      textcoords="offset points", va="center", color=ACCENT, alpha=shade)
+        ends.append((r["m_pi"], m0, shade))
+    ends.sort()
+    gap = 0.09 * (ends[-1][0] - ends[0][0])
+    placed = []
+    for y, m0, shade in ends:
+        y_text = max(y, placed[-1] + gap) if placed else y
+        placed.append(y_text)
+        ax_m.annotate(f"${m0:g}$", (t_max, y), xytext=(14, y_text),
+                      textcoords=("offset points", "data"), va="center", color=ACCENT,
+                      alpha=shade)
+    ax_m.set_xlim(None, t_max + 2.2)
     ax_m.set_xlabel("$t$")
     ax_m.set_ylabel(r"$m_\mathrm{eff}(t)$")
 
