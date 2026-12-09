@@ -35,3 +35,16 @@ def test_unrolled_residual_is_differentiable_in_m():
     loss.backward()
     assert scale.grad is not None and torch.isfinite(scale.grad).all()
     assert scale.grad.abs().sum() > 0
+
+
+def test_lanczos_finds_the_lowest_eigenvalues():
+    from benchmarks.finetune_deflated import lanczos_low_modes
+
+    a = spd(60, 7)
+    values, vectors = lanczos_low_modes(lambda v: (a @ v.reshape(-1)).reshape(v.shape),
+                                        (15, 1, 4), 4, 60)
+    exact = torch.linalg.eigvalsh(a)[:4]
+    assert torch.allclose(values, exact, rtol=1e-8)
+    for lam, vec in zip(values, vectors):
+        v = vec.reshape(-1)
+        assert ((a @ v) - lam * v).norm() < 1e-6 * lam

@@ -139,6 +139,57 @@ class LearnedPreconditioner(nn.Module):
         return lambda v: self.M(v, bg)
 
 
+class MassConditionedPreconditioner(nn.Module):
+    """One K for every bare mass: the layers of LearnedPreconditioner, shared, with a real
+    positive scale per layer and output channel, s(m0) = exp(a + b m0 + c m0^2), and the
+    fixed factor 1 / (2 + m0), the leading term of D^-1. A real diagonal is its own
+    adjoint, so M(m0) = K K^dag stays Hermitian positive definite at every mass. Shifts,
+    the other half of a FiLM layer, are left out: they would make K affine, not linear."""
+
+    def __init__(self, n_hops: int, channels: int = 4, n_layers: int = 3):
+        super().__init__()
+        self.base = LearnedPreconditioner(n_hops, channels, n_layers)
+        self._widths = [layer.weight.shape[1] for layer in self.base.layers]
+        self.film = nn.Parameter(torch.zeros(3, sum(self._widths)))
+
+    def scales(self, m0: float) -> list[torch.Tensor]:
+        # the real part: Module.to(complex) casts the scales to complex as well, and a
+        # complex diagonal is no longer its own adjoint
+        film = self.film.real
+        coef = film[0] + film[1] * m0 + film[2] * m0 ** 2
+        return list(torch.split(torch.exp(coef), self._widths))
+
+    def K(self, psi: torch.Tensor, bg: Background, m0: float) -> torch.Tensor:
+        x = psi.unsqueeze(1)
+        for layer, s in zip(self.base.layers, self.scales(m0)):
+            x = layer(x, bg) * s.view(1, -1, 1, 1)
+        return x.squeeze(1) / (2 + m0)
+
+    def K_dag(self, psi: torch.Tensor, bg: Background, m0: float) -> torch.Tensor:
+        x = psi.unsqueeze(1) / (2 + m0)
+        for layer, s in zip(reversed(self.base.layers), reversed(self.scales(m0))):
+            x = layer.adjoint(x * s.view(1, -1, 1, 1), bg)
+        return x.squeeze(1)
+
+    def M(self, psi: torch.Tensor, bg: Background, m0: float) -> torch.Tensor:
+        return self.K(self.K_dag(psi, bg, m0), bg, m0)
+
+    def at_mass(self, m0: float) -> "AtMass":
+        return AtMass(self, m0)
+
+
+class AtMass:
+    """A MassConditionedPreconditioner fixed at one mass, with the M(psi, bg) of
+    LearnedPreconditioner, so the solvers and benchmarks take either."""
+
+    def __init__(self, model: MassConditionedPreconditioner, m0: float):
+        self.model = model
+        self.m0 = m0
+
+    def M(self, psi: torch.Tensor, bg: Background) -> torch.Tensor:
+        return self.model.M(psi, bg, self.m0)
+
+
 def preconditioner_loss(
     model: LearnedPreconditioner, bg: Background, v: torch.Tensor, a_v: torch.Tensor,
 ) -> torch.Tensor:

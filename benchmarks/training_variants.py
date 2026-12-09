@@ -6,6 +6,10 @@ T.1 Unrolled-PCG loss. The standard loss ||M A v - v||^2 / ||v||^2 weights every
     and low modes) and minimises ln(|r_k| / |b|), the convergence rate CG actually sees;
     every step is differentiable in M's weights.
 
+    "mixed" adds the unrolled term, weighted by MIXED_WEIGHT, to the standard loss: alone,
+    ten steps can be won by an M that wrecks the convergence after them (short-horizon
+    bias), which the standard term forbids.
+
 T.5 Selection by iterations. Every CHECKPOINT_EVERY steps the model is scored by its PCG
     iterations on N_VALIDATION fresh L = 16 configurations (seed VALIDATION_SEED, never used
     for training or testing); "selected" is the best checkpoint, "final" the last.
@@ -60,7 +64,10 @@ UNROLL = 10
 CHECKPOINT_EVERY = 150
 VALIDATION_SEED = 400
 N_VALIDATION = 2
-LOSSES = ("standard", "unrolled")
+LOSSES = ("standard", "unrolled", "mixed")
+# the unrolled term's weight in "mixed": its log residual moves by ~0.5 over training, the
+# standard loss ends near 0.05, so 0.1 puts the two on one scale
+MIXED_WEIGHT = 0.1
 CPU = torch.device("cpu")
 
 
@@ -121,11 +128,13 @@ def train_variant(smc8, configs, m0: float, loss_kind: str, validation) -> dict:
             w = torch.einsum("i, ixcs -> xcs", c, low)
             f = LOW_MODE_FRACTION
             v = (1 - f) ** 0.5 * r / r.norm() + f ** 0.5 * w / w.norm()
-            if loss_kind == "standard":
-                term = preconditioner_loss(model, bg, v, apply_a(v))
-            else:
-                term = unrolled_log_residual(apply_a, lambda x, bg=bg: model.M(x, bg), v,
-                                             UNROLL)
+            term = torch.zeros(())
+            if loss_kind in ("standard", "mixed"):
+                term = term + preconditioner_loss(model, bg, v, apply_a(v))
+            if loss_kind in ("unrolled", "mixed"):
+                weight = MIXED_WEIGHT if loss_kind == "mixed" else 1.0
+                term = term + weight * unrolled_log_residual(
+                    apply_a, lambda x, bg=bg: model.M(x, bg), v, UNROLL)
             loss = loss + term / BATCH
         opt.zero_grad()
         loss.backward()
