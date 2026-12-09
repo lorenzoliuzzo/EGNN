@@ -35,8 +35,8 @@ def tag_on(ax, x: float, value: float, color: str):
     return label(f"{value:.1f}", 0.7, color).next_to(ax.c2p(x, value), UP, 0.1)
 
 
-class S07Symmetry(Narrated):
-    SCENE = "s07"
+class S10Symmetry(Narrated):
+    SCENE = "s10"
 
     def construct(self) -> None:
         ax, labels = axes([0, 3, 1], [0, 8, 2], "", "gain over plain CG", x_length=6.6,

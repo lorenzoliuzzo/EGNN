@@ -1,6 +1,6 @@
 """Six frames of a rendered scene in one PNG, to check layout without watching the video.
 
-.venv/bin/python video/contact_sheet.py video/media/videos/s04_cost/480p15/S04Cost.mp4 out.png
+.venv/bin/python video/contact_sheet.py video/media/videos/s06_cost/480p15/S06Cost.mp4 out.png
 """
 
 import subprocess

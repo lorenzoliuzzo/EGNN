@@ -42,7 +42,17 @@ Watch what survives a gauge transformation. | Here are four links around a squar
 
 That closed loop is called a plaquette, | and the Wilson action is a sum over all of them. | So the action, and every observable built from closed loops, is gauge invariant by construction.
 
-## s03 sampler
+## s03 continuum
+
+> The path integral as tex, "⟨O⟩ = 1/Z ∫ DU O[U] e^(−S[U])". Below it a row of small lattices with random link colours, the sampled configurations, each tagged with its weight; then a tag "finite, and gauge symmetry stays exact".
+
+Why put the theory on a grid at all? | In imaginary time, a quantum field theory becomes a problem in statistics: | every configuration of the field has a probability, proportional to e to the minus S, | and averaging over sampled configurations gives any observable. | The grid makes that average finite, | and it is the one cut-off that keeps the gauge symmetry exact.
+
+> One link of length a, labelled "U = e^(i a g A)"; then a plaquette with its area a² shaded, labelled "U_P = e^(i a² g F)"; then tex "1 − cos θ_P ≈ a⁴ g² F² / 2" and "S → 1/4 ∫ F²"; a tag "a → 0: the continuum limit".
+
+And how does the continuum come back? | A link is the phase the field builds up along one step of length a. | Around a plaquette, those phases add up to the field strength times the area enclosed. | Expand the Wilson action for a small spacing, | and it becomes Maxwell's action for the field. | Shrinking the spacing toward zero, with the physics held fixed, is the continuum limit.
+
+## s04 sampler
 
 > Phase space (field, momentum): nested level curves of the energy; a trajectory of leapfrog dots runs along one, then a small check mark: "accept with min(1, e^(-ΔH))".
 
@@ -56,11 +66,21 @@ That last test is what makes the sampler exact, for any step size. | We can chec
 
 The same graph carries other gauge groups. | In three-dimensional SU(2) at strong coupling, the plaquette sits on the leading analytic value. | Switch on the Higgs field in the electroweak sector, | and the photon stays massless, | while the W and Z bosons get masses in exactly the ratio the Standard Model predicts.
 
-## s04 cost
+## s05 quarks
+
+> Axes: the energy of a free massless quark against its momentum p a from −π to π. The naive lattice curve |sin p a| in muted grey vanishes at p = 0 and again at the edges: two dots, the quark and its copy. Then the Wilson curve in accent: still zero at p = 0, lifted to 2r at the edges.
+
+Quarks need more care. | Put them on the grid naively, and every quark comes with copies, | the doublers: two per direction, four in two dimensions, sixteen in four. | Wilson's fix adds a term that gives every copy a mass of order one over the spacing, | so the copies disappear in the continuum limit.
+
+> A number line of the bare mass m0 with 0 marked; the critical mass m_c to its left in accent; then one dot per configuration at its own critical masses (results/topology_low_modes.json, L = 8), and a tag "zero modes counted by the topological charge Q".
+
+The price is chiral symmetry. | Without it, nothing protects the quark mass, | and the point where the quark becomes massless moves away from zero, to a negative critical mass. | Near it, the Dirac matrix is almost singular. | In fact each configuration has its own critical mass, | where its Dirac matrix has an exact zero mode, | and the number of those modes is fixed by its topology: how many whole units of flux thread the lattice.
+
+## s06 cost
 
 > Axes: CG iterations against the bare mass, which decreases to the right. Curves for L = 8, 16, 32 are drawn one after the other in the report's colours.
 
-Now add quarks. | Every step of the trajectory then has to solve a large linear system, the Dirac equation, | and the standard tool is conjugate gradient. | Here is how many iterations it needs, | as the quark mass is lowered toward its critical value.
+So put the quarks into the sampler. | Every step of the trajectory then has to solve a large linear system, the Dirac equation, | and the standard tool is conjugate gradient. | Here is how many iterations it needs, | as the quark mass is lowered toward its critical value.
 
 > The L = 32 curve rises steeply; a bracket shows its growth from the first to the last mass.
 
@@ -70,7 +90,7 @@ On a small lattice the cost barely moves. | On a lattice of 32 by 32 sites it gr
 
 Why does it slow down? | The pace of conjugate gradient is set by the condition number, the ratio of the largest to the smallest eigenvalue of the matrix. | As the mass approaches its critical value, the smallest eigenvalue heads to zero. | At L = 16 the condition number already reaches {cg.L16.m-0.20.cond_max:sig2}, | and the iteration count grows like its square root.
 
-## s05 preconditioner
+## s07 preconditioner
 
 > A site x with its stencil: straight paths of length one and two in accent, corner paths curving to the diagonal sites. Then tex "(K ψ)(x) = sum_p W_p U_p (x) ψ(x + p)".
 
@@ -88,7 +108,25 @@ How does it learn? | We feed it a random vector, | apply the Dirac operator and 
 
 And here is why it cannot bias the physics. | The network sits inside the solver. | The accept or reject test never sees it. | So a bad network makes the simulation slow, | never wrong.
 
-## s06 results
+## s08 network
+
+> A site x and its four neighbours, each with a small value; the neighbours' values travel in along their links (U_p), each passes a small box W_p, and they add at x. Then one layer as tex.
+
+Let us open the network up. | One layer works on a few fields over the lattice, its channels. | At every site, it takes the site's own value and its four neighbours', | carries each one in along its link, | multiplies it by a learned four-by-four matrix, | and adds them up.
+
+> Two tags beside the formula: "W acts on spin", "U acts on the gauge index"; then "turn the frames: every term turns like ψ(x)" in accent.
+
+The weights act on spin, | the links act on the gauge index, | so turning the frames turns every term the same way, | and the layer is gauge equivariant, whatever it has learned.
+
+> Four boxes in a row, "1 → 8", "8 → 8", "8 → 8", "8 → 1", with ψ in and Kψ out; beside them a diamond of sites around x grows by one ring per layer.
+
+Four of these layers are stacked: | one field in, eight channels inside, one field out. | Each layer reaches one link further, | so the output at a site depends on everything within four links of it.
+
+> Tags: "no nonlinearity: K is a matrix", "nonlinear in the links: products along paths"; then tex "K ≈ D^(-1) ⇒ M = K K^† ≈ (D^† D)^(-1)" and the tag "a learned, short hopping expansion".
+
+There is no nonlinearity, on purpose: | conjugate gradient needs the preconditioner to be a fixed matrix. | Yet the network depends on the links in a nonlinear way, through their products along every path. | In effect it learns a short version of the hopping expansion of the inverse Dirac operator, | and M = K K† then approximates the inverse of the matrix conjugate gradient has to solve.
+
+## s09 results
 
 > Axes: iterations against m0 at L = 32, median over 10 held-out configurations: plain CG in muted grey, the learned M in accent; a double arrow and the gain at the lightest mass; a tag "never seen in training".
 
@@ -98,7 +136,7 @@ So, does it work? | Here is plain conjugate gradient again, on 32 by 32 lattices
 
 It was trained only on 8 by 8 lattices, where the gain is {lp.L8.m-0.20.transport.gain:.1f}-fold. | At 16 by 16 it is {lp.L16.m-0.20.transport.gain:.1f}-fold, | and at 32 by 32, {lp.L32.m-0.20.transport.gain:.1f}-fold: the same weights work on lattices sixteen times larger. | Away from the critical mass the gain grows to {lp.L32.m+0.20.transport.gain:.1f}-fold.
 
-## s07 symmetry
+## s10 symmetry
 
 > Bars at L = 32 and m0 = 0.2: the gain over CG of each model on the configurations as trained (solid) and after a random gauge rotation (hatched); a line at 1, "plain CG". First the equivariant network's pair.
 
@@ -112,7 +150,7 @@ Now take the transports out. | The same layers become a plain convolutional netw
 
 We can help it, by fixing the gauge first | and setting as many links as possible to one. | In that gauge the CNN finds a small gain, {lp.L32.m+0.20.cnn_fixed.gain:.1f}-fold. | Rotate the frames, and it drops to {lp.L32.m+0.20.rot.cnn_fixed.gain:.1f}, slower than plain conjugate gradient. | The CNN learned one gauge. The transport network learned the physics.
 
-## s08 limits
+## s11 limits
 
 > Three lines of a table: the residual every solve reaches, the largest difference from the plain CG solution and from its pseudofermion action, and the equivariance violation of K.
 
@@ -122,7 +160,7 @@ And the answer never changes. | Every solve stops at the same residual, one part
 
 Two honest caveats. | First, the gain is smallest where it is needed most: | near the critical mass, the slowest modes stretch across the whole lattice, farther than a network that sees four sites can reach. | Second, one preconditioned step costs as much as {lp.cpu.L32.step_cost:.0f} plain ones, | so on a CPU the learned solve still takes {lp.cpu.L32.m-0.20.slowdown:.1f} times longer on the clock.
 
-## s09 answer
+## s12 answer
 
 > The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain in accent, then "next: cheaper steps that reach the slow modes".
 

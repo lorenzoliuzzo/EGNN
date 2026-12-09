@@ -32,8 +32,8 @@ def box(text: str, color: str = INK, width: float = 2.4) -> VGroup:
     return VGroup(frame, label(text, 0.8, color).move_to(frame))
 
 
-class S05Preconditioner(Narrated):
-    SCENE = "s05"
+class S07Preconditioner(Narrated):
+    SCENE = "s07"
 
     def construct(self) -> None:
         nodes, straight, corners = stencil(CENTER, 0.85)

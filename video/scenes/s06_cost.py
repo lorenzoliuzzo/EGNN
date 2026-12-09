@@ -39,8 +39,8 @@ def place(m, y):
     return m.move_to([2.9 + m.width / 2, y, 0])
 
 
-class S04Cost(Narrated):
-    SCENE = "s04"
+class S06Cost(Narrated):
+    SCENE = "s06"
 
     def construct(self) -> None:
         masses = load_result("cg_cost")["masses"]

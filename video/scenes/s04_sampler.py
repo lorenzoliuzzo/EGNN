@@ -54,8 +54,8 @@ def aside(m, y):
     return m.move_to([0.6 + m.width / 2, y, 0])
 
 
-class S03Sampler(Narrated):
-    SCENE = "s03"
+class S04Sampler(Narrated):
+    SCENE = "s04"
 
     def construct(self) -> None:
         rings = VGroup(*[Circle(radius=R * r, color=RULE, stroke_width=2).move_to(CENTER)

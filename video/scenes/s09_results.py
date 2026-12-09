@@ -25,8 +25,8 @@ def place(m, y):
     return m.move_to([2.6 + m.width / 2, y, 0])
 
 
-class S06Results(Narrated):
-    SCENE = "s06"
+class S09Results(Narrated):
+    SCENE = "s09"
 
     def construct(self) -> None:
         masses = load_result("learned_preconditioner")["masses"]

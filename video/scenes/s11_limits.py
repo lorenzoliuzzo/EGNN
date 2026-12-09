@@ -24,8 +24,8 @@ def card(head: str, body: str, y: float) -> VGroup:
     return VGroup(frame, title, text).move_to([0, y, 0])
 
 
-class S08Limits(Narrated):
-    SCENE = "s08"
+class S11Limits(Narrated):
+    SCENE = "s11"
 
     def construct(self) -> None:
         with self.beat():

@@ -4,8 +4,8 @@ from video.lattice import links, sites
 from video.style import ACCENT, INK, MUTED, Narrated, fmt, label
 
 
-class S09Answer(Narrated):
-    SCENE = "s09"
+class S12Answer(Narrated):
+    SCENE = "s12"
 
     def construct(self) -> None:
         dots, pos = sites(5, 0.7)
