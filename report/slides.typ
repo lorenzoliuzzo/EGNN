@@ -56,7 +56,7 @@
 #grid(columns: (1.1fr, 1fr), gutter: 1.2em,
   [
     $ (K psi)(x) = sum_p W_p U_p (x) psi(x + p) $
-    - parallel-transport convolutions over one-link hops; 4 layers see 4 sites
+    - parallel-transport convolutions over one-link hops; 8 layers of 4 channels see 8 sites
     - $M = K K^dagger$: Hermitian positive definite for any weights
     - trained so that $M D^dagger D approx 1$
     #align(center, stencil-diagram(unit: 1.3))
@@ -110,11 +110,11 @@
 #v(0.4em)
 - the same #num("lp.n_params", digits: 0) weights on lattices 16 times larger, no retraining
 - the gain *shrinks* toward the critical mass: the slow modes span the lattice, $K$ sees
-  4 sites
+  8 sites
 #claim(7)[Holds. Row 5 holds in part: fewer iterations at every $m_0$, but least near
 $m_c$.]
 
-== Exactness is untouched, but time is not yet saved
+== Exactness is untouched, and time is saved
 
 #grid(columns: (1fr, 1fr), gutter: 1.2em,
   [
@@ -130,9 +130,11 @@ $m_c$.]
     *Wall time* (CPU, $L = 32$, $m_0 = -0.2$)
     - one PCG step = #num("lp.cpu.L32.step_cost") CG steps
     - #num("lp.cpu.L32.m-0.20.iter_gain")× fewer iterations
-    - but #num("lp.cpu.L32.m-0.20.slowdown")× *slower* on the clock
-    #text(size: 0.8em, fill: muted)[Cheaper layers and a coarse grid that reaches the
-    slow modes are the way to turn fewer steps into less time.]
+    - so #num("lp.cpu.L32.m-0.20.time_gain")× *faster* on the clock
+      (#num("lp.cpu.L32.m+0.20.time_gain")× at $m_0 = 0.2$)
+    #text(size: 0.8em, fill: muted)[$M$ in single precision inside a double-precision
+    solve; the network was re-chosen on 9 Dec by a depth–width sweep and tested on fresh
+    configurations. The first run's 8 × 4 network was slower than CG.]
   ],
 )
 
@@ -141,8 +143,8 @@ $m_c$.]
 - *Shown:* lattice gauge theory as gauge-equivariant message passing; an exact, validated
   sampler; a learned preconditioner that cuts CG iterations
   #num("lp.L32.m-0.20.transport.gain")–#num("lp.L32.m+0.20.transport.gain")× at
-  $L = 32$, in any gauge, without changing an answer.
-- *Not shown:* a saving in time; a gain that grows toward criticality; the dynamical HMC
+  $L = 32$, in any gauge, without changing an answer, in less wall time than CG.
+- *Not shown:* a gain that grows toward criticality; the dynamical HMC
   check.
 - *Limits:* 2D only; the chiral electroweak transport with a Wilson term is not exactly
   gauge invariant; flows set aside (no accept/reject, unresolved volume scaling).
