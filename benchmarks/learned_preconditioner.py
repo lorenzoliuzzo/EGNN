@@ -11,7 +11,7 @@ random gauge rotation of links and source. Iterations are the primary metric; ex
 the PCG solution against the CG one. Training uses the GPU when there is one; every solve
 runs in complex128 with M applied in complex64, and a separate CPU pass times the solves at
 L = 32 (best of TIMING_REPEATS). The network is the one the architecture sweep chose on
-9 Dec, tested on fresh L = 16 and 32 ensembles; the first run's (8 x 4) weights are kept in
+9 Dec, tested on fresh L = 16, 32 and 64 ensembles; the first run's (8 x 4) weights are kept in
 results/preconditioners/v1 for the diagnosis benchmarks."""
 import copy
 import json
@@ -44,7 +44,7 @@ BETA = 2.0
 TRAIN_L = 8
 N_TRAIN = 20
 N_TEST = 10
-VOLUMES = (8, 16, 32)
+VOLUMES = (8, 16, 32, 64)
 MASSES = (0.2, 0.0, -0.1, -0.15, -0.2)
 # chosen on 9 Dec by benchmarks/architecture_sweep.py: depth buys iterations, width does not
 CHANNELS = 4

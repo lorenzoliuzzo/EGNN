@@ -6,7 +6,8 @@
   "volumes": [
     8,
     16,
-    32
+    32,
+    64
   ],
   "masses": [
     0.2,
@@ -44,7 +45,7 @@
   },
   "training": {
     "m+0.20.transport": {
-      "seconds": 13.8,
+      "seconds": 15.7,
       "loss_first": 0.9651050567626953,
       "loss_final": 0.004188293097540736,
       "curve": [
@@ -201,7 +202,7 @@
       ]
     },
     "m+0.20.cnn": {
-      "seconds": 14.1,
+      "seconds": 15.9,
       "loss_first": 0.9377701282501221,
       "loss_final": 0.6062131309509278,
       "curve": [
@@ -358,7 +359,7 @@
       ]
     },
     "m+0.20.cnn_fixed": {
-      "seconds": 14.7,
+      "seconds": 16.8,
       "loss_first": 0.9172120690345764,
       "loss_final": 0.5288832056522369,
       "curve": [
@@ -515,7 +516,7 @@
       ]
     },
     "m+0.00.transport": {
-      "seconds": 14.4,
+      "seconds": 16.9,
       "loss_first": 1.1332123279571533,
       "loss_final": 0.029746707677841187,
       "curve": [
@@ -672,7 +673,7 @@
       ]
     },
     "m+0.00.cnn": {
-      "seconds": 14.4,
+      "seconds": 15.8,
       "loss_first": 1.1052050590515137,
       "loss_final": 0.628966109752655,
       "curve": [
@@ -829,7 +830,7 @@
       ]
     },
     "m+0.00.cnn_fixed": {
-      "seconds": 14.5,
+      "seconds": 16.9,
       "loss_first": 1.0636658668518066,
       "loss_final": 0.5670743691921234,
       "curve": [
@@ -986,7 +987,7 @@
       ]
     },
     "m-0.10.transport": {
-      "seconds": 14.4,
+      "seconds": 16.7,
       "loss_first": 1.2308955192565918,
       "loss_final": 0.06761021129786968,
       "curve": [
@@ -1143,7 +1144,7 @@
       ]
     },
     "m-0.10.cnn": {
-      "seconds": 14.7,
+      "seconds": 15.8,
       "loss_first": 1.191286325454712,
       "loss_final": 0.6370883733034134,
       "curve": [
@@ -1300,7 +1301,7 @@
       ]
     },
     "m-0.10.cnn_fixed": {
-      "seconds": 14.4,
+      "seconds": 19.6,
       "loss_first": 1.1330008506774902,
       "loss_final": 0.5826131319999694,
       "curve": [
@@ -1457,7 +1458,7 @@
       ]
     },
     "m-0.15.transport": {
-      "seconds": 14.2,
+      "seconds": 41.7,
       "loss_first": 1.2853610515594482,
       "loss_final": 0.09071836657822133,
       "curve": [
@@ -1614,7 +1615,7 @@
       ]
     },
     "m-0.15.cnn": {
-      "seconds": 14.4,
+      "seconds": 23.9,
       "loss_first": 1.2610666751861572,
       "loss_final": 0.6418741768598557,
       "curve": [
@@ -1771,7 +1772,7 @@
       ]
     },
     "m-0.15.cnn_fixed": {
-      "seconds": 14.5,
+      "seconds": 49.6,
       "loss_first": 1.2070950269699097,
       "loss_final": 0.5871383821964264,
       "curve": [
@@ -1928,7 +1929,7 @@
       ]
     },
     "m-0.20.transport": {
-      "seconds": 14.2,
+      "seconds": 43.8,
       "loss_first": 1.333337664604187,
       "loss_final": 0.11137166075408458,
       "curve": [
@@ -2085,7 +2086,7 @@
       ]
     },
     "m-0.20.cnn": {
-      "seconds": 14.4,
+      "seconds": 19.0,
       "loss_first": 1.3066468238830566,
       "loss_final": 0.6451782935857773,
       "curve": [
@@ -2242,7 +2243,7 @@
       ]
     },
     "m-0.20.cnn_fixed": {
-      "seconds": 14.4,
+      "seconds": 19.3,
       "loss_first": 1.2502317428588867,
       "loss_final": 0.5917721837759018,
       "curve": [
@@ -2399,6 +2400,6 @@
       ]
     }
   },
-  "commit": "a640d23",
-  "wall_seconds": 661.4
+  "commit": "4369742",
+  "wall_seconds": 2818.4
 }
