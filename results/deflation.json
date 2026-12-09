@@ -1438,5 +1438,365 @@
   "iterations": 10,
   "cg_iterations": 248,
   "x_rel_err": 8.518003970664335e-11
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 0,
+  "solver": "cg",
+  "iterations": 726,
+  "cg_iterations": 726,
+  "x_rel_err": 0.0
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 0,
+  "solver": "transport",
+  "iterations": 194,
+  "cg_iterations": 726,
+  "x_rel_err": 1.0474838871321155e-10
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 2,
+  "solver": "cg",
+  "iterations": 642,
+  "cg_iterations": 726,
+  "x_rel_err": 1.2555297135844e-10
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 2,
+  "solver": "transport",
+  "iterations": 153,
+  "cg_iterations": 726,
+  "x_rel_err": 3.8375795198020643e-10
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 8,
+  "solver": "cg",
+  "iterations": 447,
+  "cg_iterations": 726,
+  "x_rel_err": 2.425386664223639e-10
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 8,
+  "solver": "transport",
+  "iterations": 82,
+  "cg_iterations": 726,
+  "x_rel_err": 4.099875896514408e-10
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 32,
+  "solver": "cg",
+  "iterations": 200,
+  "cg_iterations": 726,
+  "x_rel_err": 1.0725238512329796e-10
+ },
+ {
+  "L": 32,
+  "config": 0,
+  "k": 32,
+  "solver": "transport",
+  "iterations": 31,
+  "cg_iterations": 726,
+  "x_rel_err": 1.267753836345578e-10
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 0,
+  "solver": "cg",
+  "iterations": 667,
+  "cg_iterations": 667,
+  "x_rel_err": 0.0
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 0,
+  "solver": "transport",
+  "iterations": 139,
+  "cg_iterations": 667,
+  "x_rel_err": 2.5371629248072384e-09
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 2,
+  "solver": "cg",
+  "iterations": 551,
+  "cg_iterations": 667,
+  "x_rel_err": 1.435304432227357e-09
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 2,
+  "solver": "transport",
+  "iterations": 92,
+  "cg_iterations": 667,
+  "x_rel_err": 2.7640364695192924e-09
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 8,
+  "solver": "cg",
+  "iterations": 421,
+  "cg_iterations": 667,
+  "x_rel_err": 1.4965754728715597e-09
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 8,
+  "solver": "transport",
+  "iterations": 70,
+  "cg_iterations": 667,
+  "x_rel_err": 1.7815069241615216e-09
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 32,
+  "solver": "cg",
+  "iterations": 244,
+  "cg_iterations": 667,
+  "x_rel_err": 1.0104740732624531e-09
+ },
+ {
+  "L": 32,
+  "config": 1,
+  "k": 32,
+  "solver": "transport",
+  "iterations": 38,
+  "cg_iterations": 667,
+  "x_rel_err": 1.0907212562854811e-09
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 0,
+  "solver": "cg",
+  "iterations": 725,
+  "cg_iterations": 725,
+  "x_rel_err": 0.0
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 0,
+  "solver": "transport",
+  "iterations": 161,
+  "cg_iterations": 725,
+  "x_rel_err": 1.7942217920394247e-09
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 2,
+  "solver": "cg",
+  "iterations": 622,
+  "cg_iterations": 725,
+  "x_rel_err": 7.98223256263579e-10
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 2,
+  "solver": "transport",
+  "iterations": 121,
+  "cg_iterations": 725,
+  "x_rel_err": 1.5415890863163442e-09
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 8,
+  "solver": "cg",
+  "iterations": 458,
+  "cg_iterations": 725,
+  "x_rel_err": 7.201005199014124e-10
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 8,
+  "solver": "transport",
+  "iterations": 78,
+  "cg_iterations": 725,
+  "x_rel_err": 1.2708488355811056e-09
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 32,
+  "solver": "cg",
+  "iterations": 234,
+  "cg_iterations": 725,
+  "x_rel_err": 5.531537703469598e-10
+ },
+ {
+  "L": 32,
+  "config": 2,
+  "k": 32,
+  "solver": "transport",
+  "iterations": 37,
+  "cg_iterations": 725,
+  "x_rel_err": 7.344459116056313e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 0,
+  "solver": "cg",
+  "iterations": 775,
+  "cg_iterations": 775,
+  "x_rel_err": 0.0
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 0,
+  "solver": "transport",
+  "iterations": 198,
+  "cg_iterations": 775,
+  "x_rel_err": 3.0427771212731657e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 2,
+  "solver": "cg",
+  "iterations": 676,
+  "cg_iterations": 775,
+  "x_rel_err": 2.2322763657847984e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 2,
+  "solver": "transport",
+  "iterations": 152,
+  "cg_iterations": 775,
+  "x_rel_err": 3.715919860952183e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 8,
+  "solver": "cg",
+  "iterations": 483,
+  "cg_iterations": 775,
+  "x_rel_err": 3.559979668639895e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 8,
+  "solver": "transport",
+  "iterations": 80,
+  "cg_iterations": 775,
+  "x_rel_err": 4.686152015925584e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 32,
+  "solver": "cg",
+  "iterations": 223,
+  "cg_iterations": 775,
+  "x_rel_err": 1.5803465066866076e-10
+ },
+ {
+  "L": 32,
+  "config": 3,
+  "k": 32,
+  "solver": "transport",
+  "iterations": 35,
+  "cg_iterations": 775,
+  "x_rel_err": 1.4424093512793042e-10
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 0,
+  "solver": "cg",
+  "iterations": 629,
+  "cg_iterations": 629,
+  "x_rel_err": 0.0
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 0,
+  "solver": "transport",
+  "iterations": 122,
+  "cg_iterations": 629,
+  "x_rel_err": 6.719263810609846e-09
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 2,
+  "solver": "cg",
+  "iterations": 562,
+  "cg_iterations": 629,
+  "x_rel_err": 3.8861602031641576e-09
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 2,
+  "solver": "transport",
+  "iterations": 98,
+  "cg_iterations": 629,
+  "x_rel_err": 6.057900156437947e-09
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 8,
+  "solver": "cg",
+  "iterations": 425,
+  "cg_iterations": 629,
+  "x_rel_err": 3.401034937621572e-09
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 8,
+  "solver": "transport",
+  "iterations": 69,
+  "cg_iterations": 629,
+  "x_rel_err": 5.565247826598724e-09
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 32,
+  "solver": "cg",
+  "iterations": 209,
+  "cg_iterations": 629,
+  "x_rel_err": 3.120488704000291e-09
+ },
+ {
+  "L": 32,
+  "config": 4,
+  "k": 32,
+  "solver": "transport",
+  "iterations": 32,
+  "cg_iterations": 629,
+  "x_rel_err": 3.132835123741563e-09
  }
 ]

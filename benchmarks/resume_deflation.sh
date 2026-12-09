@@ -2,13 +2,13 @@
 # Finish benchmarks/deflation.py: runs only the configurations missing from
 # results/deflation.json (on 2026-12-08: L = 32, configurations 0-4), saving after each one.
 #   benchmarks/resume_deflation.sh
-# Needs ~2 GB free per L = 32 configuration (dense 4096 x 4096 eigensolve); CPU only.
+# Peaks near 7 GB at L = 32 (dense 4096 x 4096 eigensolve and its workspace); CPU only.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 avail_gb=$(awk '/MemAvailable/ {printf "%d", $2 / 1048576}' /proc/meminfo)
-if [ "$avail_gb" -lt 3 ]; then
-  echo "only ${avail_gb} GB free; close something heavy and rerun (needs ~3 GB)" >&2
+if [ "$avail_gb" -lt 8 ]; then
+  echo "only ${avail_gb} GB free; close something heavy and rerun (needs ~8 GB)" >&2
   exit 1
 fi
 

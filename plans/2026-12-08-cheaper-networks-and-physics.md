@@ -106,14 +106,15 @@ What follows, cheapest first:
   k lowest eigenvectors of A from a dense eigensolve, PCG on the complement with P M P).
   Gain over plain CG, L = 16 (10 configurations): deflation alone 1.13 (k = 2), 1.58 (8),
   3.36 (32); with the learned M 4.86, 8.54, **22.99 ± 0.49** (M alone 3.91). L = 8 the
-  same pattern, 14.96 at k = 32. L = 32: only 2 of 5 configurations ran (the job was
-  stopped by system memory pressure), k = 32 + M: 726 → 31 and 667 → 38 iterations.
-  Solutions agree with CG to 1.6e-8. Findings: deflation and M are super-multiplicative
+  same pattern, 14.96 at k = 32. L = 32 (5 configurations, finished 2026-12-09 with
+  `benchmarks/resume_deflation.sh`; peak memory ~7 GB): M alone 4.42 ± 0.27, k = 32
+  deflation alone 3.19, both **20.47 ± 1.04** (plain CG 629–775 iterations, deflated PCG
+  31–38). The gain at k = 32 drops from L = 16 to L = 32 because a fixed k covers a
+  shrinking share of the band, which grows with V. Solutions agree with CG to 1.6e-8. Findings: deflation and M are super-multiplicative
   (3.36 × 3.91 = 13 < 23): M takes the bulk, deflation the bottom band, so the gain near
   m_c no longer shrinks. The two topological modes alone are cheap for CG (1.13–1.15×):
   the iterations are spent on the volume-proportional band. Not counted: the eigensolve,
   which in HMC must follow every update; a coarse grid (D.4) is the scalable replacement.
-  To finish: L = 32 for the remaining 3 configurations when memory allows.
 - [ ] **D.4 Gauge-covariant coarse grid** (Phase 1.5): two-level M = smoother + coarse
   correction, still Hermitian positive definite. The volume-proportional band is what a
   coarse grid of locally coherent block vectors is for.
