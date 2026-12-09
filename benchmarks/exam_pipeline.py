@@ -150,9 +150,51 @@ def qcd_numbers() -> dict:
            "sigma_creutz22": pair(q["sigma_creutz22"]),
            "sigma_area_fit": pair(q["sigma_area_fit"]),
            "area_fit_intercept": pair(q["area_fit_intercept"]),
-           "m_c": pair(q["gmor_m_c"]), "gmor_slope": pair(q["gmor_slope"])}
+           "plaquette_exact": q["plaquette_exact"],
+           "plaquette_pull": (q["plaquette"][0] - q["plaquette_exact"]) / q["plaquette"][1],
+           "n_masses": len(q["masses"]), "lightest_m0": min(q["masses"])}
     for m0, r in q["pion"].items():
         out[f"m{m0}.m_pi"] = {"value": r["m_pi"], "err": r["err"]}
+        out[f"m{m0}.m_pcac"] = {"value": r["m_pcac"], "err": r["m_pcac_err"]}
+    for key, f in q["fits"].items():
+        out[f"fit.{key}.chi2"] = f["chi2"]
+        out[f"fit.{key}.dof"] = f["dof"]
+        out[f"fit.{key}.m_c"] = pair(f["m_c"])
+    for name, s in q["critical_mass"].items():
+        # one error in quadrature for the text, and its two parts
+        out[f"m_c.{name}"] = {"value": s["value"], "err": float(np.hypot(s["stat"], s["sys"]))}
+        out[f"m_c.{name}.stat"] = s["stat"]
+        out[f"m_c.{name}.sys"] = s["sys"]
+        out[f"m_c.{name}.n_fits"] = len(s["fits"])
+    out["n_fits"] = len([k for k in q["fits"] if k.startswith(f"t{q['plateau'][0]}.")])
+    out["straight_line_m_c"] = pair(q["straight_line_m_c"])
+    out["curvature"] = pair(q["curvature"])
+    out["curvature_sigma"] = q["curvature"][0] / q["curvature"][1]
+    out["shift_sigma"] = ((q["straight_line_m_c"][0] - q["critical_mass"]["all"]["value"])
+                          / q["straight_line_m_c"][1])
+    return out
+
+
+def sampler_numbers() -> dict:
+    """Can the checks fail? Exact 2D SU(3) plaquettes, replica chains and broken samplers
+    (benchmarks/sampler_checks.py)."""
+    s = json.loads((RESULTS / "sampler_checks.json").read_text())
+    pulls = [r["pull"] for r in s["beta_scan"]]
+    out = {"n_traj": s["n_traj"], "L": s["shape"][0], "n_betas": len(pulls),
+           "beta_min": min(r["beta"] for r in s["beta_scan"]),
+           "beta_max": max(r["beta"] for r in s["beta_scan"]),
+           "max_abs_pull": max(abs(x) for x in pulls),
+           "scan_chi2": float(sum(x ** 2 for x in pulls)),
+           "replica.n": s["replicas"]["dof"], "replica.chi2": s["replicas"]["chi2"],
+           "replica.spread_over_error": s["replicas"]["spread_over_error"],
+           "wrong_beta": s["wrong_beta"]}
+    for name, r in s["controls"].items():
+        out[f"{name}.pull"] = r["pull"]
+        out[f"{name}.area_law_pull"] = r["area_law_pull"]
+        out[f"{name}.exp_minus_dh"] = {"value": r["exp_minus_dh"][0],
+                                       "err": r["exp_minus_dh"][1]}
+        out[f"{name}.plaquette"] = {"value": r["plaquette"][0], "err": r["plaquette"][1]}
+        out[f"{name}.acceptance"] = r["acceptance"]
     return out
 
 
@@ -193,6 +235,8 @@ def figures() -> None:
         numbers.update({f"qcd.{k}": v for k, v in qcd_numbers().items()})
     if (RESULTS / "su3_preconditioner.json").exists():
         numbers.update({f"su3.{k}": v for k, v in su3_numbers().items()})
+    if (RESULTS / "sampler_checks.json").exists():
+        numbers.update({f"sc.{k}": v for k, v in sampler_numbers().items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
     for kind in ("report", "slide"):
@@ -213,9 +257,11 @@ def main() -> None:
             cg_cost,
             learned_preconditioner,
             qcd_observables,
+            sampler_checks,
             su3_preconditioner,
         )
         cg_cost.main()
+        sampler_checks.main()
         qcd_observables.main()
         learned_preconditioner.main()
         su3_preconditioner.main()

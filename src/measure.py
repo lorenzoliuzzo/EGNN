@@ -198,16 +198,20 @@ def pion_timeslice_correlator(
     lattice_shape: tuple[int, ...],
     rtol: float = 1e-10,
     max_iter: int = 20000,
-) -> tuple[np.ndarray, int]:
-    """C(t) = sum over x at time t (the last lattice axis) of tr |S(x, t; 0, 0)|^2, the
-    zero-momentum gamma5 pseudoscalar correlator: one solve per colour and spin of a point
-    source at the origin, so that the trace is gauge invariant. Returns C and the largest
-    CG iteration count."""
+) -> tuple[np.ndarray, np.ndarray, int]:
+    """Zero-momentum correlators of a point source at the origin, summed over x at each
+    time t (the last lattice axis): C_PP(t) = sum_x tr[S S^dag] of the gamma5 pseudoscalar,
+    and C_AP(t) = sum_x tr[gamma_t S S^dag], the time component of the axial current
+    against it (both by S(0, x) = gamma5 S(x, 0)^dag gamma5). One solve per colour and spin
+    of the source, so that the traces are gauge invariant. Returns C_PP, C_AP and the
+    largest CG iteration count."""
     num_nodes = int(np.prod(lattice_shape))
     n_c = u.shape[-1]
     phi = torch.zeros(num_nodes, 2, dtype=u.dtype, device=u.device)
     apply_a = normal_operator(dirac, phi, edge_index, edge_dirs, u, is_fwd)
+    gamma_t = dirac.gammas[len(lattice_shape) - 1].to(u.dtype)
     total = torch.zeros(num_nodes, dtype=torch.float64)
+    axial = torch.zeros(num_nodes, dtype=torch.float64)
     worst = 0
     for c in range(n_c):
         for s in range(4):
@@ -219,8 +223,61 @@ def pion_timeslice_correlator(
             x, n_iter, _ = pcg(apply_a, rhs, rtol=rtol, max_iter=max_iter)
             worst = max(worst, n_iter)
             total += (x.abs() ** 2).sum(dim=(1, 2)).double().cpu()
+            # tr[gamma_t x x^dag], summed over colour
+            axial += torch.einsum("ab, vcb, vca -> v", gamma_t, x, x.conj()).real.double().cpu()
     time = np.unravel_index(np.arange(num_nodes), lattice_shape)[-1]
-    return np.bincount(time, weights=total.numpy(), minlength=lattice_shape[-1]), worst
+    t_len = lattice_shape[-1]
+    return (np.bincount(time, weights=total.numpy(), minlength=t_len),
+            np.bincount(time, weights=axial.numpy(), minlength=t_len), worst)
+
+
+def pcac_mass(c_pp: np.ndarray, c_ap: np.ndarray) -> np.ndarray:
+    """m_PCAC(t) for t = 1 .. T-2 from the axial Ward identity d_t A_t = 2 m P, with the
+    symmetric derivative; the sign makes it positive above the critical mass."""
+    return (c_ap[2:] - c_ap[:-2]) / (4 * c_pp[1:-1])
+
+
+def exact_plaquette_2d(beta: float, n_c: int, q_max: int = 40) -> float:
+    """<Re tr U_p / N> of the 2D SU(N) Wilson action S = beta sum_p (1 - Re tr U_p / N) in
+    infinite volume, where the plaquettes are independent: d ln z / d beta of the one-link
+    integral z = sum_q det[I_(q + j - i)(beta / N)]_(i, j < N) (Gross and Witten; the sum
+    over q enforces det U = 1). Torus corrections fall exponentially with the volume."""
+    from scipy.special import iv
+
+    def ln_z(b: float) -> float:
+        i, j = np.indices((n_c, n_c))
+        return float(np.log(sum(np.linalg.det(iv(q + j - i, b / n_c))
+                                for q in range(-q_max, q_max + 1))))
+
+    h = 1e-5 * max(1.0, beta)
+    return (ln_z(beta + h) - ln_z(beta - h)) / (2 * h)
+
+
+def jackknife_covariance(
+    rows: np.ndarray,
+    fn: Callable[[np.ndarray], np.ndarray],
+) -> tuple[np.ndarray, np.ndarray]:
+    """A vector statistic fn of the column means and its jackknife covariance, inflated by
+    the slowest column's autocorrelation like jackknife_columns."""
+    n = rows.shape[0]
+    center = np.asarray(fn(rows.mean(axis=0)), dtype=float)
+    jk = np.array([fn(np.delete(rows, i, axis=0).mean(axis=0)) for i in range(n)])
+    d = jk - jk.mean(axis=0)
+    inflation = max(autocorrelation_inflation(rows[:, j]) for j in range(rows.shape[1]))
+    return center, (n - 1) / n * d.T @ d * inflation ** 2
+
+
+def correlated_fit(x: np.ndarray, y: np.ndarray, cov: np.ndarray,
+                   degree: int) -> tuple[np.ndarray, float, int]:
+    """Generalised least squares for a polynomial of `degree` (coefficients highest power
+    first, as np.polyfit) with the full covariance of y; returns the coefficients, chi^2 and
+    the degrees of freedom. Points measured on the same configurations are correlated, and
+    an uncorrelated chi^2 would misjudge the fit."""
+    a = np.vander(np.asarray(x, dtype=float), degree + 1)
+    ci = np.linalg.inv(cov)
+    coef = np.linalg.solve(a.T @ ci @ a, a.T @ ci @ y)
+    r = y - a @ coef
+    return coef, float(r @ ci @ r), len(y) - degree - 1
 
 
 def cosh_effective_mass(c: np.ndarray) -> np.ndarray:

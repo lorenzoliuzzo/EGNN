@@ -97,8 +97,9 @@
     Can a gauge-equivariant network make an exact lattice simulation cheaper without
     changing what it samples? This summary builds lattice gauge theory as message passing on
     a graph, where sending a message along a link is parallel transport, and validates an
-    exact Hybrid Monte Carlo sampler on it against exact results in 2D U(1) and 3D SU(2) and
-    on the electroweak sector. With fermions the cost is the Dirac solve: in the 2D
+    exact Hybrid Monte Carlo sampler on it against exact results in 2D U(1) and SU(3),
+    3D SU(2) and the electroweak sector, and shows that the same tests catch it when it is
+    broken on purpose. With fermions the cost is the Dirac solve: in the 2D
     Schwinger model conjugate gradient needs #num("cg.L32.growth", digits: 0) times more
     iterations near the critical mass at $L = 32$. A gauge-equivariant network is trained
     to precondition that solve; it changes how fast the solver converges and never what it
@@ -137,8 +138,8 @@ simulation approximate.
 exact simulation, @sec-qcd measures confinement and the pion with it, @sec-cost locates
 its cost, @sec-precond introduces the learned
 preconditioner and its structure, @sec-results measures it, @sec-diagnosis traces where
-it falls short, and @sec-su3 carries it to four-dimensional SU(3); methods are in
-@sec-methods. Every number is written by the code that computed it.
+it falls short, @sec-su3 carries it to four-dimensional SU(3), and @sec-evidence asks
+which of these tests could have failed; methods are in @sec-methods. Every number is written by the code that computed it.
 
 = Lattice gauge theory in brief <sec-lgt>
 
@@ -247,7 +248,9 @@ variables, so a Wilson loop of area $A$ in lattice units is the product of $A$ p
 $W = chevron.l P chevron.r^A$ @gross1980, up to corrections that vanish exponentially with
 the volume. The potential between static charges is then linear at every distance, with
 string tension $sigma = -ln chevron.l P chevron.r$. The plaquette
-#num("qcd.plaquette", digits: 4) gives $sigma =$ #num("qcd.sigma_area_law"). Two
+#num("qcd.plaquette", digits: 4) agrees with its exact value
+#num("qcd.plaquette_exact", digits: 4) from the character expansion @gross1980, and gives
+$sigma =$ #num("qcd.sigma_area_law"). Two
 measurements that do not assume the area law agree with it: the Creutz ratio
 @creutz1980 $chi(2, 2) = -ln[W(2,2) W(1,1) \/ W(2,1)^2]$, in which perimeter and corner
 terms cancel, gives #num("qcd.sigma_creutz22"); a straight line through $-ln W$ against
@@ -257,22 +260,39 @@ are lost in the noise, since $W(3,3) approx chevron.l P chevron.r^9 approx 5 tim
 the signal falls exponentially with the area while the noise does not, the same problem
 that makes string tensions expensive in four dimensions.
 
-_Pion._ The lightest meson is read off the correlator $C(t) = sum_arrow(x) "tr" |S(arrow(x),
+_Pion and quark mass._ The lightest meson is read off the correlator $C(t) = sum_arrow(x) "tr" |S(arrow(x),
 t; 0)|^2$, with $S = D^(-1)$ the quark propagator from a point source: one Dirac solve per
 colour and spin component, so that the trace is gauge invariant. By $D^dagger = gamma_5 D
 gamma_5$ it is the correlator of the pseudoscalar $overline(psi) gamma_5 psi$, and on the
 periodic lattice it falls as $cosh[m_pi (t - T\/2)]$. Its effective mass reaches a plateau
 from $t = 3$ (@fig-qcd(b)), giving $m_pi =$ #num("qcd.m+0.30.m_pi") at $m_0 = 0.3$ down to
-#num("qcd.m-0.10.m_pi") at $m_0 = -0.1$. With Wilson fermions the quark mass is not $m_0$
-but $m_0 - m_c$: the Wilson term of @sec-lgt shifts the point where the quark is massless.
-The straight line $m_pi^2 = B (m_0 - m_c)$ through the six masses places it at
-$m_c =$ #num("qcd.m_c") (@fig-qcd(c)), the end of the mass range where the Dirac solve of
-@sec-cost becomes expensive. That $m_pi^2$ is linear in the quark mass is the
-Gell-Mann–Oakes–Renner form, but in two dimensions it is not a statement about Goldstone
-bosons, which cannot exist there @coleman1973; the same law holds in the large-$N_c$
+#num("qcd.m-0.20.m_pi") at $m_0 = -0.2$. With Wilson fermions the quark is massless not at
+$m_0 = 0$ but at a critical $m_c < 0$ (@sec-lgt). Two observables locate it independently:
+$m_pi^2$ vanishes there, and so does the PCAC quark mass
+$m_"PCAC" = partial_t C_(A P) \/ 2 C_(P P)$ of the axial Ward identity, from the
+correlator of the axial current $overline(psi) gamma_t gamma_5 psi$ with the pseudoscalar,
+which the same solves provide. For free quarks both reproduce their exact values in the
+test suite, the pion mass to 2% and $m_"PCAC"$ to $10^(-3)$.
+
+The first version of this analysis, like the July one, drew a straight line
+$m_pi^2 = B (m_0 - m_c)$ through every mass and found $m_c =$ #num("qcd.straight_line_m_c").
+The line looks convincing (@fig-qcd(c), dashed) and is wrong: a parabola through the same
+points has curvature #num("qcd.curvature"), #num("qcd.curvature_sigma", digits: 0)
+standard deviations from zero. The points look collinear because they share
+configurations, so their errors move together; all eight cannot even be fitted at once,
+since their covariance, estimated from #num("qcd.n_configs", digits: 0) configurations, is
+too ill-conditioned to invert. The analysis therefore fits only near $m_c$: the three, four
+or five lightest masses, with every polynomial that leaves a degree of freedom, by the
+correlated $chi^2$, keeping the fits with $p >= 0.05$. PCAC gives
+$m_c =$ #num("qcd.m_c.pcac") and the pion #num("qcd.m_c.pion"), two determinations that
+agree; together $m_c =$ #num("qcd.m_c.all") (statistical
+#num("qcd.m_c.all.stat", digits: 3), fit and plateau choice
+#num("qcd.m_c.all.sys", digits: 3)), #num("qcd.shift_sigma", digits: 0) of the straight
+line's own errors away from it. Close to $m_c$, $m_pi^2$ is linear in the quark mass, the
+Gell-Mann–Oakes–Renner form; in two dimensions this is not a statement about Goldstone
+bosons, which cannot exist there @coleman1973, and the same law holds in the large-$N_c$
 solution of two-dimensional QCD @thooft1974. These measurements replace the July ones
-(an $8 times 8$ lattice, 20 configurations), whose pion came from distance shells of a
-single summed source with the quark mass taken as $m_0$.
+($8 times 8$, 20 configurations, a pion from distance shells of a single summed source).
 
 #wide-figure(
   if "qcd.n_configs" in numbers { image("../plots/qcd_observables.pdf", width: 100%) } else {
@@ -281,7 +301,9 @@ single summed source with the quark mass taken as $m_0$.
   caption: [Quenched 2D SU(3), $16 times 16$, $beta = 6$. (a) $-ln W$ of the Wilson loops
     against their area, and the exact area law $-A ln chevron.l P chevron.r$ (dashed).
     (b) The cosh effective mass of the pion at each bare mass $m_0$, with its plateau.
-    (c) $m_pi^2$ against $m_0$ and the line that locates the critical mass $m_c$.
+    (c) $m_pi^2$ and the PCAC quark mass against $m_0$, with the accepted correlated fits
+    over the lightest masses, which vanish at the critical mass $m_c$ (dotted); the
+    straight line through every $m_pi^2$ (dashed) misses it.
     `benchmarks/qcd_observables.py`, jackknife errors.],
 ) <fig-qcd>
 
@@ -541,19 +563,115 @@ equivariance by #num("su3.equivariance_violation", sci: true). This is a pilot: 
 coupling, one small test volume, no dynamical quarks, and a network chosen in two
 dimensions.
 
+= How hard are the tests? <sec-evidence>
+
+Agreement with theory is evidence only if a wrong simulation would have disagreed, and only
+if the error bars are honest. The checks of this summary are of four kinds
+(@tab-evidence), and they are not equally strong.
+
+_Exact by construction._ Gauge equivariance, identical iteration counts after a gauge
+rotation, and preconditioned CG reproducing CG hold to rounding error whenever the code is
+right. They test the implementation, not the physics, and agreement to $10^(-15)$ is simply
+what they must show.
+
+_Consistency._ The area law against the Creutz ratio compares estimators on one ensemble.
+It is a weak test: in two dimensions $W = chevron.l P chevron.r^A$ holds at every coupling,
+so a sampler at the wrong $beta$ passes it.
+
+_External exact values._ The plaquette against the exact solutions of 2D U(1) and SU(3),
+the free-quark pion and PCAC mass, and the 4D plaquette against the literature. These can
+fail, and the negative controls show that they do. On $8 times 8$ SU(3) lattices the
+sampler was broken on purpose (@sec-methods). Without the accept/reject step the plaquette
+moves #num("sc.no_metropolis.pull", digits: 1) standard deviations from its exact value,
+#num("sc.no_metropolis_2eps.pull", digits: 0) at twice the step size; run at
+$beta =$ #num("sc.wrong_beta", digits: 1) while assuming $beta = 6$, it moves
+#num("sc.wrong_beta.pull", digits: 1). Each failure is caught by the test sensitive to it
+and only by that one. The area-law test passes the wrong coupling
+(#num("sc.wrong_beta.area_law_pull", digits: 1)$sigma$). Creutz's equality
+$chevron.l e^(-Delta H) chevron.r = 1$, which an exact integrator of the right action obeys,
+fails without the accept step (#num("sc.no_metropolis.exp_minus_dh")) and holds for the
+correct chain (#num("sc.reference.exp_minus_dh")) and for the wrong coupling, which is a
+correct sampler of the wrong theory. For the preconditioner the negative control is the
+plain CNN: the same layers without the links gain nothing (@sec-results).
+
+_Honest errors._ Across #num("sc.n_betas", digits: 0) couplings from
+$beta =$ #num("sc.beta_min", digits: 0) to #num("sc.beta_max", digits: 0) the pulls against
+the exact SU(3) plaquette have $chi^2 =$ #num("sc.scan_chi2", digits: 1) for
+#num("sc.n_betas", digits: 0) values, the largest #num("sc.max_abs_pull", digits: 1): they
+scatter like a unit Gaussian, misses of one and two standard deviations included. At $beta = 6$, #num("sc.replica.n", digits: 0) independent chains scatter by only
+#num("sc.replica.spread_over_error", digits: 2) of the error each one quotes
+($chi^2 =$ #num("sc.replica.chi2", digits: 1) for #num("sc.replica.n", digits: 0)): the
+jackknife with its autocorrelation inflation errs on the side of too large. No agreement
+here comes from errors that are too small.
+
+_A test that failed._ The first analysis of the pion found a straight line through
+$m_pi^2$ and a critical mass with a 1% error. Fitting it properly showed the line to be
+rejected and the critical mass to be wrong by #num("qcd.shift_sigma", digits: 0) of its
+errors (@sec-qcd).
+
+#wide-figure(
+  kind: table,
+  supplement: [Table],
+  {
+  set par(justify: false)
+  table(
+    columns: (1.6fr, auto, 2.2fr),
+    align: (left, left, left),
+    stroke: (x, y) => if y <= 1 { (top: 0.6pt) } else { none },
+    inset: (x: 5pt, y: 3.5pt),
+    table.header([Check], [Kind], [Result]),
+    [$K$ is gauge equivariant], [construction],
+      [violation #num("lp.equivariance_violation.transport", sci: true)],
+    [PCG solves what CG solves], [construction],
+      [$x$ to #num("lp.transport.max_x_rel_err", sci: true)],
+    [area law, Creutz ratio], [consistency],
+      [agree; also at the wrong $beta$],
+    [2D U(1) plaquette, $beta in [0.25, 3]$], [exact],
+      [all within #num("quoted.u1_max_dev_sigma", digits: 1)$sigma$],
+    [2D SU(3) plaquette, $beta in [1, 10]$], [exact],
+      [$chi^2 =$ #num("sc.scan_chi2", digits: 1) for #num("sc.n_betas", digits: 0)],
+    [free pion, free $m_"PCAC"$], [exact], [to 2% and $10^(-3)$],
+    [4D SU(3) plaquette, $beta = 6$], [literature],
+      [#num("su3.plaquette.L8") vs 0.5937],
+    [no accept/reject step], [control],
+      [caught, #num("sc.no_metropolis.pull", digits: 1)$sigma$],
+    [wrong coupling], [control],
+      [caught, #num("sc.wrong_beta.pull", digits: 1)$sigma$],
+    [preconditioner without links], [control],
+      [gain #num("lp.L32.m+0.20.cnn.gain") vs #num("lp.L32.m+0.20.transport.gain")],
+    [independent replicas], [errors],
+      [spread #num("sc.replica.spread_over_error", digits: 2) of quoted error],
+    table.hline(stroke: 0.6pt),
+  )
+  },
+  caption: [What each check can detect. Construction checks hold whenever the code is
+    right; consistency checks cannot see a wrong coupling; exact and literature values can
+    fail, and the controls, broken on purpose, show that they do.
+    `benchmarks/sampler_checks.py`.],
+) <tab-evidence>
+
 = Conclusions and limits <sec-conclusions>
 
-Built from the theory's own parallel transports, a network can speed up an exact solve
-without touching its answer: on configurations it never saw, from $L = 8$ to $L = 64$,
-it cuts conjugate gradient's iterations five- to twelvefold, in any gauge, and at $L = 32$
-it saves wall time. Equivariance is what makes this possible: the same layers without the
-links gain nothing, and fixing the gauge buys a gauge-blind network a gain that a rotation
-takes away. Two results limit the claim. The gain is smallest near the critical mass, where the
+Three results carry the summary, each backed by a test that could have failed. The
+sampler is exact: it reproduces the exact plaquette of 2D U(1) and SU(3) with pulls that
+scatter as honest errors should, and the same tests catch it at once when it is broken on
+purpose. The preconditioner cannot bias the simulation: it changes how conjugate gradient
+converges, never what it converges to, and every solution agrees with CG's to solver
+tolerance. And its gain is real and comes from the symmetry: on configurations it never
+saw, from $L = 8$ to $L = 64$, it cuts the iterations five- to twelvefold, identically in
+any gauge, and at $L = 32$ it saves wall time, while the same layers without the links gain
+nothing and a gauge-fixed network loses its gain to a rotation. The same tools measure
+physics: confinement with the exact string tension, and the critical mass twice, from the
+pion and from the axial Ward identity, in agreement.
+
+Three results limit the claim. The gain is smallest near the critical mass, where the
 solve is most expensive, because a local $K$ cannot reach modes that span the lattice:
 topological real modes of the Wilson operator and a band of low modes behind them, which
 exact deflation removes (@sec-diagnosis); and the network was re-chosen after the first
 run, so its advantage over the pre-registered one rests on a sweep at one mass, checked on
-fresh configurations. Coarse-grid layers @lehner2023 are the scalable way to the reach
+fresh configurations. And the HMC acceptance with the preconditioner inside it, the last
+half of row 8 of @tab-plan, was not run: exactness of the solve is shown, not yet that of a
+dynamical-fermion ensemble built on it. Coarse-grid layers @lehner2023 are the scalable way to the reach
 that deflation buys here. Apart from the pilot of @sec-su3 the study is 2D, while 4D SU(3) is
 where learned preconditioners pay in practice @lehner2023; the electroweak transport with a
 Wilson term is not an exactly gauge-invariant chiral theory @nielsen1981, so quantitative
@@ -615,12 +733,26 @@ _Confinement and the pion._ The 2D SU(3) ensemble is #num("qcd.n_configs", digit
 HMC configurations of a $16 times 16$ periodic lattice at $beta = 6$, ten trajectories apart
 after 200 of warm-up (acceptance #num("qcd.acceptance", digits: 2)). Wilson loops are
 averaged over every position and both orientations. Each pion correlator takes twelve CG
-solves of the normal equation to $10^(-10)$, on the same configurations at every mass;
-the effective mass is averaged over $t = 3$ to $7$, and every error is a jackknife over
-configurations, inflated by the integrated autocorrelation time.
+solves of the normal equation to $10^(-10)$, on the same configurations at every mass,
+and gives both the pseudoscalar and the axial correlator. The effective masses are
+averaged over $t = 3$ to $7$, and over $t = 2$ or $4$ to $7$ for the systematic. Since every
+mass uses the same configurations, the fits of $m_pi^2$ and $m_"PCAC"$ against $m_0$
+minimise the correlated $chi^2 = r^T C^(-1) r$, with $C$ the jackknife covariance of the
+points, and $m_c$ is refitted on every jackknife subsample. The exact plaquette is
+$partial_beta ln z$ of the one-link integral
+$z = sum_q det[I_(q + j - i)(beta\/3)]_(i,j=1)^3$ @gross1980, checked in the test suite
+against its strong-coupling limit and a direct Monte Carlo average over the group.
+
+_Sampler checks._ On $8 times 8$ lattices, each chain is 300 trajectories of step-size
+tuning and #num("sc.n_traj", digits: 0) of measurement, with the plaquette measured after
+every trajectory. The broken samplers start from the tuned chain and then accept every
+trajectory, at the tuned step size or at twice it, or run at $beta = $
+#num("sc.wrong_beta", digits: 1) while the test assumes $beta = 6$
+(`benchmarks/sampler_checks.py`).
 
 _Four dimensions._ The SU(3) ensembles of @sec-su3 are HMC configurations of periodic
-$4^4$ and $8^4$ lattices at $beta = 6.0$, twenty trajectories apart after 200 of warm-up.
+$4^4$ and $8^4$ lattices at $beta = 6.0$, twenty trajectories apart after 1000 of warm-up
+from a cold start; with 200, the plaquette had not yet come down to equilibrium.
 Training, low-mode vectors and solves follow the 2D ones, with $K$ starting from
 $1 \/ (4 + m_0)$, the inverse of the diagonal of $D$ in four dimensions.
 

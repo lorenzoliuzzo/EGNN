@@ -392,8 +392,9 @@ def plot_learned_preconditioner(results_dir: Path, plots_dir: Path, kind: str = 
 def plot_qcd_observables(results_dir: Path, plots_dir: Path, kind: str = "report") -> Path:
     """Quenched 2D SU(3): (a) the static potential at T = 2 against the exact area law
     V(R) = -ln<P> R; (b) the cosh effective mass of the pion at each bare mass, with its
-    plateau; (c) m_pi^2 against m0 and the straight line that locates m_c
-    (benchmarks/qcd_observables.py)."""
+    plateau; (c) m_pi^2 and the PCAC quark mass against m0 with the accepted correlated fits
+    over the lightest masses, which both vanish near m_c, and the July straight line through
+    every m_pi^2 (benchmarks/qcd_observables.py)."""
     q = json.loads((results_dir / "qcd_observables.json").read_text())
     fig, (ax_v, ax_m, ax_g) = figure("report-wide" if kind == "report" else kind, 1, 3)
 
@@ -438,20 +439,30 @@ def plot_qcd_observables(results_dir: Path, plots_dir: Path, kind: str = "report
     ax_m.set_xlabel("$t$")
     ax_m.set_ylabel(r"$m_\mathrm{eff}(t)$")
 
-    m_pi = np.array([q["pion"][f"{m0:+.2f}"]["m_pi"] for m0 in masses])
-    err = np.array([q["pion"][f"{m0:+.2f}"]["err"] for m0 in masses])
-    m_c, b = q["gmor_m_c"][0], q["gmor_slope"][0]
-    line = np.linspace(m_c, max(masses), 50)
-    ax_g.plot(line, b * (line - m_c), "--", color=MUTED,
-              label=r"$B\,(m_0 - m_c)$")
-    ax_g.errorbar(masses, m_pi ** 2, 2 * m_pi * err, fmt="o", color=ACCENT,
+    rows = [q["pion"][f"{m0:+.2f}"] for m0 in masses]
+    m_pi = np.array([r["m_pi"] for r in rows])
+    err = np.array([r["err"] for r in rows])
+    pcac = np.array([[r["m_pcac"], r["m_pcac_err"]] for r in rows])
+    m_c = q["critical_mass"]["all"]["value"]
+    line = np.polyfit(masses, m_pi ** 2, 1)
+    grid = np.linspace(-line[1] / line[0], max(masses) + 0.02, 80)
+    ax_g.plot(grid, np.polyval(line, grid), "--", color=MUTED, lw=1,
+              label="straight line (July)")
+    for name in q["critical_mass"]["all"]["fits"]:
+        f = q["fits"][f"t{t_min}.{name}"]
+        grid = np.linspace(f["m_c"][0], max(f["masses"]), 50)
+        ax_g.plot(grid, np.polyval(f["coef"], grid), "-", lw=1,
+                  color=INK if name.startswith("pcac") else ACCENT)
+    ax_g.errorbar(masses, m_pi ** 2, 2 * m_pi * err, fmt="o", ms=3.5, color=ACCENT,
                   label=r"$m_\pi^2$")
+    ax_g.errorbar(masses, pcac[:, 0], pcac[:, 1], fmt="s", ms=3, color=INK,
+                  label=r"$m_\mathrm{PCAC}$")
+    ax_g.axhline(0, color=MUTED, lw=0.6)
     ax_g.axvline(m_c, color=MUTED, lw=0.8, ls=":")
-    ax_g.annotate("$m_c$", (m_c, 0), xytext=(4, 6), textcoords="offset points",
+    ax_g.annotate("$m_c$", (m_c, 0), xytext=(3, -12), textcoords="offset points",
                   color=MUTED)
     ax_g.set_xlabel(r"bare mass $m_0$")
-    ax_g.set_ylabel(r"$m_\pi^2$")
-    ax_g.set_ylim(0, None)
+    ax_g.set_ylabel("lattice units")
     ax_g.legend(loc="upper left")
     for ax, tag in ((ax_v, "a"), (ax_m, "b"), (ax_g, "c")):
         panel_label(ax, tag)
