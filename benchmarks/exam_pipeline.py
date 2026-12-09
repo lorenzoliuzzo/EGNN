@@ -156,6 +156,32 @@ def qcd_numbers() -> dict:
     return out
 
 
+def su3_numbers() -> dict:
+    """The 4D quenched SU(3) pilot (benchmarks/su3_preconditioner.py): its lightest and
+    heaviest bare masses as `light` and `heavy`."""
+    s = json.loads((RESULTS / "su3_preconditioner.json").read_text())
+    out = {"n_train": s["n_train"], "n_test": s["n_test"], "n_params": s["n_params"],
+           "equivariance_violation": s["equivariance_violation"],
+           "plaquette_ref": s["plaquette_ref"]}
+    for L, p in s["plaquette"].items():
+        out[f"plaquette.L{L}"] = mean_err(np.array(p))
+    rows = s["rows"]
+    out["max_x_rel_err"] = max(r[k]["x_rel_err"] for r in rows
+                               for k in ("transport", "transport_rot", "cnn"))
+    for tag, m0 in (("light", min(s["masses"])), ("heavy", max(s["masses"]))):
+        sel = [r for r in rows if r["m0"] == m0]
+        out[f"{tag}.m0"] = m0
+        out[f"{tag}.cg_iters"] = float(np.median([r["cg"]["iters"] for r in sel]))
+        for key, name in (("transport", "gain"), ("transport_rot", "rot.gain"),
+                          ("cnn", "cnn.gain")):
+            out[f"{tag}.{name}"] = mean_err(
+                np.array([r["cg"]["iters"] / r[key]["iters"] for r in sel]))
+        timed = [r for r in s["timing"] if r["m0"] == m0]
+        out[f"{tag}.time_ratio"] = mean_err(
+            np.array([r["pcg_seconds"] / r["cg_seconds"] for r in timed]))
+    return out
+
+
 def figures() -> None:
     # flat dotted keys, the form report/common.typ's num() looks up
     numbers = {f"cg.{k}": v for k, v in cg_numbers().items()}
@@ -165,6 +191,8 @@ def figures() -> None:
         numbers.update({f"dg.{k}": v for k, v in diagnosis_numbers().items()})
     if (RESULTS / "qcd_observables.json").exists():
         numbers.update({f"qcd.{k}": v for k, v in qcd_numbers().items()})
+    if (RESULTS / "su3_preconditioner.json").exists():
+        numbers.update({f"su3.{k}": v for k, v in su3_numbers().items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
     for kind in ("report", "slide"):
@@ -181,10 +209,16 @@ def main() -> None:
     parser.add_argument("--figures", action="store_true")
     args = parser.parse_args()
     if args.compute:
-        from benchmarks import cg_cost, learned_preconditioner, qcd_observables
+        from benchmarks import (
+            cg_cost,
+            learned_preconditioner,
+            qcd_observables,
+            su3_preconditioner,
+        )
         cg_cost.main()
         qcd_observables.main()
         learned_preconditioner.main()
+        su3_preconditioner.main()
     if args.figures or not args.compute:
         figures()
 
