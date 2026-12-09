@@ -59,12 +59,12 @@ def low_modes(smc, u: torch.Tensor, m0: float) -> torch.Tensor:
     return vec[:, :N_LOW].T.reshape(N_LOW, n, 1, 4).to(torch.complex64)
 
 
-def train(smc, configs: list[torch.Tensor], m0: float, fraction: float
-          ) -> tuple[LearnedPreconditioner, float]:
+def train(smc, configs: list[torch.Tensor], m0: float, fraction: float,
+          channels: int = CHANNELS, layers: int = LAYERS) -> tuple[LearnedPreconditioner, float]:
     data = [(background(smc.edge_index, u, True), normal_op(smc, u, m0, CPU),
              low_modes(smc, u, m0)) for u in configs]
     torch.manual_seed(0)
-    model = LearnedPreconditioner(len(data[0][0].src), CHANNELS, LAYERS, init_scale=1 / (2 + m0))
+    model = LearnedPreconditioner(data[0][0].n_hops, channels, layers, init_scale=1 / (2 + m0))
     opt = torch.optim.Adam(model.parameters(), lr=LR)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS)
     num_nodes = configs[0].shape[0] // 4

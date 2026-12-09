@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 import torch
 import torch.nn as nn
@@ -9,25 +9,53 @@ import torch.nn as nn
 class Background:
     """The one-link hops of a create_lattice graph: each (direction, orientation)
     block of edges, in node order, with the link that transports along it. A plain
-    CNN is the same object with every link set to the identity."""
+    CNN is the same object with every link set to the identity.
+
+    Every node is the destination of exactly one edge per block and the source of
+    exactly one, so a hop is a gather: for each node, the node its message comes from
+    and the link it crosses, precomputed once per configuration. A scatter-add into
+    zeros would allocate and fill a fresh field for every hop of every layer."""
     src: torch.Tensor  # [hops, V]
     dst: torch.Tensor  # [hops, V]
     u: torch.Tensor  # [hops, V, Nc, Nc]
+    came_from: torch.Tensor = field(init=False)  # [hops, V]: src of the edge into v
+    u_in: torch.Tensor = field(init=False)  # [hops, V, Nc, Nc]: its link
+    goes_to: torch.Tensor = field(init=False)  # [hops, V]: dst of the edge out of v
+    u_out_dag: torch.Tensor = field(init=False)  # [hops, V, Nc, Nc]: its link, daggered
+
+    def __post_init__(self) -> None:
+        nodes = torch.arange(self.src.shape[1], device=self.src.device).expand_as(self.src)
+        into, out_of = torch.argsort(self.dst, dim=1), torch.argsort(self.src, dim=1)
+        if not (torch.equal(torch.gather(self.dst, 1, into), nodes)
+                and torch.equal(torch.gather(self.src, 1, out_of), nodes)):
+            raise ValueError("each node needs exactly one edge in and one out per hop block")
+        rows = torch.arange(self.n_hops, device=self.src.device)[:, None]
+        self.came_from = torch.gather(self.src, 1, into)
+        self.u_in = self.u[rows, into]
+        self.goes_to = torch.gather(self.dst, 1, out_of)
+        self.u_out_dag = self.u[rows, out_of].conj().transpose(-1, -2)
 
     @property
     def n_hops(self) -> int:
         return self.src.shape[0]
 
-    def hop(self, k: int, psi: torch.Tensor) -> torch.Tensor:
-        # psi [N, C, Nc, S]: carry psi(src) to dst through U_e, the message convention
-        out = torch.zeros_like(psi)
-        msg = torch.einsum('vij, vcjs -> vcis', self.u[k], psi[self.src[k]])
-        return out.index_add_(0, self.dst[k], msg)
+    def hops(self, psi: torch.Tensor) -> torch.Tensor:
+        # psi [V, C, Nc, S] -> [hops, V, C, Nc, S]: carry psi(src) to dst through U_e,
+        # the message convention
+        return _transport(self.u_in, psi[self.came_from])
 
-    def hop_dag(self, k: int, psi: torch.Tensor) -> torch.Tensor:
-        out = torch.zeros_like(psi)
-        msg = torch.einsum('vji, vcjs -> vcis', self.u[k].conj(), psi[self.dst[k]])
-        return out.index_add_(0, self.src[k], msg)
+    def hops_dag(self, per_hop: torch.Tensor) -> torch.Tensor:
+        # per_hop [hops, V, C, Nc, S] -> [V, C, Nc, S]: the sum of the adjoint hops
+        rows = torch.arange(self.n_hops, device=per_hop.device)[:, None]
+        return _transport(self.u_out_dag, per_hop[rows, self.goes_to]).sum(0)
+
+
+def _transport(u: torch.Tensor, psi: torch.Tensor) -> torch.Tensor:
+    # u [hops, V, Nc, Nc] on the colour index of psi [hops, V, C, Nc, S]; for U(1) a
+    # broadcast product, which avoids einsum's reshapes on the commonest case
+    if u.shape[-1] == 1:
+        return u[:, :, None] * psi
+    return torch.einsum('kvij, kvcjs -> kvcis', u, psi)
 
 
 def background(
@@ -57,16 +85,25 @@ class TransportConv(nn.Module):
             min(c_in, c_out), min(c_in, c_out), 1, 1)
         self.weight = nn.Parameter(weight)
 
+    def _matrix(self) -> torch.Tensor:
+        # weight [p, o, i, s, t] as one matrix [(p i t), (o s)], so a layer is one GEMM
+        p, o, i, s, t = self.weight.shape
+        return self.weight.permute(0, 2, 4, 1, 3).reshape(p * i * t, o * s)
+
     def forward(self, psi: torch.Tensor, bg: Background) -> torch.Tensor:
-        paths = torch.stack([psi] + [bg.hop(k, psi) for k in range(bg.n_hops)])
-        return torch.einsum('poist, pnict -> nocs', self.weight, paths)
+        # out[v, o, c, s] = sum_(p, i, t) W[p, o, i, s, t] paths[p, v, i, c, t]
+        paths = torch.cat([psi.unsqueeze(0), bg.hops(psi)])
+        n_paths, v, c_in, n_c, n_s = paths.shape
+        flat = paths.permute(1, 3, 0, 2, 4).reshape(v * n_c, n_paths * c_in * n_s)
+        out = flat @ self._matrix()
+        return out.reshape(v, n_c, -1, n_s).transpose(1, 2).contiguous()
 
     def adjoint(self, psi: torch.Tensor, bg: Background) -> torch.Tensor:
-        per_path = torch.einsum('poist, nocs -> pnict', self.weight.conj(), psi)
-        out = per_path[0]
-        for k in range(bg.n_hops):
-            out = out + bg.hop_dag(k, per_path[k + 1])
-        return out
+        v, c_out, n_c, n_s = psi.shape
+        n_paths, c_in = self.weight.shape[0], self.weight.shape[2]
+        flat = psi.transpose(1, 2).reshape(v * n_c, c_out * n_s) @ self._matrix().mH
+        per_path = flat.reshape(v, n_c, n_paths, c_in, n_s).permute(2, 0, 3, 1, 4)
+        return per_path[0] + bg.hops_dag(per_path[1:])
 
 
 class LearnedPreconditioner(nn.Module):

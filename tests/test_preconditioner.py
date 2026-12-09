@@ -4,6 +4,7 @@ from src.dirac import WilsonDiracOperator, normal_operator, pcg
 from src.lattice import create_lattice
 from src.preconditioner import (
     LearnedPreconditioner,
+    TransportConv,
     axial_gauge,
     background,
     gauge_transform,
@@ -44,6 +45,56 @@ def random_u1_gauge(seed: int) -> torch.Tensor:
 def dense(op, dim: int) -> torch.Tensor:
     eye = torch.eye(dim, dtype=torch.complex128).reshape(dim, N, 1, 4)
     return torch.stack([op(e).reshape(-1) for e in eye], dim=1)
+
+
+def reference_layer(weight: torch.Tensor, ei: torch.Tensor, u: torch.Tensor,
+                    psi: torch.Tensor) -> torch.Tensor:
+    """Eq. (6) edge by edge: each hop block scatters U_e psi(src) into dst."""
+    n_hops = ei.shape[1] // N
+    paths = [psi]
+    for k in range(n_hops):
+        block = slice(k * N, (k + 1) * N)
+        msg = torch.einsum('vij, vcjs -> vcis', u[block], psi[ei[0, block]])
+        paths.append(torch.zeros_like(psi).index_add_(0, ei[1, block], msg))
+    return torch.einsum('poist, pnict -> nocs', weight, torch.stack(paths))
+
+
+def random_unitary_links(seed: int, n_c: int) -> tuple[torch.Tensor, torch.Tensor]:
+    edge_index, _, _, _ = create_lattice(SHAPE)
+    torch.manual_seed(seed)
+    z = torch.randn(edge_index.size(1), n_c, n_c, dtype=torch.complex128)
+    q, _ = torch.linalg.qr(z)
+    return q, edge_index
+
+
+def test_layer_matches_its_edge_by_edge_definition() -> None:
+    for n_c, seed in ((1, 20), (2, 21)):
+        u, ei = random_unitary_links(seed, n_c)
+        torch.manual_seed(seed + 100)
+        layer = TransportConv(3, 2, n_hops=4).to(torch.complex128)
+        with torch.no_grad():
+            layer.weight.add_(0.3 * torch.randn_like(layer.weight))
+        psi = torch.randn(N, 3, n_c, 4, dtype=torch.complex128)
+        y = torch.randn(N, 2, n_c, 4, dtype=torch.complex128)
+        bg = background(ei, u)
+        with torch.no_grad():
+            fast = layer(psi, bg)
+            back = layer.adjoint(y, bg)
+        assert torch.allclose(fast, reference_layer(layer.weight, ei, u, psi), atol=1e-12)
+        # the adjoint against the definition: <y, K psi> = <K^dag y, psi>
+        assert torch.allclose(torch.sum(y.conj() * fast), torch.sum(back.conj() * psi),
+                              atol=1e-12)
+
+
+def test_background_rejects_a_node_with_two_incoming_edges_in_one_block() -> None:
+    u, ei, _, _ = random_u1_links(22)
+    broken = ei.clone()
+    broken[1, 1] = broken[1, 0]
+    try:
+        background(broken, u)
+    except ValueError:
+        return
+    raise AssertionError("background accepted a block that is not one edge per node")
 
 
 def test_k_dag_is_the_adjoint_of_k() -> None:
