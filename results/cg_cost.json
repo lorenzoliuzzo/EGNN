@@ -21,6 +21,6 @@
   "max_iter": 5000,
   "dtype": "complex128",
   "threads": 4,
-  "commit": "538854e",
-  "wall_seconds": 44.8
+  "commit": "a640d23",
+  "wall_seconds": 21.1
 }

@@ -105,13 +105,13 @@
     converges to, so the sampler stays exact. Trained on $8 times 8$ lattices only, it cuts
     the iterations at $L = 32$ by a factor #num("lp.L32.m-0.20.transport.gain") near the
     critical mass and #num("lp.L32.m+0.20.transport.gain") away from it, with the same count
-    after a random gauge rotation, while a plain CNN of the same size is slower than no
-    preconditioner. Every solution agrees with conjugate gradient to solver tolerance. The gain
+    after a random gauge rotation, while a plain CNN of the same size gains nothing. Every solution agrees with conjugate gradient to solver tolerance. The gain
     is smallest where it is needed most: near the critical mass a few topological modes
     and a band of low modes lie beyond the network's reach, and deflating the 32 lowest
     as well cuts the iterations #num("dg.defl.L32.k32.transport.gain")-fold at $L = 32$. One
-    preconditioned step costs
-    #num("lp.cpu.L32.step_cost", digits: 0) plain ones, so wall time is not yet reduced.
+    preconditioned step costs #num("lp.cpu.L32.step_cost", digits: 1) plain ones, so the
+    solve is #num("lp.cpu.L32.m-0.20.time_gain") times faster on the clock near the
+    critical mass and #num("lp.cpu.L32.m+0.20.time_gain") times away from it.
   ]
 ]
 #if twocol {
@@ -268,20 +268,22 @@ $4 times 4$ spin matrix. $W$ acts on spin and $U$ on the gauge index, so the two
 and under @eq-gauge every term turns into $G_x$ times itself: the layer is
 gauge-equivariant for any weights. It has no bias and no nonlinearity on purpose, because
 $K$ must be linear in $psi$ for $M$ to be a fixed matrix that CG can use. Its dependence on
-the gauge field is not linear. Four layers of widths $1, 8, 8, 8, 1$
-(#num("lp.n_params", digits: 0) complex weights, @fig-net) make $K$ a sum over every lattice
-path of at most four links, each with a learned spin matrix times the product of the links
-along it (@fig-stencil). That is a learned, truncated hopping expansion of $D^(-1)$
-@gattringer2010: if $K approx D^(-1)$, then $M = K K^dagger approx (D^dagger D)^(-1)$,
-which reaches eight links. Every layer starts as the identity on the empty path plus small
-noise, so training starts from plain CG. The price is arithmetic: $K$ alone costs
+the gauge field is not linear. Eight layers, one field in, four channels inside and one
+out (#num("lp.n_params", digits: 0) complex weights, @fig-net), make $K$ a sum over every
+lattice path of at most eight links, each with a learned spin matrix times the product of
+the links along it (@fig-stencil). That is a learned, truncated hopping expansion of
+$D^(-1)$ @gattringer2010: if $K approx D^(-1)$, then $M = K K^dagger approx (D^dagger
+D)^(-1)$, which reaches sixteen links. Every layer starts as the identity on the empty path
+plus small noise, so training starts from plain CG. The price is arithmetic: $K$ alone costs
 #num("lp.n_params", digits: 0) complex multiplications per site, far more than one
-application of $D$.
+application of $D$. Depth buys reach, and reach buys iterations, while width mostly buys
+cost: a sweep at $m_0 = -0.2$ (@sec-methods) chose this shape over the first run's four
+layers of eight channels, which needed more iterations and more time.
 
 #figure(
   network-diagram(size: if twocol { 0.72em } else { 0.85em }),
-  caption: [The layers of $K$, @eq-ptc: one field in, eight channels inside, one field out.
-    Under each layer, how far away the sites are that its output depends on. $K^dagger$
+  caption: [The eight layers of $K$, @eq-ptc: one field in, four channels inside, one field
+    out. Under each layer, how far away the sites are that its output depends on. $K^dagger$
     runs the same layers backwards with $W_p^dagger$ and $U_p^dagger$.],
 ) <fig-net>
 
@@ -289,7 +291,7 @@ application of $D$.
   stencil-diagram(unit: if twocol { 0.72 } else { 0.8 }),
   caption: [Two layers of $K$, @eq-ptc, around $x$. Each layer hops one link with its own
     $W_p U_p$; composed, they reach every site within two links, along the straight paths
-    (accent) and both corner paths to each diagonal site. The trained $K$ stacks four.],
+    (accent) and both corner paths to each diagonal site. The trained $K$ stacks eight.],
 ) <fig-stencil>
 
 Preconditioned CG uses $M = K K^dagger$, Hermitian, and positive definite whenever $K$ is
@@ -313,25 +315,30 @@ offered.
 = Results <sec-results>
 
 The learned preconditioner cuts the iterations on lattices it never saw, does so in any
-gauge, and leaves every solution unchanged; it does not yet save time. The four claims of
-Table 1 and their conditions were fixed on 4 December, before the run. One model per mass
-is trained at $L = 8$ and tested on ten held-out configurations per volume, at
-$m_0 in {0.2, 0, -0.1, -0.15, -0.2}$ (@sec-methods).
+gauge, and leaves every solution unchanged, in less time than CG. The four claims of
+Table 1 and their conditions were fixed on 4 December, before the first run (8 December).
+The network measured here was chosen on 9 December, after that run, by a sweep over depth
+and width that this section's test configurations took no part in (@sec-methods); the first
+run's network gained #num("dg.lowmode.L32.m-0.20.f0.0.gain") to
+#num("dg.lowmode.L32.m+0.20.f0.0.gain") at $L = 32$ and was slower than CG on the clock.
+One model per mass is trained at $L = 8$ and tested on ten held-out configurations per
+volume, at $m_0 in {0.2, 0, -0.1, -0.15, -0.2}$.
 
 _Row 5._ At $L = 32$ and $m_0 = -0.2$ preconditioned CG needs
 #num("lp.L32.m-0.20.transport.iters_median", digits: 0) iterations against
 #num("lp.L32.m-0.20.cg.iters_median", digits: 0) for CG, a gain of
-#num("lp.L32.m-0.20.transport.gain"); at $m_0 = 0.2$ it is
+#num("lp.L32.m-0.20.transport.gain");; at $m_0 = 0.2$ it is
 #num("lp.L32.m+0.20.transport.gain") (@fig-lp(a)). The second half of the claim fails: the
 gain shrinks toward the critical mass instead of growing. There the slowest modes of
-$D^dagger D$ span the lattice, while $K$ reaches four sites (@sec-diagnosis); this is what
+$D^dagger D$ span the lattice, while $K$ reaches eight sites (@sec-diagnosis); this is what
 the multigrid structure of Lehner and Wettig @lehner2023 addresses. The even–odd baseline was not run.
 
 _Row 6._ A random gauge rotation of every configuration changes nothing physical. The
 transport network's iteration counts stay the same solve by solve, and $K$ violates
-equivariance by #num("lp.equivariance_violation.transport", sci: true). The plain CNN is
-slower than CG in every gauge, with a gain of #num("lp.L32.m+0.20.cnn.gain") at
-$m_0 = 0.2$: in random gauges the links look like noise to it. In the axial gauge it
+equivariance by #num("lp.equivariance_violation.transport", sci: true). The plain CNN
+gains nothing, #num("lp.L32.m+0.20.cnn.gain") at $m_0 = 0.2$ and
+#num("lp.L32.m-0.20.cnn.gain") at $m_0 = -0.2$: in random gauges the links look like noise
+to it. In the axial gauge it
 reaches #num("lp.L32.m+0.20.cnn_fixed.gain"), and after a rotation it falls to
 #num("lp.L32.m+0.20.rot.cnn_fixed.gain") (@fig-lp(b)).
 
@@ -343,15 +350,18 @@ and #num("lp.L32.m+0.20.transport.gain") at $L = 32$; at $m_0 = -0.2$ it goes fr
 
 _Row 8._ Every solve stops at $||r|| \/ ||b|| < 10^(-8)$. The PCG solutions differ from
 CG's by at most #num("lp.transport.max_x_rel_err", sci: true) and the pseudofermion
-action by #num("lp.transport.max_spf_rel_err", sci: true); both CNNs stay within
+action by #num("lp.transport.max_spf_rel_err", sci: true);; both CNNs stay within
 #num("lp.cnn_fixed.max_x_rel_err", sci: true). These gaps are the solver tolerance
 amplified by the condition number, of the same size for all three models. A plaquette from
 dynamical-fermion HMC, the other half of the claim, was not run.
 
 _Wall time._ On four CPU threads at $L = 32$ one preconditioned step costs
-#num("lp.cpu.L32.step_cost") CG steps, so at $m_0 = -0.2$ the learned solve takes
-#num("lp.cpu.L32.m-0.20.slowdown") times longer despite
-#num("lp.cpu.L32.m-0.20.iter_gain") times fewer iterations.
+#num("lp.cpu.L32.step_cost") CG steps, with $M$ applied in single precision, so at
+$m_0 = -0.2$ the #num("lp.cpu.L32.m-0.20.iter_gain") times fewer iterations make the solve
+#num("lp.cpu.L32.m-0.20.time_gain") times faster, and #num("lp.cpu.L32.m+0.20.time_gain") times at $m_0 = 0.2$. In the first run a step cost about fifteen CG
+steps; gathering each hop once instead of scattering it edge by edge halved that, single
+precision cut it again (`benchmarks/profile_step.py`), and narrower layers paid for the
+extra depth.
 
 #wide-figure(
   image("../plots/learned_preconditioner.pdf", width: 100%),
@@ -371,7 +381,7 @@ _Wall time._ On four CPU threads at $L = 32$ one preconditioned step costs
     align: (center, left, left, left, left),
     stroke: (x, y) => if y <= 1 { (top: 0.6pt) } else { none },
     inset: (x: 5pt, y: 3.5pt),
-    table.header([Row], [Claim], [Holds if (4 Dec)], [Measured (8 Dec)], [Verdict]),
+    table.header([Row], [Claim], [Holds if (4 Dec)], [Measured (9 Dec)], [Verdict]),
     [5], [$M$ cuts the iterations], [fewer at every $m_0$, more so toward $m_c$],
       [#num("lp.L32.m-0.20.transport.gain") to #num("lp.L32.m+0.20.transport.gain")×
       fewer at $L = 32$; smallest at $m_c$], [in part],
@@ -384,11 +394,11 @@ _Wall time._ On four CPU threads at $L = 32$ one preconditioned step costs
       at 32 ($m_0 = 0.2$)], [holds],
     [8], [the ensemble is unchanged], [agreement to solver tolerance],
       [$x$ to #num("lp.transport.max_x_rel_err", sci: true), $S_"pf"$ to
-      #num("lp.transport.max_spf_rel_err", sci: true); HMC plaquette not run],
+      #num("lp.transport.max_spf_rel_err", sci: true);; HMC plaquette not run],
       [solver half],
     [–], [it saves time], [added after the run],
-      [#num("lp.cpu.L32.m-0.20.slowdown")× slower at $L = 32$, $m_0 = -0.2$ (CPU)],
-      [fails],
+      [#num("lp.cpu.L32.m-0.20.time_gain")× faster at $L = 32$, $m_0 = -0.2$ (CPU); the
+      first run's network was slower], [holds],
     table.hline(stroke: 0.6pt),
   ),
   caption: [The claims, each with the condition fixed before the run, and what was
@@ -402,6 +412,9 @@ freeze 27 Dec, summary and code sent 7 Jan.
 
 = Why the gain shrinks near the critical mass <sec-diagnosis>
 
+This section studies the first run's network (four layers of eight channels, Gaussian
+training vectors); its low-mode result below is one of the two changes that led to the
+network of @sec-results, whose gain still halves from $m_0 = 0.2$ to $-0.2$.
 The network does not fail near $m_c$; it improves the spectrum equally everywhere, and a
 few isolated modes of topological origin, with a band of low modes behind them, set the
 cost there. A dense eigensolve of $A = D^dagger D$ and of $K^dagger A K$, which has the
@@ -427,7 +440,7 @@ gamma_2$, equals $-2Q$ on #num("dg.topo.L8.index_matches", digits: 0) of
 rough configurations at $beta = 2$. The per-configuration critical masses spread from
 #num("dg.topo.L8.mc_min", digits: 2) to #num("dg.topo.L8.mc_max", digits: 2), so at a fixed
 $m_0$ the slow-down depends on where a topological mode sits, global information that a
-network reaching four links cannot see.
+network reaching a few links cannot see.
 
 The training loss barely sees these modes: on random vectors a mode has weight $1\/(4V)$.
 Drawing half of the training vectors from the 16 lowest eigenvectors of each training
@@ -441,7 +454,7 @@ Exact deflation does (`benchmarks/deflation.py`). Solving on the complement of t
 lowest eigenvectors of $A$ and adding their part exactly leaves the solution unchanged, to
 #num("dg.defl.max_x_rel_err", sci: true). At $m_0 = -0.2$ and $L = 16$, deflating
 $k = 32$ modes alone gains #num("dg.defl.L16.k32.cg.gain") and $M$ alone
-#num("dg.defl.L16.k0.transport.gain"); together they gain
+#num("dg.defl.L16.k0.transport.gain");; together they gain
 #num("dg.defl.L16.k32.transport.gain"), more than the product, because $M$ takes the bulk
 of the spectrum and deflation its bottom. At $L = 32$
 (#num("dg.defl.L32.n_configs", digits: 0) configurations) the pair gains
@@ -454,15 +467,16 @@ coarse grid @lehner2023 is the scalable way to give $K$ the same reach.
 
 Built from the theory's own parallel transports, a network can speed up an exact solve
 without touching its answer: on configurations it never saw, from $L = 8$ to $L = 32$,
-it cuts conjugate gradient's iterations three- to sevenfold, in any gauge. Equivariance is
-what makes this possible: the same layers without the links are worse than no
-preconditioner, and fixing the gauge buys a gauge-blind network a gain that a rotation takes
-away. Two results limit the claim. The gain is smallest near the critical mass, where the
+it cuts conjugate gradient's iterations five- to twelvefold, in any gauge, and at $L = 32$
+it saves wall time. Equivariance is what makes this possible: the same layers without the
+links gain nothing, and fixing the gauge buys a gauge-blind network a gain that a rotation
+takes away. Two results limit the claim. The gain is smallest near the critical mass, where the
 solve is most expensive, because a local $K$ cannot reach modes that span the lattice:
 topological real modes of the Wilson operator and a band of low modes behind them, which
-exact deflation removes (@sec-diagnosis); and
-a preconditioned step costs fifteen CG steps, so fewer iterations do not yet mean less
-time. Coarse-grid layers @lehner2023 address both. The study is 2D only, while 4D SU(3) is
+exact deflation removes (@sec-diagnosis); and the network was re-chosen after the first
+run, so its advantage over the pre-registered one rests on a sweep at one mass, checked on
+fresh configurations. Coarse-grid layers @lehner2023 are the scalable way to the reach
+that deflation buys here. The study is 2D only, while 4D SU(3) is
 where learned preconditioners pay in practice @lehner2023; the electroweak transport with a
 Wilson term is not an exactly gauge-invariant chiral theory @nielsen1981, so quantitative
 claims rest on the vector-like sectors; flow-based samplers @kanwar2020 were set aside
@@ -499,15 +513,27 @@ Condition numbers come from the full spectrum of the dense $D^dagger D$ (LAPACK
 
 _Training._ The preconditioner ensembles are HMC configurations at $beta = 2$: 30 at
 $L = 8$ (20 for training, 10 held out) and 10 each at $L = 16, 32$. One model per mass is
-trained with Adam @kingma2015 on $||M D^dagger D v - v||^2 \/ ||v||^2$ over Gaussian
-vectors $v$, which needs no solves: 1500 steps of four configurations, learning rate
-$3 times 10^(-3)$ on a cosine schedule, starting from $K = 1 \/ (2 + m_0)$. Training runs
-in single precision, the solves in double. The axial gauge transformation is rebuilt from
-the links along a maximal tree and projected back onto U(1), since single-precision links
-drift from unit modulus and would otherwise make it non-unitary.
+trained with Adam @kingma2015 on $||M D^dagger D v - v||^2 \/ ||v||^2$, which needs no
+solves: 1500 steps of four configurations, learning rate $3 times 10^(-3)$ on a cosine
+schedule, starting from $K = 1 \/ (2 + m_0)$. Each vector $v$ is half Gaussian noise and
+half a random combination of the 16 lowest eigenvectors of $D^dagger D$ on its training
+configuration, which noise alone almost never probes (@sec-diagnosis). Training runs in
+single precision, and so does $M$ inside the solves, whose residuals and stopping test stay
+in double precision; the solutions are therefore those of double-precision CG. The axial
+gauge transformation is rebuilt from the links along a maximal tree and projected back onto
+U(1), since single-precision links drift from unit modulus and would otherwise make it
+non-unitary.
 
-_Software and compute._ PyTorch @paszke2019 and PyTorch Geometric @fey2019. The CG cost
-study and the timings run on four CPU threads of a laptop; training and the solves of
-@fig-lp on its GPU.
+_Architecture sweep._ On 9 December, after the first run (four layers of eight channels,
+Gaussian training vectors), 22 networks of 2 to 8 channels and 2 to 8 layers, each with
+and without low-mode vectors, were trained at $m_0 = -0.2$ and scored at $L = 32$
+(`benchmarks/architecture_sweep.py`). Iterations fell with depth and barely with width,
+and wall time was lowest from four to eight layers of four channels; the deepest of them
+was kept. Since the sweep scored on the first run's $L = 32$ test configurations, the
+results of @sec-results use fresh $L = 16$ and $32$ ones, sampled with new seeds; the
+$L = 8$ test configurations were not used by the sweep and are kept.
+
+_Software and compute._ PyTorch @paszke2019 and PyTorch Geometric @fey2019. Everything
+runs on four CPU threads of a laptop.
 
 #bibliography("refs.bib", title: [References], style: "american-physics-society")

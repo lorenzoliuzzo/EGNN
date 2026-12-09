@@ -352,13 +352,23 @@ def plot_learned_preconditioner(results_dir: Path, plots_dir: Path, kind: str = 
     ax_rot.legend(loc="upper left")
     ax_rot.grid(axis="x", visible=False)
 
+    ends = []
     for m0 in masses:
         shade = 0.25 + 0.75 * (masses[0] - m0) / (masses[0] - masses[-1])
         g = np.array([gain(L, m0, 1) for L in volumes])
         ax_l.errorbar(volumes, g[:, 0], g[:, 1], fmt="o-", color=ACCENT, alpha=shade)
-        # labelled at the line's end: a legend has nowhere to go that misses the data
-        ax_l.annotate(f"${m0:g}$", (volumes[-1], g[-1, 0]), xytext=(6, 0),
-                      textcoords="offset points", va="center", color=ACCENT, alpha=shade)
+        ends.append((g[-1, 0], m0, shade))
+    # labelled at the line's end, since a legend has nowhere to go that misses the data;
+    # lines that end close together get their labels pushed apart
+    ends.sort()
+    gap = 0.11 * (max(e[0] for e in ends) - min(e[0] for e in ends) or 1.0)
+    placed = []
+    for y, m0, shade in ends:
+        y_text = max(y, placed[-1] + gap) if placed else y
+        placed.append(y_text)
+        ax_l.annotate(f"${m0:g}$", (volumes[-1], y), xytext=(6, y_text),
+                      textcoords=("offset points", "data"), va="center", color=ACCENT,
+                      alpha=shade)
     ax_l.set_xscale("log", base=2)
     ax_l.set_xticks(volumes, [str(L) for L in volumes])
     ax_l.set_xlabel("lattice size $L$")

@@ -106,32 +106,37 @@
   content((2.25, 0), text(fill: accent, size: 0.8em)[$W_p U_p$], anchor: "west")
 })
 
-// (d) The layer stack of K: channel widths 1 -> 8 -> 8 -> 8 -> 1, each layer the transport
-// convolution sum_p W_p U_p over the empty path and the four one-link hops; under each layer,
-// how many links away a site's output can see.
+// (d) The layer stack of K: eight layers, channel widths 1 -> 4 -> ... -> 4 -> 1, each the
+// transport convolution sum_p W_p U_p over the empty path and the four one-link hops; layers
+// 3-6 are drawn as one dotted box. Under each layer, how many links away a site's output can
+// see.
 #let network-diagram(size: 0.85em) = {
   set text(size: size)
   let layer(a, b) = [$#a -> #b$ \ #text(fill: muted, size: 0.85em)[$sum_p W_p U_p$]]
   let reach(body) = text(fill: muted, size: 0.85em, body)
   diagram(
-    spacing: (0.9em, 0.5em),
+    spacing: (0.75em, 0.5em),
     node-stroke: 0.7pt + ink,
     node-inset: 4pt,
     node-corner-radius: 3pt,
     node((0, 0), $psi$, stroke: none, name: <in>),
-    node((1, 0), layer(1, 8), name: <l1>),
-    node((2, 0), layer(8, 8), name: <l2>),
-    node((3, 0), layer(8, 8), name: <l3>),
-    node((4, 0), layer(8, 1), name: <l4>),
-    node((5, 0), text(fill: accent)[$K psi$], stroke: none, name: <out>),
+    node((1, 0), layer(1, 4), name: <l1>),
+    node((2, 0), layer(4, 4), name: <l2>),
+    node((3, 0), [4 more \ #text(fill: muted, size: 0.85em)[$4 -> 4$]], name: <mid>,
+         stroke: (paint: muted, thickness: 0.7pt, dash: "dashed")),
+    node((4, 0), layer(4, 4), name: <l7>),
+    node((5, 0), layer(4, 1), name: <l8>),
+    node((6, 0), text(fill: accent)[$K psi$], stroke: none, name: <out>),
     edge(<in>, <l1>, "-|>"),
     edge(<l1>, <l2>, "-|>"),
-    edge(<l2>, <l3>, "-|>"),
-    edge(<l3>, <l4>, "-|>"),
-    edge(<l4>, <out>, "-|>", stroke: 0.7pt + accent),
+    edge(<l2>, <mid>, "-|>"),
+    edge(<mid>, <l7>, "-|>"),
+    edge(<l7>, <l8>, "-|>"),
+    edge(<l8>, <out>, "-|>", stroke: 0.7pt + accent),
     node((1, 1), reach[1 link], stroke: none),
     node((2, 1), reach[2], stroke: none),
-    node((3, 1), reach[3], stroke: none),
-    node((4, 1), reach[4 links], stroke: none),
+    node((3, 1), reach[3–6], stroke: none),
+    node((4, 1), reach[7], stroke: none),
+    node((5, 1), reach[8 links], stroke: none),
   )
 }
