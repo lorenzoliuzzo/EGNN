@@ -107,7 +107,10 @@
     critical mass and #num("lp.L32.m+0.20.transport.gain") away from it, with the same count
     after a random gauge rotation, while a plain CNN of the same size is slower than no
     preconditioner. Every solution agrees with conjugate gradient to solver tolerance. The gain
-    is smallest where it is needed most, and one preconditioned step costs
+    is smallest where it is needed most: near the critical mass a few topological modes
+    and a band of low modes lie beyond the network's reach, and deflating the 32 lowest
+    as well cuts the iterations #num("dg.defl.L32.k32.transport.gain")-fold at $L = 32$. One
+    preconditioned step costs
     #num("lp.cpu.L32.step_cost", digits: 0) plain ones, so wall time is not yet reduced.
   ]
 ]
@@ -132,7 +135,8 @@ simulation approximate.
 
 @sec-lgt recalls lattice gauge theory, @sec-graph and @sec-sampler build and validate the
 exact simulation, @sec-cost locates its cost, @sec-precond introduces the learned
-preconditioner and its structure, and @sec-results measures it; methods are in
+preconditioner and its structure, @sec-results measures it, and @sec-diagnosis traces where
+it falls short; methods are in
 @sec-methods. Every number is written by the code that computed it.
 
 = Lattice gauge theory in brief <sec-lgt>
@@ -320,8 +324,8 @@ _Row 5._ At $L = 32$ and $m_0 = -0.2$ preconditioned CG needs
 #num("lp.L32.m-0.20.transport.gain"); at $m_0 = 0.2$ it is
 #num("lp.L32.m+0.20.transport.gain") (@fig-lp(a)). The second half of the claim fails: the
 gain shrinks toward the critical mass instead of growing. There the slowest modes of
-$D^dagger D$ span the lattice, while $K$ reaches four sites; this is what the multigrid
-structure of Lehner and Wettig @lehner2023 addresses. The even–odd baseline was not run.
+$D^dagger D$ span the lattice, while $K$ reaches four sites (@sec-diagnosis); this is what
+the multigrid structure of Lehner and Wettig @lehner2023 addresses. The even–odd baseline was not run.
 
 _Row 6._ A random gauge rotation of every configuration changes nothing physical. The
 transport network's iteration counts stay the same solve by solve, and $K$ violates
@@ -396,6 +400,56 @@ _Next steps._ The July validation runs of @sec-sampler are rerun through the pip
 without $M$ settles the second half of row 8 if ten trajectories fit in an evening; code
 freeze 27 Dec, summary and code sent 7 Jan.
 
+= Why the gain shrinks near the critical mass <sec-diagnosis>
+
+The network does not fail near $m_c$; it improves the spectrum equally everywhere, and a
+few isolated modes of topological origin, with a band of low modes behind them, set the
+cost there. A dense eigensolve of $A = D^dagger D$ and of $K^dagger A K$, which has the
+spectrum of $M A$, gives the condition number with and without $M$
+(`benchmarks/critical_spectrum.py`). $M$ divides it by
+#num("dg.spec.L32.m+0.20.kappa_ratio", digits: 0) at $m_0 = 0.2$ and
+#num("dg.spec.L32.m-0.20.kappa_ratio", digits: 0) at $m_0 = -0.2$ on the same $L = 32$
+configuration, and by 43 to 45 at both masses and all three volumes. But at $m_0 = -0.2$ the
+condition number left over is #num("dg.spec.L32.m-0.20.kappa_MA", digits: 0), against
+#num("dg.spec.L32.m+0.20.kappa_MA", digits: 1) at $m_0 = 0.2$. Two eigenvalues carry most
+of it: removing them takes it to #num("dg.spec.L32.m-0.20.kappa_MA_defl2", digits: 0), and
+removing 64 to #num("dg.spec.L32.m-0.20.kappa_MA_defl64", digits: 1).
+
+The two are the real modes of the Wilson operator of @sec-lgt, a degenerate pair because
+the flavours are two (`benchmarks/topology_low_modes.py`). On each configuration the
+smallest eigenvalue of $A$ follows $(m_0 - m_c)^2$, with $m_c$ the critical mass of its
+nearest real mode: the logarithms correlate at
+#num("dg.topo.L8.log_corr", digits: 2) over #num("dg.topo.L8.n_configs", digits: 0)
+configurations at $L = 8$ and #num("dg.topo.L16.log_corr", digits: 2) at $L = 16$. The
+chirality-weighted count of real modes, with the two-dimensional chirality $i gamma_1
+gamma_2$, equals $-2Q$ on #num("dg.topo.L8.index_matches", digits: 0) of
+#num("dg.topo.L8.n_configs", digits: 0) configurations at $L = 8$, the misses expected on
+rough configurations at $beta = 2$. The per-configuration critical masses spread from
+#num("dg.topo.L8.mc_min", digits: 2) to #num("dg.topo.L8.mc_max", digits: 2), so at a fixed
+$m_0$ the slow-down depends on where a topological mode sits, global information that a
+network reaching four links cannot see.
+
+The training loss barely sees these modes: on random vectors a mode has weight $1\/(4V)$.
+Drawing half of the training vectors from the 16 lowest eigenvectors of each training
+configuration (`benchmarks/lowmode_loss.py`) raises the gain at $L = 32$ from
+#num("dg.lowmode.L32.m-0.20.f0.0.gain") to #num("dg.lowmode.L32.m-0.20.f0.5.gain") at
+$m_0 = -0.2$ and from #num("dg.lowmode.L32.m+0.20.f0.0.gain") to
+#num("dg.lowmode.L32.m+0.20.f0.5.gain") at $m_0 = 0.2$; nine tenths is worse
+(#num("dg.lowmode.L32.m-0.20.f0.9.gain")). It helps everywhere and cures nothing.
+
+Exact deflation does (`benchmarks/deflation.py`). Solving on the complement of the $k$
+lowest eigenvectors of $A$ and adding their part exactly leaves the solution unchanged, to
+#num("dg.defl.max_x_rel_err", sci: true). At $m_0 = -0.2$ and $L = 16$, deflating
+$k = 32$ modes alone gains #num("dg.defl.L16.k32.cg.gain") and $M$ alone
+#num("dg.defl.L16.k0.transport.gain"); together they gain
+#num("dg.defl.L16.k32.transport.gain"), more than the product, because $M$ takes the bulk
+of the spectrum and deflation its bottom. At $L = 32$
+(#num("dg.defl.L32.n_configs", digits: 0) configurations) the pair gains
+#num("dg.defl.L32.k32.transport.gain"). The two topological modes alone gain only
+#num("dg.defl.L32.k2.cg.gain"): CG spends its iterations on the band, whose size grows with
+the volume. The eigensolve is not counted, and in HMC it would follow every update; a
+coarse grid @lehner2023 is the scalable way to give $K$ the same reach.
+
 = Conclusions and limits <sec-conclusions>
 
 Built from the theory's own parallel transports, a network can speed up an exact solve
@@ -404,7 +458,9 @@ it cuts conjugate gradient's iterations three- to sevenfold, in any gauge. Equiv
 what makes this possible: the same layers without the links are worse than no
 preconditioner, and fixing the gauge buys a gauge-blind network a gain that a rotation takes
 away. Two results limit the claim. The gain is smallest near the critical mass, where the
-solve is most expensive, because a local $K$ cannot reach modes that span the lattice; and
+solve is most expensive, because a local $K$ cannot reach modes that span the lattice:
+topological real modes of the Wilson operator and a band of low modes behind them, which
+exact deflation removes (@sec-diagnosis); and
 a preconditioned step costs fifteen CG steps, so fewer iterations do not yet mean less
 time. Coarse-grid layers @lehner2023 address both. The study is 2D only, while 4D SU(3) is
 where learned preconditioners pay in practice @lehner2023; the electroweak transport with a

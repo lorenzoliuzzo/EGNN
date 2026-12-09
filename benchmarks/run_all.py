@@ -93,11 +93,54 @@ def preconditioner_numbers() -> dict:
     return out
 
 
+def diagnosis_numbers() -> dict:
+    """Why the gain shrinks near m_c: the spectrum of K^dag A K, the topological modes,
+    the low-mode training loss and exact deflation (benchmarks/critical_spectrum.py,
+    topology_low_modes.py, lowmode_loss.py, deflation.py)."""
+    out = {}
+    for r in json.loads((RESULTS / "critical_spectrum.json").read_text()):
+        tag = f"spec.L{r['L']}.m{r['m0']:+.2f}"
+        out[f"{tag}.kappa_A"] = r["kappa_A"]
+        out[f"{tag}.kappa_MA"] = r["kappa_MA"]
+        out[f"{tag}.kappa_ratio"] = r["kappa_A"] / r["kappa_MA"]
+        for k, kappa in r["deflated_kappa_MA"].items():
+            out[f"{tag}.kappa_MA_defl{k}"] = kappa
+    topo = json.loads((RESULTS / "topology_low_modes.json").read_text())
+    for L in sorted({r["L"] for r in topo}):
+        rows = [r for r in topo if r["L"] == L]
+        out[f"topo.L{L}.n_configs"] = len(rows)
+        out[f"topo.L{L}.index_matches"] = sum(r["index"] == -2 * round(r["Q"]) for r in rows)
+        near = [r for r in rows if r["closest_mc_distance"] is not None
+                and np.isfinite(r["closest_mc_distance"])]
+        lam = np.log([r["lowest_A"][0] for r in near])
+        dist = np.log([r["closest_mc_distance"] ** 2 for r in near])
+        out[f"topo.L{L}.log_corr"] = float(np.corrcoef(lam, dist)[0, 1])
+        masses = [m for r in rows for m in r["critical_m0"]]
+        out[f"topo.L{L}.mc_min"] = min(masses)
+        out[f"topo.L{L}.mc_max"] = max(masses)
+    for r in json.loads((RESULTS / "lowmode_loss.json").read_text()):
+        if "gain" in r:
+            out[f"lowmode.L{r['L']}.m{r['m0']:+.2f}.f{r['fraction']:.1f}.gain"] = {
+                "value": r["gain"], "err": r["gain_err"]}
+    defl = json.loads((RESULTS / "deflation.json").read_text())
+    for L in sorted({r["L"] for r in defl}):
+        for k in sorted({r["k"] for r in defl}):
+            for solver in ("cg", "transport"):
+                sel = [r for r in defl if r["L"] == L and r["k"] == k and r["solver"] == solver]
+                out[f"defl.L{L}.k{k}.{solver}.gain"] = mean_err(
+                    np.array([r["cg_iterations"] / r["iterations"] for r in sel]))
+        out[f"defl.L{L}.n_configs"] = len({r["config"] for r in defl if r["L"] == L})
+    out["defl.max_x_rel_err"] = max(r["x_rel_err"] for r in defl)
+    return out
+
+
 def figures() -> None:
     # flat dotted keys, the form report/common.typ's num() looks up
     numbers = {f"cg.{k}": v for k, v in cg_numbers().items()}
     if (RESULTS / "learned_preconditioner.npz").exists():
         numbers.update({f"lp.{k}": v for k, v in preconditioner_numbers().items()})
+    if (RESULTS / "deflation.json").exists():
+        numbers.update({f"dg.{k}": v for k, v in diagnosis_numbers().items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
     for kind in ("report", "slide"):
