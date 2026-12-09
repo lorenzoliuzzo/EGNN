@@ -109,11 +109,12 @@ def low_modes(smc: StandardModelHMC, u: torch.Tensor, m0: float) -> torch.Tensor
 
 
 def train(smc: StandardModelHMC, configs: list[torch.Tensor], m0: float, equivariant: bool,
-          device: torch.device) -> tuple[LearnedPreconditioner, list[float], float]:
+          device: torch.device, seed: int = 0,
+          ) -> tuple[LearnedPreconditioner, list[float], float]:
     ei = smc.edge_index.to(device)
     data = [(background(ei, u.to(device), equivariant), normal_op(smc, u.to(device), m0, device),
              low_modes(smc, u, m0).to(device)) for u in configs]
-    torch.manual_seed(0)
+    torch.manual_seed(seed)
     # D's diagonal is m0 + 2r, so K starts near the leading term of D^-1
     model = LearnedPreconditioner(len(data[0][0].src), CHANNELS, LAYERS,
                                   init_scale=1 / (2 + m0)).to(device)
