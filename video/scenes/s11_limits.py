@@ -49,12 +49,14 @@ class S11Limits(Narrated):
             self.play(FadeIn(cnn))
 
         first = card("1 · the gain is smallest near the critical mass",
-                     "the slow modes span the lattice; $K$ sees 8 sites", 1.0)
+                     "the slow modes span the lattice; $K$ sees 8 sites", 1.4)
         second = card("2 · the network was re-chosen after the first run",
-                      "picked by a sweep, tested on fresh configurations", -1.0)
+                      "picked by a sweep, tested on fresh configurations", -0.2)
+        third = card("3 · against even–odd CG, the method real codes use",
+                     "fewer iterations, not yet less time", -1.8)
         with self.beat():
             self.play(*[FadeOut(m) for m in self.mobjects])
-            caveats = label("two honest caveats", 1.05, INK).to_edge(UP, 0.7)
+            caveats = label("three honest caveats", 1.05, INK).to_edge(UP, 0.7)
             self.play(FadeIn(caveats), run_time=self.segment_seconds())
             self.cue()
             self.play(FadeIn(first[0]), FadeIn(first[1]))
@@ -64,4 +66,8 @@ class S11Limits(Narrated):
             self.play(FadeIn(second[0]), FadeIn(second[1]))
             self.cue()
             self.play(FadeIn(second[2]))
+            self.cue()
+            self.play(FadeIn(third[0]), FadeIn(third[1]))
+            self.cue()
+            self.play(FadeIn(third[2]))
         self.play(*[FadeOut(m) for m in self.mobjects])

@@ -156,12 +156,26 @@ We can help it, by fixing the gauge first | and setting as many links as possibl
 
 And the answer never changes. | Every solve stops at the same residual, one part in a hundred million. | The learned solutions agree with plain conjugate gradient to the same precision, | and the network is gauge equivariant to the last digit a computer can hold.
 
-> Two caveat cards: "gain smallest near m_c: reach 8 sites < slow modes", and "the network was re-chosen after the first run: a sweep at one mass, tested on fresh configurations".
+> Three caveat cards: "gain smallest near m_c: reach 8 sites < slow modes", "the network was re-chosen after the first run: a sweep at one mass, tested on fresh configurations", and "against even–odd CG: fewer iterations, not yet less time".
 
-Two honest caveats. | First, the gain is smallest where it is needed most: | near the critical mass, the slowest modes stretch across the whole lattice, farther than a network that sees eight sites can reach. | Second, this network is not the one I first planned: the first, wider and shallower, was slower than plain conjugate gradient on the clock, | so I chose a deeper one with a sweep at one mass, and tested it on fresh configurations it had never been scored on.
+Three honest caveats. | First, the gain is smallest where it is needed most: | near the critical mass, the slowest modes stretch across the whole lattice, farther than a network that sees eight sites can reach. | Second, this network is not the one I first planned: the first, wider and shallower, was slower than plain conjugate gradient on the clock, | so I chose a deeper one with a sweep at one mass, and tested it on fresh configurations it had never been scored on. | Third, real codes first halve the problem with a trick called even–odd preconditioning, | and against that, the network still saves iterations, but not yet time.
 
-## s12 answer
+## s12 dynamical
 
-> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain and time saving in accent, then "next: a coarse grid that reaches the slow modes".
+> Title "inside the simulation"; a tag "12 solves per trajectory". Axes: plaquette against trajectory at m0 = −0.15; the plain-CG chain drawn in muted grey, then the learned-M chain in accent on top of it.
 
-So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, without changing a single answer, and on a CPU the solve takes {lp.cpu.L32.m+0.20.time_gain:.0f} times less time. | A coarse grid that reaches the slow modes near the critical mass is what comes next.
+So far the network only solved on fixed configurations. | In a simulation with dynamical quarks, the solve sits inside the sampler itself, twelve times on every trajectory. | So here is the real test: | run the sampler twice from the same start, with the same random numbers, | once with plain conjugate gradient and once with the network.
+
+> Tags in accent: "same accept / reject at every trajectory", "plaquettes agree to 10⁻¹⁰"; then two bars of CG iterations per trajectory, plain and learned, with the gain.
+
+The two chains accept and reject exactly the same trajectories, | and their plaquettes agree to ten decimal places: the network changed nothing. | But it needed about {sw.m-0.15.iteration_gain:.0f} times fewer iterations to get there.
+
+> Log-log axes: the pion mass against the PCAC quark mass at five bare masses, with error bars; the line of slope 2/3 through them in muted grey.
+
+And the physics comes out right. | As the quarks get lighter, so does the pion, | close to the two-thirds power law predicted for this model, | though five masses cannot yet tell it apart from a square root.
+
+## s13 answer
+
+> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain and time saving in accent, "dynamical HMC: every trajectory unchanged" in accent, then "next: a coarse grid that reaches the slow modes" and "next: beat even–odd on the clock".
+
+So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, and on a CPU the solve takes {lp.cpu.L32.m+0.20.time_gain:.0f} times less time. | Inside a full simulation with quarks, it left every single trajectory unchanged. | What comes next is a coarse grid that reaches the slow modes near the critical mass, | and beating even–odd preconditioning on the clock.
