@@ -27,11 +27,21 @@ report the Pareto front and the step cost at which it would break even.
 Unchanged from rows 5–8: same ensembles, same train/test split, train at L = 8, rtol 1e-8,
 CG in double precision, the gauge-rotation and exactness checks re-run for every model kept.
 
-- [ ] **1.0 Profile one step** (½ day). Time A, M (split into K, K†, the hops, the einsum)
+- [x] **1.0 Profile one step** (½ day). Time A, M (split into K, K†, the hops, the einsum)
   and CG's vector work, on four CPU threads and on the GPU (check `nvidia-smi` first: it is
   shared). Output: seconds and multiply count per site for each part, in
   `results/step_profile.json`. This says which of the following tasks can pay.
-- [ ] **1.1 Same network, faster code** (1 day). These change no weight and no iteration
+  **Done 2026-12-09** (CPU only; `benchmarks/profile_step.py`, `results/profile_step.json`).
+  At L = 32: A 0.76 ms, M 8.3 ms, so a step cost 11.5 CG steps. Inside an 8 → 8 layer the
+  hops and the einsum took 0.58 of its 1.62 ms; the rest was allocating and zero-filling
+  fresh fields (scatter-add hops, the stacked paths), ~40% of the layer.
+- [x] **1.1 Same network, faster code** (1 day). **Done 2026-12-09** (`cf3e82f`): hops as
+  precomputed gathers (each node has one edge in and out per block), the weight contraction
+  as one GEMM. M 8.3 → 3.4 ms, step cost 11.5 → 5.5; outputs match the edge-by-edge
+  definition to 1e-12 (new test, U(1) and 2×2 links). M in complex64 inside the
+  complex128 CG: step cost 3.2–3.3, iterations 195 vs 194, and the learned solve takes
+  0.83–0.88 of CG's wall time with the original network. `torch.compile` not tried.
+  Timings vary ~20% on the shared machine. These change no weight and no iteration
   count, so only the time moves:
   fuse the five paths into one gather and one batched matmul; drop the identity-path copy;
   `torch.compile` (part of torch, no new dependency); apply M in single precision inside the
@@ -45,6 +55,18 @@ CG in double precision, the gauge-rotation and exactness checks re-run for every
   L = 8, 16, 32 and the CPU step cost. Output: `benchmarks/preconditioner_sweep.py`,
   `results/preconditioner_sweep.{json,npz}`, and a Pareto figure (time gain against
   multiply count per site).
+  **First pass done 2026-12-09** (`benchmarks/architecture_sweep.py`,
+  `results/architecture_sweep.json`; m0 = −0.2 only, scored at L = 32 on 10 held-out
+  configurations, M in complex64, wall time median of 3, CPU, 4 threads). Training now
+  takes 7–14 s per model. Depth, not width, buys iterations; low-mode training vectors
+  (f = 0.5) help every architecture by 10–30%. Gain / time vs CG: C8×4 (current) 4.29 /
+  0.61, with f = 0.5 5.11 / 0.57; C4×4 f0.5 4.71 / 0.47; C4×6 f0.5 6.05 / 0.48;
+  **C4×8 f0.5 6.91 ± 0.22 / 0.51**; C2×6 f0.5 5.24 / 0.50. Wall time is flat at ~half of
+  CG's from 4 to 8 layers; iterations keep falling with depth. True residual ≤ 1.0e-8
+  everywhere. Still to do: m0 = +0.2 and the other masses, L = 8 and 16, more timing
+  repeats, the restricted spin structure, the Pareto figure. Decision needed: whether the
+  report's headline model (pre-registered 4 Dec as C8×4) is replaced or the new one is
+  reported as Phase 1's result next to it.
 - [ ] **1.3 Even–odd baseline, alone and combined** (1 day). Solve the Schur complement on
   odd sites (half the unknowns, the standard classical trick, promised in row 5). Then train
   the best sweep model on the even–odd operator. This is the honest competitor: a learned M

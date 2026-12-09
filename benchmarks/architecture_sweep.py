@@ -35,7 +35,7 @@ from src.preconditioner import LearnedPreconditioner, background  # noqa: E402
 RESULTS = Path(__file__).parent.parent / "results"
 OUT = RESULTS / "architecture_sweep.json"
 M0 = -0.2
-ARCHITECTURES = [(c, n) for c in (4, 8) for n in (2, 3, 4)]
+ARCHITECTURES = [(c, n) for c in (4, 8) for n in (2, 3, 4)] + [(2, 4), (2, 6), (2, 8), (4, 6), (4, 8)]
 FRACTIONS = (0.0, 0.5)
 TEST_L = 32
 TIMED = 3
