@@ -20,14 +20,14 @@ import torch  # noqa: E402
 
 from benchmarks.critical_spectrum import dense  # noqa: E402
 from benchmarks.learned_preconditioner import (  # noqa: E402
-    CHANNELS,
-    LAYERS,
     MAX_ITER,
     N_TEST,
     N_TRAIN,
     RTOL,
     TRAIN_L,
-    WEIGHTS,
+    V1_CHANNELS,
+    V1_LAYERS,
+    V1_WEIGHTS,
     ensemble,
     normal_op,
 )
@@ -58,8 +58,8 @@ def deflated_solve(apply_a, b: torch.Tensor, w: torch.Tensor, lam: torch.Tensor,
 
 def main() -> None:
     torch.set_num_threads(4)
-    model = LearnedPreconditioner(4, CHANNELS, LAYERS)
-    model.load_state_dict(torch.load(WEIGHTS / f"m{M0:+.2f}_transport.pt"))
+    model = LearnedPreconditioner(4, V1_CHANNELS, V1_LAYERS)
+    model.load_state_dict(torch.load(V1_WEIGHTS / f"m{M0:+.2f}_transport.pt"))
     model = model.to(torch.complex128)
     # resumable: the L = 32 eigensolves are large enough to be stopped under memory
     # pressure, so every finished configuration is saved and skipped on the next run

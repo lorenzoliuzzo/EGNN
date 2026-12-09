@@ -24,17 +24,20 @@ import torch  # noqa: E402
 from benchmarks.critical_spectrum import dense  # noqa: E402
 from benchmarks.learned_preconditioner import (  # noqa: E402
     BATCH,
-    CHANNELS,
-    LAYERS,
     LR,
     MAX_ITER,
+    N_LOW,
     N_TEST,
     N_TRAIN,
     RTOL,
     STEPS,
     TRAIN_L,
+    V1_CHANNELS,
+    V1_LAYERS,
+    V1_WEIGHTS,
     WEIGHTS,
     ensemble,
+    low_modes,
     normal_op,
 )
 from src.dirac import pcg  # noqa: E402
@@ -47,20 +50,12 @@ from src.preconditioner import (  # noqa: E402
 RESULTS = Path(__file__).parent.parent / "results"
 MASSES = (0.2, -0.15, -0.2)
 FRACTIONS = (0.5, 0.9)
-N_LOW = 16
 VOLUMES = (8, 16, 32)
 CPU = torch.device("cpu")
 
 
-def low_modes(smc, u: torch.Tensor, m0: float) -> torch.Tensor:
-    n = u.shape[0] // 4
-    a = dense(normal_op(smc, u.to(torch.complex128), m0, CPU), n)
-    _, vec = torch.linalg.eigh((a + a.conj().T) / 2)
-    return vec[:, :N_LOW].T.reshape(N_LOW, n, 1, 4).to(torch.complex64)
-
-
 def train(smc, configs: list[torch.Tensor], m0: float, fraction: float,
-          channels: int = CHANNELS, layers: int = LAYERS) -> tuple[LearnedPreconditioner, float]:
+          channels: int = V1_CHANNELS, layers: int = V1_LAYERS) -> tuple[LearnedPreconditioner, float]:
     data = [(background(smc.edge_index, u, True), normal_op(smc, u, m0, CPU),
              low_modes(smc, u, m0)) for u in configs]
     torch.manual_seed(0)
@@ -120,8 +115,8 @@ def main() -> None:
     rows = []
     for m0 in MASSES:
         models = {}
-        base = LearnedPreconditioner(4, CHANNELS, LAYERS)
-        base.load_state_dict(torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt"))
+        base = LearnedPreconditioner(4, V1_CHANNELS, V1_LAYERS)
+        base.load_state_dict(torch.load(V1_WEIGHTS / f"m{m0:+.2f}_transport.pt"))
         models[0.0] = base.to(torch.complex128)
         for f in FRACTIONS:
             model, seconds = train(smc8, train_cfgs, m0, f)

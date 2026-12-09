@@ -17,12 +17,12 @@ import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
 from benchmarks.learned_preconditioner import (  # noqa: E402
-    CHANNELS,
-    LAYERS,
     N_TEST,
     N_TRAIN,
     TRAIN_L,
-    WEIGHTS,
+    V1_CHANNELS,
+    V1_LAYERS,
+    V1_WEIGHTS,
     ensemble,
     normal_op,
 )
@@ -55,8 +55,8 @@ def main() -> None:
         n = u.shape[0] // 4
         bg = background(smc.edge_index, u, equivariant=True)
         for m0 in MASSES:
-            model = LearnedPreconditioner(len(bg.src), CHANNELS, LAYERS)
-            model.load_state_dict(torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt"))
+            model = LearnedPreconditioner(len(bg.src), V1_CHANNELS, V1_LAYERS)
+            model.load_state_dict(torch.load(V1_WEIGHTS / f"m{m0:+.2f}_transport.pt"))
             model = model.to(torch.complex128)
             with torch.no_grad():
                 a = dense(normal_op(smc, u, m0, torch.device("cpu")), n)

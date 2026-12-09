@@ -13,10 +13,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import torch  # noqa: E402
 
 from benchmarks.learned_preconditioner import (  # noqa: E402
-    CHANNELS,
-    LAYERS,
     N_TEST,
-    WEIGHTS,
+    V1_CHANNELS,
+    V1_LAYERS,
+    V1_WEIGHTS,
     ensemble,
     normal_op,
 )
@@ -41,8 +41,8 @@ def main() -> None:
     torch.set_num_threads(4)
     smc, cfgs = ensemble(L, N_TEST)
     u = cfgs[0].to(torch.complex128)
-    model = LearnedPreconditioner(4, CHANNELS, LAYERS)
-    model.load_state_dict(torch.load(WEIGHTS / f"m{M0:+.2f}_transport.pt"))
+    model = LearnedPreconditioner(4, V1_CHANNELS, V1_LAYERS)
+    model.load_state_dict(torch.load(V1_WEIGHTS / f"m{M0:+.2f}_transport.pt"))
     model = model.to(torch.complex128)
     bg = background(smc.edge_index, u, True)
     apply_a = normal_op(smc, u, M0, torch.device("cpu"))
@@ -58,7 +58,7 @@ def main() -> None:
                                              w - 0.1 * w, w + 0.1 * w,
                                              torch.sum(w.conj() * w).real), v)
         mid = model.layers[1]
-        psi = torch.randn(L * L, CHANNELS, 1, 4, dtype=torch.complex128)
+        psi = torch.randn(L * L, V1_CHANNELS, 1, 4, dtype=torch.complex128)
         out["layer8x8"] = timed(lambda w: mid(w, bg), psi)
         out["layer8x8_hops"] = timed(bg.hops, psi)
     cg_step = out["A"] + out["vector_ops"]
