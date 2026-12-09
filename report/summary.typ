@@ -7,7 +7,7 @@
 // headings, "FIG. 1." captions; the two-column layout follows REVTeX (APS), with
 // full-width figures floated across the page.
 #import "common.typ": num, claim, ink, muted, accent
-#import "diagrams.typ": lattice-diagram, hmc-flow-diagram, stencil-diagram
+#import "diagrams.typ": lattice-diagram, hmc-flow-diagram, stencil-diagram, network-diagram
 
 #let twocol = sys.inputs.at("columns", default: "1") == "2"
 #let base = if twocol { 10pt } else { 11pt }
@@ -130,10 +130,54 @@ _learn_ observables from configurations. Here the same algebra implements the ex
 operators of the theory, and the question is where a network can help without making the
 simulation approximate.
 
-@sec-graph and @sec-sampler build and validate the exact simulation, @sec-cost locates its
-cost, @sec-precond introduces the learned preconditioner and @sec-results measures it;
-methods are in @sec-methods. Every number is written by the code that computed
-it.
+@sec-lgt recalls lattice gauge theory, @sec-graph and @sec-sampler build and validate the
+exact simulation, @sec-cost locates its cost, @sec-precond introduces the learned
+preconditioner and its structure, and @sec-results measures it; methods are in
+@sec-methods. Every number is written by the code that computed it.
+
+= Lattice gauge theory in brief <sec-lgt>
+
+In Euclidean time a quantum field theory is a statistical system. An expectation value is
+$ chevron.l O chevron.r = 1/Z integral cal(D) U thin O[U] thin e^(-S[U]), $ <eq-pathint>
+with a real, positive weight once the fermions are integrated out (below), so Monte Carlo
+can sample it. A hypercubic grid of spacing $a$ makes the integral finite-dimensional, and
+it is the one regulator that keeps the gauge symmetry exact @wilson1974 @gattringer2010;
+physics is the continuum limit $a -> 0$.
+
+The gauge field lives on the links, not on the sites. A continuum field $A_mu$ enters
+through the parallel transporter along one link, $U_mu (x) = e^(i a g A_mu (x)) in G$,
+which carries a field at $x + hat(mu)$ to $x$. A local change of frame $G(x)$ turns it
+into $G(x) U_mu (x) G(x + hat(mu))^dagger$, so only closed loops of links are gauge
+invariant. The smallest one, the plaquette
+#if twocol [
+  $ U_p = U_mu (x) U_nu (x + hat(mu)) U_mu^dagger (x + hat(nu)) U_nu^dagger (x) \
+    = e^(i a^2 g F_(mu nu)(x) + O(a^3)), $ <eq-plaq>
+] else [
+  $ U_p = U_mu (x) U_nu (x + hat(mu)) U_mu^dagger (x + hat(nu)) U_nu^dagger (x)
+    = e^(i a^2 g F_(mu nu)(x) + O(a^3)), $ <eq-plaq>
+]
+is a lattice field strength. For U(1) the Wilson action $S_G = beta sum_p (1 - "Re" U_p)$
+tends to the Maxwell action $1/4 integral d^d x thin F_(mu nu) F_(mu nu)$ if
+$beta = 1\/(g^2 a^(4-d))$ (for SU($N$), $"Re" U_p -> "Re" "tr" U_p \/ N$ and, in four
+dimensions, $beta = 2N\/g^2$). In two dimensions $g$ has the dimension of a mass, so the
+continuum limit at fixed physics is $beta = 1\/(g a)^2 -> infinity$. On a periodic U(1)
+lattice the plaquette angles also add up to an integer, the topological charge
+$Q = 1/(2 pi) sum_p arg U_p$, the lattice form of the flux $1/(2 pi) integral F$.
+
+Quarks are Grassmann fields and cannot be sampled. They are integrated out exactly, which
+puts $det D$ into the weight; two degenerate flavours give $det(D^dagger D) >= 0$, which
+@sec-cost turns into a linear solve. A naive lattice derivative describes $2^d$ species
+instead of one, and no local lattice operator with exact chiral symmetry avoids these
+doublers @nielsen1981. Wilson's operator, @eq-dirac below, adds a second-derivative term
+that gives the doublers a mass of order $r\/a$ and removes them as $a -> 0$, at the price
+of chiral symmetry: the quark mass is no longer protected, and the massless point moves
+from $m_0 = 0$ to a negative critical mass $m_c$. Near $m_c$ the smallest eigenvalue of
+$D^dagger D$ heads to zero, the slow-down of @sec-cost. Since $D$ depends on $m_0$ only
+through $D(m_0) = D(0) + m_0$, each real eigenvalue $lambda$ of $D(0)$ gives a mass
+$m_0 = -lambda$ at which that configuration has an exact zero mode, and on smooth
+configurations the chirality-weighted count of these real modes is fixed by $Q$, the
+lattice index theorem @gattringer2010. Each configuration therefore has its own critical
+mass.
 
 = Gauge theory on a graph <sec-graph>
 
@@ -210,11 +254,32 @@ $L = 8$ finite volume cuts the low modes off and the cost barely moves.
 
 = A learned preconditioner <sec-precond>
 
-The network $K$ is a stack of parallel-transport convolutions @lehner2023 (@fig-stencil),
-$ (K psi)(x) = sum_p W_p U_p (x) psi(x + p), $ <eq-ptc>
-over the empty path and the four one-link hops, with a learned $4 times 4$ spin matrix
-$W_p$ for each path and pair of channels. Four layers of eight channels
-(#num("lp.n_params", digits: 0) complex weights) let each site see four links away.
+The network $K$ is a stack of parallel-transport convolutions @lehner2023. One layer maps
+$C$ input channels, each a field with four spinor components per site, to $C'$ output
+channels:
+$ psi'_o (x) = sum_p sum_(i = 1)^C W_(p, o i) thin U_p (x) thin psi_i (x + p), $ <eq-ptc>
+where $p$ runs over the empty path and the four one-link hops, $U_p (x)$ is the link along
+$p$ (the identity for the empty path), and each $W_(p, o i)$ is a learned complex
+$4 times 4$ spin matrix. $W$ acts on spin and $U$ on the gauge index, so the two commute,
+and under @eq-gauge every term turns into $G_x$ times itself: the layer is
+gauge-equivariant for any weights. It has no bias and no nonlinearity on purpose, because
+$K$ must be linear in $psi$ for $M$ to be a fixed matrix that CG can use. Its dependence on
+the gauge field is not linear. Four layers of widths $1, 8, 8, 8, 1$
+(#num("lp.n_params", digits: 0) complex weights, @fig-net) make $K$ a sum over every lattice
+path of at most four links, each with a learned spin matrix times the product of the links
+along it (@fig-stencil). That is a learned, truncated hopping expansion of $D^(-1)$
+@gattringer2010: if $K approx D^(-1)$, then $M = K K^dagger approx (D^dagger D)^(-1)$,
+which reaches eight links. Every layer starts as the identity on the empty path plus small
+noise, so training starts from plain CG. The price is arithmetic: $K$ alone costs
+#num("lp.n_params", digits: 0) complex multiplications per site, far more than one
+application of $D$.
+
+#figure(
+  network-diagram(size: if twocol { 0.72em } else { 0.85em }),
+  caption: [The layers of $K$, @eq-ptc: one field in, eight channels inside, one field out.
+    Under each layer, how far away the sites are that its output depends on. $K^dagger$
+    runs the same layers backwards with $W_p^dagger$ and $U_p^dagger$.],
+) <fig-net>
 
 #figure(
   stencil-diagram(unit: if twocol { 0.72 } else { 0.8 }),
@@ -222,9 +287,9 @@ $W_p$ for each path and pair of channels. Four layers of eight channels
     $W_p U_p$; composed, they reach every site within two links, along the straight paths
     (accent) and both corner paths to each diagonal site. The trained $K$ stacks four.],
 ) <fig-stencil>
- It is linear in $psi$
-and gauge-equivariant by construction. Preconditioned CG uses $M = K K^dagger$, Hermitian
-positive definite for any weights, trained to make $M D^dagger D$ close to the identity on
+
+Preconditioned CG uses $M = K K^dagger$, Hermitian, and positive definite whenever $K$ is
+invertible, trained to make $M D^dagger D$ close to the identity on
 random vectors. Since $M$ changes how fast CG converges and never what it converges to,
 the HMC ensemble stays exact (@fig-flow). This is the setting of Calì et al. @cali2023, rebuilt on the
 graph operators of @sec-graph. The ablation replaces $U_p$ in @eq-ptc by the identity: a
