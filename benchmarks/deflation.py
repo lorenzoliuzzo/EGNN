@@ -61,11 +61,19 @@ def main() -> None:
     model = LearnedPreconditioner(4, CHANNELS, LAYERS)
     model.load_state_dict(torch.load(WEIGHTS / f"m{M0:+.2f}_transport.pt"))
     model = model.to(torch.complex128)
-    rows = []
+    # resumable: the L = 32 eigensolves are large enough to be stopped under memory
+    # pressure, so every finished configuration is saved and skipped on the next run
+    out = RESULTS / "deflation.json"
+    rows = json.loads(out.read_text()) if out.exists() else []
+    done = {(r["L"], r["config"]) for r in rows}
     for L, n_cfg in CONFIGS.items():
+        if all((L, c) in done for c in range(n_cfg)):
+            continue
         smc, cfgs = ensemble(L, N_TRAIN + N_TEST) if L == TRAIN_L else ensemble(L, N_TEST)
         cfgs = cfgs[N_TRAIN:] if L == TRAIN_L else cfgs
         for c, u in enumerate(cfgs[:n_cfg]):
+            if (L, c) in done:
+                continue
             u = u.to(torch.complex128)
             n = u.shape[0] // 4
             apply_a = normal_op(smc, u, M0, CPU)
@@ -89,7 +97,7 @@ def main() -> None:
                              for r_cg, r_m in [[r for r in rows[-2 * len(KS):]
                                                 if r["k"] == k]])
             print(f"L={L:2d} cfg {c}  plain CG {n_cg}  {line}", flush=True)
-        (RESULTS / "deflation.json").write_text(json.dumps(rows, indent=1))
+            out.write_text(json.dumps(rows, indent=1))
     for L in CONFIGS:
         for k in KS:
             for name in ("cg", "transport"):
