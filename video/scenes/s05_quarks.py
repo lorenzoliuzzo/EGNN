@@ -85,7 +85,7 @@ class S05Quarks(Narrated):
             self.cue()
             heavy = place(label("copies: mass $2r\\/a -> infinity$", 0.85, MUTED),
                           -0.6)
-            self.play(FadeIn(heavy), Indicate(copies, color=ACCENT))
+            self.play(FadeIn(heavy), *[Indicate(c, color=ACCENT) for c in copies])
 
         line = NumberLine(x_range=[-1.0, 0.2, 0.2], length=10.0, color=MUTED,
                           include_numbers=False, stroke_width=2).move_to(1.0 * DOWN)
