@@ -57,21 +57,25 @@ N_TEST = 6
 # the quenched critical mass at beta = 6 is near -0.8 (kappa_c ~ 0.157); fixed by --scout
 MASSES = (0.0, -0.4, -0.6, -0.7)
 VARIANTS = ("transport", "cnn")
+# from a cold start the plaquette needs a few hundred short trajectories to come down to
+# equilibrium; the saved history shows whether WARMUP was enough
+WARMUP = 1000
 CPU = torch.device("cpu")
 
 
 def ensemble(L: int, n: int) -> tuple[StandardModelHMC, list[torch.Tensor], float]:
     smc = StandardModelHMC(lattice_shape=(L,) * DIM, groups={"su3": 3}, betas={"su3": BETA},
                            eps=0.05, n_leapfrog=10)
-    path = ENSEMBLES / f"su3_d{DIM}_L{L}_b{BETA}_n{n}.pt"
+    path = ENSEMBLES / f"su3_d{DIM}_L{L}_b{BETA}_n{n}_w{WARMUP}.pt"
     if path.exists():
         saved = torch.load(path)
         return smc, saved["configs"], saved["acceptance"]
     torch.manual_seed(400 + L)
-    history = smc.run(n_traj=200 + 20 * n, warmup=200, sample_every=20, log_every=0)
+    history = smc.run(n_traj=WARMUP + 20 * n, warmup=WARMUP, sample_every=20, log_every=0)
     configs = [smc.full_links(s)["su3"] for s in history["samples"]][:n]
     ENSEMBLES.mkdir(parents=True, exist_ok=True)
-    torch.save({"configs": configs, "acceptance": history["acceptance_rate"]}, path)
+    torch.save({"configs": configs, "acceptance": history["acceptance_rate"],
+                "plaquette_history": history["plaquette"]["su3"]}, path)
     return smc, configs, history["acceptance_rate"]
 
 
