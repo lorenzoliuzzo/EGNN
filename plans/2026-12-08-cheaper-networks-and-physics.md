@@ -1,6 +1,7 @@
 # Cheaper preconditioners, then more physics — plan
 
-**Status:** proposed 2026-12-08, not started · **Parent:** `2026-12-03-ai4p-exam-plan.md`
+**Status:** proposed 2026-12-08; Phase 1 and D mostly done, 2.1 done, 2.2 running, 2.4 pilot
+done, Phase 3 added 2026-12-09 · **Parent:** `2026-12-03-ai4p-exam-plan.md`
 (this extends its row 9 and its "what comes next") · **Exam-critical:** Phase 1 only
 
 ## Why
@@ -155,12 +156,22 @@ condensate and a GMOR sweep (m_π² against m_q); figures `plots/qcd_ensemble_ob
 `plots/pion_mass.png`. None of it is in `numbers.json` yet, so none of it is quotable.
 2.1 and 2.2 start from it.
 
-- [ ] **2.1 String tension** (½ day, can go before the exam). Rerun `qcd_observables.py`
+- [x] **2.1 String tension** (½ day, can go before the exam). **Done 2026-12-09** for 2D
+  SU(3) (`benchmarks/qcd_observables.py`, 16×16, β = 6, 40 configurations): Creutz χ(2,2)
+  and an area fit agree with σ = −ln⟨P⟩, and ⟨P⟩ with its exact character-expansion value.
+  The pion was redone with the PCAC mass and correlated fits (m_c = −0.364 ± 0.011, the
+  straight line rejected). The U(1) Wilson-loop scan was not done. Rerun `qcd_observables.py`
   through the pipeline (seeded, cached ensemble, numbers into `numbers.json`); add the
   same Wilson-loop/Creutz-ratio measurement on the 2D U(1) ensembles across β, where the
   area law gives σ = −ln(I₁(β)/I₀(β)) exactly. It strengthens the sampler validation
   (rows 1–2).
-- [ ] **2.2 The two-flavour Schwinger model with dynamical fermions** (2–3 days). The pion
+- [ ] **2.2 The two-flavour Schwinger model with dynamical fermions** (2–3 days).
+  **Running 2026-12-09** (`src/schwinger.py`, `benchmarks/schwinger_dynamical.py`,
+  `39532eb`): pseudofermions in one taste block (two flavours, not four), solves to 1e-10;
+  checks against a reweighted quenched 6×6 ensemble, twin chains with and without M from
+  one state and seed, and m_π against m_PCAC^(2/3) on five 16×16 ensembles at β = 2. The
+  scout put the dynamical m_c near −0.175. Chiral condensate and the singlet meson
+  (disconnected diagrams) not done. The pion
   correlator, condensate and GMOR code exist but run quenched; with dynamical fermions they
   need the HMC that row 8 asks for anyway, and the learned M speeds up exactly these runs.
   Observables: pion mass against m0 and the chiral condensate, against the continuum
@@ -170,7 +181,11 @@ condensate and a GMOR sweep (m_π² against m_q); figures `plots/qcd_ensemble_ob
 - [ ] **2.3 Three dimensions** (2–3 days). 3D U(1): confinement at every β, with a string
   tension that becomes exponentially small (Polyakov). 3D SU(2): string tension from Creutz
   ratios against published values. The plaquette is already validated there.
-- [ ] **2.4 Four-dimensional SU(3), quenched QCD** (a week or more). Feasibility first: time
+- [ ] **2.4 Four-dimensional SU(3), quenched QCD** (a week or more). **Pilot done
+  2026-12-09** (`benchmarks/su3_preconditioner.py`): 8⁴ plaquette 0.5930(11) against
+  0.5937 after 1000 warm-up trajectories; the network trained on 4⁴ cuts CG 12–14× at
+  m0 = 0 to −0.7, unchanged by an SU(3) rotation, CNN control 1.0, CPU time 0.61 of CG's.
+  Static potential and r₀ not done. Feasibility first: time
   one HMC trajectory at 4⁴ and 8⁴ on the laptop. Then plaquette at β = 6.0, Creutz ratios
   and the static potential (`qcd_observables.py` already fits a Cornell potential in 2D),
   the Sommer scale r₀/a, all against the literature. Last, the learned preconditioner on the
@@ -179,6 +194,49 @@ condensate and a GMOR sweep (m_π² against m_q); figures `plots/qcd_ensemble_ob
   Dynamical 4D fermions are out of laptop reach.
 - Parked separately: quantum link models (`research/2026-12-08-quantum-link-models.md`).
 
+## Phase 3 — train better, evaluate harder (added 2026-12-09)
+
+The gains so far are against plain CG, from one trained model per mass, at one tolerance,
+on the mean configuration. An expert's first questions are the standard competitor, the
+spread between training runs, and whether training pays for itself. Evaluation first,
+because it decides whether the headline survives; then training aimed at the weakness the
+report admits (the gain shrinking toward m_c).
+
+Evaluation (each changes no model, only what is reported):
+- [ ] **E.1 Classical baselines** = 1.3 above, widened. Even–odd (Schur complement on the
+  odd sites) CG, and Jacobi/SSOR-type diagonal preconditioning, at L = 8–64 and the five
+  masses. Claim: the learned M still gains over even–odd CG, and the two stack.
+  Holds if the even–odd + M iteration gain over even–odd CG is > 1 with its error
+  excluding 1 at L = 32, m0 = −0.2. Test: every solver reaches CG's x to 1e-7.
+- [ ] **E.2 Training-seed spread.** Five training seeds per mass (C4×8, f = 0.5), each
+  scored on the same L = 32 test configurations. Report the seed spread next to the
+  configuration spread. Holds (the headline is not one lucky run) if the seed spread of
+  the gain is below its quoted configuration error times √2.
+- [ ] **E.3 Break-even.** Training seconds divided by the seconds saved per solve, and per
+  HMC trajectory (about twelve solves), at L = 16 and 32 on the CPU.
+- [ ] **E.4 Tolerance and worst case.** Gains at rtol 1e-6, 1e-8, 1e-10, and the worst of
+  the test configurations alongside the mean.
+- [ ] **E.5 Out of distribution.** Quenched β = 1.5 and 3 (trained at 2); the dynamical
+  configurations of 2.2; 4D at m0 = −0.75 and −0.8.
+- [ ] **E.6 Many right-hand sides.** The twelve propagator solves of a pion correlator
+  with M built once per configuration: setup cost amortised as in real use.
+
+Training (each tested on the fresh L = 16, 32 ensembles, against the current model):
+- [ ] **T.1 Unrolled-PCG loss.** Minimise the relative residual after k ≈ 10 steps of PCG
+  with M (differentiable end to end), alone or added to the current loss. Holds if the
+  L = 32 gain at m0 = −0.2 rises beyond E.2's seed spread.
+- [ ] **T.2 One model for all masses.** m0 as an input (per-channel scale and shift), or one
+  model trained at the hardest mass; against the per-mass models at every mass.
+- [ ] **T.3 Fine-tune at L = 16** with low modes from a few Lanczos steps instead of the
+  dense eigensolve, which stops at L = 16.
+- [ ] **T.4 Train on the deflated complement** (A with the k lowest modes projected out),
+  for use with deflation; against D.3's 23× at L = 16, k = 32.
+- [ ] **T.5 Select by iterations.** Checkpoint and seed chosen by the iteration count on a
+  held-out configuration, not by the loss.
+
+Order: E.1, E.2, E.3, E.4 (before the code freeze), then T.1, T.5, T.2; T.3, T.4, E.5,
+E.6 if time allows.
+
 ## Decisions
 
 - 2026-12-08, author: **Phase 1 before the code freeze**, ahead of D1's reruns.
@@ -186,3 +244,4 @@ condensate and a GMOR sweep (m_π² against m_q); figures `plots/qcd_ensemble_ob
   Schwinger model with dynamical fermions, which also settles row 8). 2.3, 2.4 after
   12 Jan.
 - Open: Phase 1.5 (coarse grid) before the exam only if Phase 1 finishes early.
+- 2026-12-09, author: Phase 3 added in full, implementation starts now.
