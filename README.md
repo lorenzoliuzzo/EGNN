@@ -46,7 +46,8 @@ method, check and negative control, is `report/summary.pdf` (two columns:
 | Parallel-transport convolution | Eq. (12) | `src/preconditioner.py` `TransportConv` | `tests/test_preconditioner.py` |
 | Hopping expansion, `M = K K^dag` | Eq. (13) | `src/preconditioner.py` `LearnedPreconditioner` | `tests/test_preconditioner.py` |
 | Wilson loops, pion and PCAC mass | Sec. V | `src/measure.py` | `tests/test_qcd_observables.py` |
-| Topological charge and real modes | Sec. IX | `benchmarks/topology_low_modes.py` | `tests/test_topology.py` |
+| Topological charge and real modes | Sec. IX | `src/measure.py` `topological_charge`, `benchmarks/topology_low_modes.py` | `tests/test_topology.py` |
+| Exact deflation of the low modes | Sec. IX | `src/spectra.py` `deflated_solve` | `tests/test_spectra.py` |
 
 ## Reproducing the numbers
 
@@ -89,13 +90,16 @@ counts are hardware-free, the wall times are four CPU threads of a laptop.
 
 - `src/` — the physics core and the learned preconditioner:
   `lattice`, `groups`, `dirac`, `actions`, `hmc`, `measure` (the exact simulation),
-  `evenodd`, `preconditioner`, `schwinger` (the solver and its use inside HMC),
-  `plotting`.
-- `src/` also holds the July Standard-Model code, which the exam work does not use:
-  `standard_model`, `vacuum`, `models`, `main`, `make_dataset`, `configs` (the heterogeneous
-  SU(3)×SU(2)×U(1) GNN, vacuum finders and the retired flow pipeline), with
+  `evenodd`, `preconditioner`, `schwinger`, `spectra` (the solver, its spectrum and its use
+  inside HMC), `plotting`.
+- `src/experiment.py` — the pre-registered protocol every preconditioner benchmark shares:
+  constants fixed before the first run, cached ensembles, training, timing and scoring;
+  `src/experiment_su3.py` for the 4D pilot.
+- `src/sm/` — the July Standard-Model code, which the exam work does not use (the
+  heterogeneous SU(3)×SU(2)×U(1) GNN, vacuum finders and the retired flow pipeline), with
   `benchmarks/electroweak_masses.py`, `higgs_phase_transition.py`, `sm_thermalization.py`.
-- `benchmarks/` — one script per measurement; `exam_pipeline.py` collects them.
+- `benchmarks/` — one script per measurement, importing only from `src/`;
+  `exam_pipeline.py` collects them.
 - `notebooks/code_tour.ipynb` — the theory next to the code, cell by cell, CPU only.
 - `report/` — Typst summary, slides and diagrams; `video/` — the narrated ManimCE explainer.
 - `plans/` dated roadmaps, `research/` dated briefs; `tests/` pytest.

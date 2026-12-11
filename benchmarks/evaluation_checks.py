@@ -24,7 +24,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.dirac import pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     CHANNELS,
     LAYERS,
     MAX_ITER,
@@ -39,7 +40,6 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     single_precision_m,
     train,
 )
-from src.dirac import pcg  # noqa: E402
 from src.preconditioner import LearnedPreconditioner  # noqa: E402
 
 ROOT = Path(__file__).parent.parent

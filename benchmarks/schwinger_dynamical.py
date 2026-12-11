@@ -32,14 +32,13 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.dirac import WilsonDiracOperator  # noqa: E402
+from src.experiment import (  # noqa: E402
     CHANNELS,
     LAYERS,
     WEIGHTS,
     single_precision_m,
 )
-from benchmarks.topology_low_modes import topological_charge  # noqa: E402
-from src.dirac import WilsonDiracOperator  # noqa: E402
 from src.hmc import StandardModelHMC  # noqa: E402
 from src.measure import (  # noqa: E402
     cosh_effective_mass,
@@ -48,6 +47,7 @@ from src.measure import (  # noqa: E402
     jackknife_mean,
     pcac_mass,
     pion_timeslice_correlator,
+    topological_charge,
 )
 from src.preconditioner import LearnedPreconditioner  # noqa: E402
 from src.schwinger import SchwingerHMC  # noqa: E402

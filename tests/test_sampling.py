@@ -4,7 +4,7 @@ import torch
 from src.dirac import WilsonDiracOperator, cg_solve, conjugate_gradient, g5_spin_last
 from src.groups import get_gate
 from src.lattice import create_lattice
-from src.standard_model import HeteroQuantumVacuum
+from src.sm.standard_model import HeteroQuantumVacuum
 
 
 def test_langevin_step_clips_large_forces(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -13,7 +13,7 @@ from src.lattice import create_lattice, find_rectangular_loops
 # traceless for SU(N)); positions evolve as U <- exp(i eps pi) U so the links
 # never leave the group. Forces come from autograd; a Metropolis accept/reject
 # on Delta H makes the sampler exact for e^{-S} (no step-size bias, unlike the
-# unadjusted Langevin in src/vacuum.py).
+# unadjusted Langevin in src/sm/vacuum.py).
 #
 # Conventions: torch's complex gradient for a real loss is G = 2 dS/dU*, so a
 # variation obeys delta S = Re[conj(G) dU] (verified numerically). Under

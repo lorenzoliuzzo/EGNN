@@ -3,11 +3,13 @@ from collections.abc import Callable
 import numpy as np
 import torch
 from scipy.optimize import fsolve
+from scipy.special import iv
 
 from src.dirac import (
     WilsonDiracOperator,
     conjugate_gradient,
     g5_spin_last,
+    get_gamma_matrices,
     normal_operator,
     pcg,
 )
@@ -242,7 +244,6 @@ def exact_plaquette_2d(beta: float, n_c: int, q_max: int = 40) -> float:
     infinite volume, where the plaquettes are independent: d ln z / d beta of the one-link
     integral z = sum_q det[I_(q + j - i)(beta / N)]_(i, j < N) (Gross and Witten; the sum
     over q enforces det U = 1). Torus corrections fall exponentially with the volume."""
-    from scipy.special import iv
 
     def ln_z(b: float) -> float:
         i, j = np.indices((n_c, n_c))
@@ -631,3 +632,31 @@ def jackknife_effective_mass(samples: list[dict], L: int) -> None:
             avg_m = np.mean(valid)
             err_m = np.sqrt((n_samples - 1) / n_samples * np.sum((valid - avg_m) ** 2))
             print(f"  m_eff(t={t_idx + 1}): {avg_m:.4f} +/- {err_m:.4f}")
+
+
+def exact_u1_plaquette(beta: float, n_plaquettes: int, n_max: int = 30) -> float:
+    """<Re U_p> on a periodic 2D torus, from Z = sum_n I_n(beta)^N_p: unlike I1/I0, which
+    is the infinite-volume limit, this includes the constraint that the total flux is an
+    integer."""
+    n = np.arange(-n_max, n_max + 1)
+    i_n = iv(n, beta)
+    d_i_n = 0.5 * (iv(n - 1, beta) + iv(n + 1, beta))
+    # weights I_n^N_p, normalised by the n = 0 term to avoid overflow
+    w = (i_n / i_n[n_max]) ** (n_plaquettes - 1)
+    return float(np.sum(w * d_i_n) / np.sum(w * i_n))
+
+
+def topological_charge(plaq_idx: torch.Tensor, u: torch.Tensor) -> float:
+    """Q = sum_p arg(U_p) / 2pi of U(1) links, each angle in (-pi, pi]: the lattice flux
+    1/2pi int F, an integer on the periodic torus."""
+    u_p = u[plaq_idx][..., 0, 0]
+    loop = u_p[:, 0]
+    for i in range(1, u_p.shape[1]):
+        loop = u_p[:, i] * loop
+    return float(torch.angle(loop).sum() / (2 * torch.pi))
+
+
+# The 2D chirality i gamma_1 gamma_2, not the 4D gamma_5: with only gamma_1, gamma_2 active
+# the 4x4 spinor holds two 2D flavours of opposite 4D chirality, so gamma_5 cancels them.
+_GAMMAS = get_gamma_matrices()[0].to(torch.complex128)
+CHIRALITY_2D = (1j * _GAMMAS[0] @ _GAMMAS[1]).numpy()

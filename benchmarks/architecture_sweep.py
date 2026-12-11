@@ -18,7 +18,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.dirac import pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     MAX_ITER,
     N_TEST,
     N_TRAIN,
@@ -27,9 +28,8 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     WEIGHTS,
     ensemble,
     normal_op,
+    train,
 )
-from benchmarks.lowmode_loss import train  # noqa: E402
-from src.dirac import pcg  # noqa: E402
 from src.preconditioner import LearnedPreconditioner, background  # noqa: E402
 
 RESULTS = Path(__file__).parent.parent / "results"
@@ -86,7 +86,8 @@ def main() -> None:
         for f in FRACTIONS:
             if (channels, layers, f) in done:
                 continue
-            model, seconds = train(smc_train, train_cfgs[:N_TRAIN], M0, f, channels, layers)
+            model, _, seconds = train(smc_train, train_cfgs[:N_TRAIN], M0, fraction=f,
+                                      channels=channels, layers=layers)
             torch.save(model.state_dict(),
                        WEIGHTS / f"arch_c{channels}_n{layers}_f{f:.1f}_m{M0:+.2f}.pt")
             n_params = sum(p.numel() for p in model.parameters())

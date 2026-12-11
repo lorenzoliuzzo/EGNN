@@ -16,7 +16,11 @@ import torch  # noqa: E402
 from scipy.special import iv  # noqa: E402
 
 from src.hmc import StandardModelHMC  # noqa: E402
-from src.measure import integrated_autocorrelation_time, jackknife_mean  # noqa: E402
+from src.measure import (  # noqa: E402
+    exact_u1_plaquette,  # noqa: E402
+    integrated_autocorrelation_time,
+    jackknife_mean,
+)
 
 ROOT = Path(__file__).parent.parent
 PLOTS = ROOT / "plots"
@@ -24,18 +28,6 @@ RESULTS = ROOT / "results"
 U1_SHAPE = (6, 6)
 U1_TRAJ = 8000
 SU2_TRAJ = 1000
-
-
-def exact_u1_plaquette(beta: float, n_plaquettes: int, n_max: int = 30) -> float:
-    """<Re U_p> on a periodic 2D torus, from Z = sum_n I_n(beta)^N_p: unlike I1/I0, which
-    is the infinite-volume limit, this includes the constraint that the total flux is an
-    integer."""
-    n = np.arange(-n_max, n_max + 1)
-    i_n = iv(n, beta)
-    d_i_n = 0.5 * (iv(n - 1, beta) + iv(n + 1, beta))
-    # weights I_n^N_p, normalised by the n = 0 term to avoid overflow
-    w = (i_n / i_n[n_max]) ** (n_plaquettes - 1)
-    return float(np.sum(w * d_i_n) / np.sum(w * i_n))
 
 
 def scan(group: str, dim: int, betas: list[float], shape: tuple[int, ...],

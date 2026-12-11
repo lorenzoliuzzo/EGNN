@@ -6,7 +6,7 @@ from scipy.special import iv
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from benchmarks.hmc_plaquette_scan import exact_u1_plaquette  # noqa: E402
+from src.measure import exact_u1_plaquette  # noqa: E402
 
 
 def test_a_single_plaquette_carries_no_flux() -> None:

@@ -2,11 +2,11 @@ import torch
 from test_dirac import g5_spin
 
 from src.actions import matter_action
-from src.configs import SMConfig
 from src.groups import SMGateFactory, exp_sm_algebra_to_group, get_sm_generators
 from src.lattice import get_pbc_edge_index
-from src.main import get_lattice_parameters, sample_and_score
-from src.models import ALL_SPECIES, SM_HeteroGNN, checkerboard
+from src.sm.configs import SMConfig
+from src.sm.main import get_lattice_parameters, sample_and_score
+from src.sm.models import ALL_SPECIES, SM_HeteroGNN, checkerboard
 
 L, D, HIDDEN = 2, 2, 4
 N = L ** D

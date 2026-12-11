@@ -19,19 +19,19 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks import su3_preconditioner as su3  # noqa: E402
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src import experiment_su3 as su3  # noqa: E402
+from src.dirac import WilsonDiracOperator, g5_spin_last, pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     MAX_ITER,
     N_TEST,
     TEST_SEED,
     TIMING_REPEATS,
     WEIGHTS,
     ensemble,
+    load_model,
     normal_op,
     single_precision_m,
 )
-from benchmarks.training_variants import load  # noqa: E402
-from src.dirac import WilsonDiracOperator, g5_spin_last, pcg  # noqa: E402
 from src.preconditioner import LearnedPreconditioner  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
@@ -108,7 +108,7 @@ def main() -> None:
                      lambda u: su3.single_precision_m(model, smc8, u, True), 3)
 
     smc32, test32 = ensemble(32, N_TEST, seed=TEST_SEED)
-    model2 = load(torch.load(WEIGHTS / f"m{U1_M0:+.2f}_transport.pt"))
+    model2 = load_model(torch.load(WEIGHTS / f"m{U1_M0:+.2f}_transport.pt"))
     out["u1"] = run("2D U(1) L=32", smc32, test32, U1_M0,
                     lambda u: normal_op(smc32, u, U1_M0, CPU),
                     lambda u: single_precision_m(model2, smc32.edge_index, u, True), 1)

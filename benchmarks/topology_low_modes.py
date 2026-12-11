@@ -19,9 +19,10 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import N_TEST, N_TRAIN, TRAIN_L, ensemble  # noqa: E402
 from src.dirac import WilsonDiracOperator  # noqa: E402
+from src.experiment import N_TEST, N_TRAIN, TRAIN_L, ensemble  # noqa: E402
 from src.hmc import StandardModelHMC  # noqa: E402
+from src.measure import CHIRALITY_2D, topological_charge  # noqa: E402
 
 RESULTS = Path(__file__).parent.parent / "results"
 VOLUMES = (8, 16)
@@ -30,18 +31,6 @@ M0 = -0.2
 # rest into complex-conjugate pairs)
 IMAG_TOL = 1e-8
 PHYSICAL_BRANCH = 1.0
-# The 2D chirality i gamma_1 gamma_2, not the 4D gamma_5: with only gamma_1, gamma_2 active
-# the 4x4 spinor holds two 2D flavours of opposite 4D chirality, so gamma_5 cancels them.
-_GAMMAS = WilsonDiracOperator().gammas.to(torch.complex128).numpy()
-CHIRALITY = 1j * _GAMMAS[0] @ _GAMMAS[1]
-
-
-def topological_charge(plaq_idx: torch.Tensor, u: torch.Tensor) -> float:
-    u_p = u[plaq_idx][..., 0, 0]
-    loop = u_p[:, 0]
-    for i in range(1, u_p.shape[1]):
-        loop = u_p[:, i] * loop
-    return float(torch.angle(loop).sum() / (2 * torch.pi))
 
 
 def dense_dirac(smc: StandardModelHMC, u: torch.Tensor, m0: float) -> np.ndarray:
@@ -68,7 +57,7 @@ def main() -> None:
             order = np.argsort(ev.real[keep])
             real = ev.real[keep][order]
             modes = vec[:, keep][:, order].T.reshape(len(real), d0.shape[0] // 4, 4)
-            chirality = np.array([np.einsum("xa,ab,xb->", m.conj(), CHIRALITY, m).real
+            chirality = np.array([np.einsum("xa,ab,xb->", m.conj(), CHIRALITY_2D, m).real
                                   / np.vdot(m, m).real for m in modes])
             index = int(np.sign(chirality).sum()) if len(real) else 0
             closest = float(np.min(np.abs(M0 + real))) if len(real) else float("nan")

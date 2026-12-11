@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.experiment import (  # noqa: E402
     N_TEST,
     N_TRAIN,
     TRAIN_L,
@@ -27,17 +27,12 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     normal_op,
 )
 from src.preconditioner import LearnedPreconditioner, background  # noqa: E402
+from src.spectra import dense_matrix  # noqa: E402
 
 RESULTS = Path(__file__).parent.parent / "results"
 VOLUMES = (8, 16, 32)
 MASSES = (0.2, -0.2)
 DEFLATE = (0, 1, 2, 4, 8, 16, 32, 64)
-
-
-def dense(apply, n: int) -> torch.Tensor:
-    eye = torch.eye(4 * n, dtype=torch.complex128)
-    cols = [apply(eye[:, j].reshape(n, 1, 4)).reshape(-1) for j in range(4 * n)]
-    return torch.stack(cols, dim=1)
 
 
 def participation(vec: torch.Tensor, n: int) -> float:
@@ -59,8 +54,8 @@ def main() -> None:
             model.load_state_dict(torch.load(V1_WEIGHTS / f"m{m0:+.2f}_transport.pt"))
             model = model.to(torch.complex128)
             with torch.no_grad():
-                a = dense(normal_op(smc, u, m0, torch.device("cpu")), n)
-                k = dense(lambda v: model.K(v, bg), n)
+                a = dense_matrix(normal_op(smc, u, m0, torch.device("cpu")), n)
+                k = dense_matrix(lambda v: model.K(v, bg), n)
             a = (a + a.conj().T) / 2
             h = k.conj().T @ a @ k
             h = (h + h.conj().T) / 2

@@ -6,7 +6,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from benchmarks.su3_preconditioner import (  # noqa: E402
+from src.experiment_su3 import (  # noqa: E402
     DIM,
     normal_op,
     plaquette,

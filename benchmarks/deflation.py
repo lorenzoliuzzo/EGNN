@@ -18,8 +18,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.critical_spectrum import dense  # noqa: E402
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.dirac import pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     MAX_ITER,
     N_TEST,
     N_TRAIN,
@@ -31,29 +31,17 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     ensemble,
     normal_op,
 )
-from src.dirac import pcg  # noqa: E402
 from src.preconditioner import LearnedPreconditioner, background  # noqa: E402
+from src.spectra import (
+    deflated_solve,
+    dense_matrix,
+)
 
 RESULTS = Path(__file__).parent.parent / "results"
 M0 = -0.2
 KS = (0, 2, 8, 32)
 CONFIGS = {8: 10, 16: 10, 32: 5}
 CPU = torch.device("cpu")
-
-
-def deflated_solve(apply_a, b: torch.Tensor, w: torch.Tensor, lam: torch.Tensor,
-                   apply_m) -> tuple[torch.Tensor, int]:
-    shape = b.shape
-    flat = b.reshape(-1)
-
-    def project(v: torch.Tensor) -> torch.Tensor:
-        f = v.reshape(-1)
-        return (f - w @ (w.conj().T @ f)).reshape(shape)
-
-    low = (w @ ((w.conj().T @ flat) / lam)).reshape(shape)
-    m = None if apply_m is None else (lambda v: project(apply_m(project(v))))
-    x_perp, n_iter, _ = pcg(apply_a, project(b), apply_M=m, rtol=RTOL, max_iter=MAX_ITER)
-    return low + project(x_perp), n_iter
 
 
 def main() -> None:
@@ -77,7 +65,7 @@ def main() -> None:
             u = u.to(torch.complex128)
             n = u.shape[0] // 4
             apply_a = normal_op(smc, u, M0, CPU)
-            a = dense(apply_a, n)
+            a = dense_matrix(apply_a, n)
             lam_all, vec_all = torch.linalg.eigh((a + a.conj().T) / 2)
             del a
             gen = torch.Generator().manual_seed(c)
@@ -87,7 +75,7 @@ def main() -> None:
             for k in KS:
                 w, lam = vec_all[:, :k], lam_all[:k]
                 for name, m in (("cg", None), ("transport", apply_m)):
-                    x, n_iter = deflated_solve(apply_a, b, w, lam, m)
+                    x, n_iter = deflated_solve(apply_a, b, w, lam, m, RTOL, MAX_ITER)
                     err = ((x - x_cg).norm() / x_cg.norm()).item()
                     rows.append({"L": L, "config": c, "k": k, "solver": name,
                                  "iterations": n_iter, "cg_iterations": n_cg,

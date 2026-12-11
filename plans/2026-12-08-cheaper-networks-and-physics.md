@@ -281,14 +281,18 @@ E.6 if time allows.
   on three seeds); now 8000 and 1000. `even_odd.py` rerun with the gathered hops: every
   iteration ratio unchanged, even–odd CG 0.10 s against 0.24 s with the learned M at
   L = 32, m₀ = −0.2 (0.17 and 0.37 before).
-- Open, proposed 2026-12-10 (needs the author: ~25 files): move the helpers that
-  benchmarks import from other benchmarks into `src/` — the pre-registered constants and
-  `ensemble`/`train`/`timed_pcg` of `learned_preconditioner.py` (imported by 16 scripts),
-  `training_variants.load`/`score`, `critical_spectrum.dense`, `deflation.deflated_solve`,
-  `finetune_deflated.lanczos_low_modes`, `topology_low_modes.topological_charge` — and
-  the July Standard-Model modules (`standard_model`, `vacuum`, `models`, `main`,
-  `make_dataset`, `configs`) into a `src/sm/` subpackage. Tests then stop importing
-  benchmark scripts. Found with my-graph (`mythings.graph`).
+- 2026-12-11, author approved the restructure found with my-graph (`mythings.graph`) on
+  12-10; done. The helpers benchmarks imported from each other are in `src/`:
+  `src/experiment.py` (the pre-registered constants, `ensemble`, `normal_op`, `low_modes`,
+  one `train` for both former versions, `single_precision_m`, timing, `load_model`,
+  `score`, `unrolled_log_residual`), `src/experiment_su3.py` (the 4D pilot's),
+  `src/spectra.py` (`dense_matrix`, `lanczos_low_modes`, `deflated_solve`), and
+  `src/measure.py` (`topological_charge`, `CHIRALITY_2D`, `exact_u1_plaquette`). The July
+  Standard-Model modules are in `src/sm/`. No benchmark imports another
+  (`tests/test_layout.py`); only `exam_pipeline.py` runs the others, and
+  `test_sampler_checks.py` tests that script's own chain. Behaviour unchanged: the merged
+  `train` gives bitwise the same weights as both old versions (checked against the 12-10
+  commit), and the code-tour notebook reproduces every output.
 
 - 2026-12-08, author: **Phase 1 before the code freeze**, ahead of D1's reruns.
 - 2026-12-08, author: **2.1 and 2.2 before the exam** (2D string tension; the two-flavour

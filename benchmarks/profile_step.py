@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.experiment import (  # noqa: E402
     N_TEST,
     V1_CHANNELS,
     V1_LAYERS,

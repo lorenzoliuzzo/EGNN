@@ -44,25 +44,32 @@ the exam work does not use it.
 - `src/hmc.py` — manifold HMC: Lie-algebra momenta, autograd forces (note the
   torch complex-grad convention documented there), leapfrog + Metropolis.
   `StandardModelHMC` covers pure gauge, gauge+Higgs, and the full system.
-- `src/vacuum.py` — standalone vacuum finders (Adam cooling, Langevin; the
-  Langevin sampler is unadjusted and biased — HMC is the exact sampler).
-- `src/standard_model.py` — the heterogeneous SM GNN and its Langevin sampler.
-  Physics caveat documented there: the chirality-split electroweak transport
-  plus a Wilson term is not an exactly gauge-invariant chiral lattice theory
-  (Nielsen-Ninomiya); quantitative claims rest on the vector-like sectors.
-- `src/models.py` — flow-pipeline layers and `SM_HeteroGNN`.
-- `src/measure.py` — observables: unitary-gauge alignment, boson masses,
-  Cornell potential, pion correlator, condensate, GMOR, jackknife.
+- `src/experiment.py` — the pre-registered protocol of the 2D U(1) study, shared
+  by every benchmark that trains or scores a learned `M`: the constants fixed
+  before the first run (`BETA`, `CHANNELS`, `LAYERS`, `RTOL`, ...), the cached
+  ensembles (`ensemble`), `normal_op`, `train`, `single_precision_m`, timing,
+  `load_model` and `score`. Change a constant here and every result it fed is
+  stale. `src/experiment_su3.py` is the same for the 4D SU(3) pilot.
+- `src/spectra.py` — dense matrices, Lanczos low modes, exact deflation.
+- `src/measure.py` — observables: plaquettes and their exact values, topological
+  charge, pion and PCAC correlators, Wilson loops, boson masses, jackknife and
+  autocorrelation.
 - `src/plotting.py` — all figure generation.
-- `src/main.py` — flow-training entry point (`python -m src.main`).
-- `src/make_dataset.py` — random configuration generator (`python -m src.make_dataset`).
+- `src/sm/` — the July Standard-Model code, unused by the exam work:
+  `standard_model.py` (the heterogeneous SM GNN and its Langevin sampler; its
+  chirality-split electroweak transport plus a Wilson term is not an exactly
+  gauge-invariant chiral lattice theory, Nielsen-Ninomiya, so quantitative claims
+  rest on the vector-like sectors), `vacuum.py` (vacuum finders; the Langevin
+  sampler is unadjusted and biased, HMC is the exact sampler), `models.py`
+  (flow-pipeline layers, `SM_HeteroGNN`), `main.py` (`python -m src.sm.main`),
+  `make_dataset.py` (`python -m src.sm.make_dataset`), `configs.py`.
 - `benchmarks/` — the scripts every plotted/cited number comes from. If a plan
   or the report cites a measurement, a script here must reproduce it. Each
   writes `results/<name>.json`; `benchmarks/exam_pipeline.py --figures`
   rebuilds `results/numbers.json` and the exam figures from `results/` only,
   and the Typst documents read every number from `numbers.json` (`num(key)`).
-  Note: several benchmarks import shared helpers and constants from
-  `benchmarks/learned_preconditioner.py` and `training_variants.py`.
+  Benchmarks import from `src/` only, never from each other: code two scripts
+  share goes into `src/` (only `exam_pipeline.py` runs other scripts).
 - `notebooks/code_tour.ipynb` — the theory-to-code tour for the oral exam's code
   discussion; CPU only, small lattices, every cell fast (about a minute in all).
   Keep it running, and commit it with its outputs so it reads without a kernel.

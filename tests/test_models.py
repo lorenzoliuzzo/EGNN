@@ -2,7 +2,7 @@ import torch
 from helpers import gauge_transform_links, random_su
 
 from src.lattice import get_pbc_edge_index
-from src.models import (
+from src.sm.models import (
     ConditionalMatterFlow,
     GaugeTransportConv,
     ModReLU,

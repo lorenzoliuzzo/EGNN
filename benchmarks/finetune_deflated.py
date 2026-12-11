@@ -23,8 +23,8 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.deflation import deflated_solve  # noqa: E402
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.dirac import pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     BATCH,
     CHANNELS,
     LAYERS,
@@ -34,17 +34,23 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     N_LOW,
     N_TEST,
     N_TRAIN,
+    RTOL,
+    SCORE_LS,
     STEPS,
     TEST_SEED,
     TRAIN_L,
     WEIGHTS,
     ensemble,
+    load_model,
     normal_op,
+    score,
     single_precision_m,
 )
-from benchmarks.training_variants import SCORE_LS, load, score  # noqa: E402
-from src.dirac import pcg  # noqa: E402
 from src.preconditioner import LearnedPreconditioner, background  # noqa: E402
+from src.spectra import (
+    deflated_solve,
+    lanczos_low_modes,
+)
 
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "results"
@@ -59,37 +65,6 @@ DEFLATION_M0 = -0.2
 K_TRAIN = 8
 K_EVAL = 32
 CPU = torch.device("cpu")
-
-
-def lanczos_low_modes(apply_a, shape: tuple[int, ...], k: int, steps: int,
-                      seed: int = 0) -> tuple[torch.Tensor, torch.Tensor]:
-    """The k lowest Ritz pairs of a Hermitian operator from `steps` Lanczos iterations with
-    full reorthogonalisation (the basis is small enough to keep): (values [k],
-    vectors [k, *shape])."""
-    n = int(np.prod(shape))
-    gen = torch.Generator().manual_seed(seed)
-    q = torch.randn(n, dtype=torch.complex128, generator=gen)
-    q = q / q.norm()
-    basis, alphas, betas = [q], [], []
-    for j in range(steps):
-        w = apply_a(basis[-1].reshape(shape)).reshape(-1)
-        alpha = torch.vdot(basis[-1], w).real
-        stack = torch.stack(basis, 1)
-        w = w - stack @ (stack.conj().T @ w)
-        w = w - stack @ (stack.conj().T @ w)
-        alphas.append(alpha)
-        beta = w.norm()
-        if j == steps - 1 or beta < 1e-12:
-            break
-        betas.append(beta)
-        basis.append(w / beta)
-    m = len(alphas)
-    t = torch.diag(torch.tensor(alphas, dtype=torch.float64))
-    off = torch.tensor(betas[:m - 1], dtype=torch.float64)
-    t = t + torch.diag(off, 1) + torch.diag(off, -1)
-    values, vectors = torch.linalg.eigh(t)
-    ritz = torch.stack(basis[:m], 1) @ vectors[:, :k].to(torch.complex128)
-    return values[:k], ritz.T.reshape(k, *shape)
 
 
 def finetune(model: LearnedPreconditioner, smc, configs, m0: float) -> tuple[LearnedPreconditioner, float]:
@@ -133,7 +108,7 @@ def dense_modes(apply_a, shape: tuple[int, ...]) -> tuple[torch.Tensor, torch.Te
 
 
 def train_deflated(smc8, configs, m0: float) -> tuple[LearnedPreconditioner, float]:
-    """train() of learned_preconditioner.py on the complement of the K_TRAIN lowest modes:
+    """src.experiment.train on the complement of the K_TRAIN lowest modes:
     probes from noise and the next N_LOW modes, projected, and M seen through P M P."""
     ei = smc8.edge_index
     data = []
@@ -184,10 +159,10 @@ def deflation_scores(models: dict, smc, configs, m0: float) -> dict:
         b = torch.randn(shape, dtype=torch.complex128, generator=gen)
         with torch.no_grad():
             cg = pcg(apply_a, b, rtol=1e-8, max_iter=MAX_ITER)[1]
-            gains["deflation_only"].append(cg / deflated_solve(apply_a, b, w, lam, None)[1])
+            gains["deflation_only"].append(cg / deflated_solve(apply_a, b, w, lam, None, RTOL, MAX_ITER)[1])
             for name, model in models.items():
                 m = single_precision_m(model, smc.edge_index, u, True)
-                gains[name].append(cg / deflated_solve(apply_a, b, w, lam, m)[1])
+                gains[name].append(cg / deflated_solve(apply_a, b, w, lam, m, RTOL, MAX_ITER)[1])
     return {name: [float(np.mean(g)), float(np.std(g, ddof=1) / np.sqrt(len(g)))]
             for name, g in gains.items()}
 
@@ -205,7 +180,7 @@ def main() -> None:
     for m0 in FT_MASSES:
         path = WEIGHTS / "variants" / f"m{m0:+.2f}_finetuned_L{FT_L}.pt"
         state = torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt")
-        base[m0] = load(state)
+        base[m0] = load_model(state)
         if path.exists():
             saved = torch.load(path)
         else:
@@ -216,7 +191,7 @@ def main() -> None:
             path.parent.mkdir(parents=True, exist_ok=True)
             torch.save(saved, path)
         out["seconds"][f"finetune.m{m0:+.2f}"] = saved["seconds"]
-        tuned[m0] = load(saved["state"])
+        tuned[m0] = load_model(saved["state"])
         print(f"fine-tuned m0={m0:+.2f} in {saved['seconds']:.0f} s", flush=True)
     out["t3"] = score({"base": base, "finetuned": tuned}, tests, FT_MASSES)
 
@@ -231,7 +206,7 @@ def main() -> None:
     out["seconds"]["deflated"] = saved["seconds"]
     smc, configs = tests[16]
     out["t4"] = deflation_scores({"current": base[DEFLATION_M0], "trained_deflated":
-                                  load(saved["state"])}, smc, configs, DEFLATION_M0)
+                                  load_model(saved["state"])}, smc, configs, DEFLATION_M0)
     for section in ("t3", "t4"):
         for key, value in out[section].items():
             print(f"{section} {key:32s} {value[0]:.2f} +- {value[1]:.2f}", flush=True)

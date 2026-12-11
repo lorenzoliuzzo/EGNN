@@ -29,7 +29,9 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.dirac import WilsonDiracOperator, pcg  # noqa: E402
+from src.evenodd import EvenOddWilson  # noqa: E402
+from src.experiment import (  # noqa: E402
     BATCH,
     BETA,
     CHANNELS,
@@ -53,8 +55,6 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     normal_op,
     single_precision_m,
 )
-from src.dirac import WilsonDiracOperator, pcg  # noqa: E402
-from src.evenodd import EvenOddWilson  # noqa: E402
 from src.preconditioner import LearnedPreconditioner, background  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
@@ -78,7 +78,7 @@ def eo_low_modes(eo: EvenOddWilson) -> torch.Tensor:
 
 
 def train_eo(smc, configs: list[torch.Tensor], m0: float) -> tuple[LearnedPreconditioner, float]:
-    """train() of learned_preconditioner.py with S^dag S in place of D^dag D and M seen
+    """src.experiment.train with S^dag S in place of D^dag D and M seen
     through the odd sites: same seed, steps, batch, schedule and low-mode fraction."""
     ei = smc.edge_index
     data = []

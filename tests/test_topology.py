@@ -2,8 +2,9 @@ import math
 
 import torch
 
-from benchmarks.topology_low_modes import _GAMMAS, CHIRALITY, topological_charge
+from src.dirac import get_gamma_matrices
 from src.lattice import create_lattice, find_rectangular_loops
+from src.measure import CHIRALITY_2D, topological_charge
 from src.preconditioner import gauge_transform
 
 L = 6
@@ -73,8 +74,9 @@ def test_trivial_links_have_no_charge():
 
 
 def test_2d_chirality_is_a_grading_of_the_active_gammas():
-    c = torch.as_tensor(CHIRALITY)
-    g1, g2 = torch.as_tensor(_GAMMAS[0]), torch.as_tensor(_GAMMAS[1])
+    c = torch.as_tensor(CHIRALITY_2D)
+    gammas = get_gamma_matrices()[0].to(c.dtype)
+    g1, g2 = gammas[0], gammas[1]
     eye = torch.eye(4, dtype=c.dtype)
     assert torch.allclose(c, c.conj().T)
     assert torch.allclose(c @ c, eye)

@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import torch  # noqa: E402
 
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src.experiment import (  # noqa: E402
     BATCH,
     CHANNELS,
     LAYERS,
@@ -26,15 +26,17 @@ from benchmarks.learned_preconditioner import (  # noqa: E402
     N_LOW,
     N_TEST,
     N_TRAIN,
+    SCORE_LS,
     STEPS,
     TEST_SEED,
     TRAIN_L,
     WEIGHTS,
     ensemble,
+    load_model,
     low_modes,
     normal_op,
+    score,
 )
-from benchmarks.training_variants import SCORE_LS, load, score  # noqa: E402
 from src.preconditioner import MassConditionedPreconditioner, background  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
@@ -81,7 +83,7 @@ def main() -> None:
     train_configs = [u.to(torch.complex64) for u in all_8[:N_TRAIN]]
     tests = {L: ensemble(L, N_TEST, seed=TEST_SEED) for L in SCORE_LS}
 
-    models = {"per_mass": {m0: load(torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt"))
+    models = {"per_mass": {m0: load_model(torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt"))
                            for m0 in MASSES}}
     seconds = {}
     for name, steps in BUDGETS.items():

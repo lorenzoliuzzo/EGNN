@@ -21,18 +21,18 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks import su3_preconditioner as su3  # noqa: E402
-from benchmarks.learned_preconditioner import (  # noqa: E402
+from src import experiment_su3 as su3  # noqa: E402
+from src.dirac import pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     MAX_ITER,
     N_TEST,
     TEST_SEED,
     WEIGHTS,
     ensemble,
+    load_model,
     normal_op,
     single_precision_m,
 )
-from benchmarks.training_variants import load  # noqa: E402
-from src.dirac import pcg  # noqa: E402
 from src.hmc import StandardModelHMC  # noqa: E402
 from src.preconditioner import LearnedPreconditioner  # noqa: E402
 
@@ -86,7 +86,7 @@ def nearest(m0: float) -> float:
 def main() -> None:
     torch.set_num_threads(4)
     t_start = time.perf_counter()
-    models = {m0: load(torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt"))
+    models = {m0: load_model(torch.load(WEIGHTS / f"m{m0:+.2f}_transport.pt"))
               for m0 in TRAINED_MASSES}
     out = {"coupling": {}, "dynamical": {}, "su3": {}}
 

@@ -13,7 +13,6 @@ is shared). Scored by PCG iterations against plain CG on the held-out configurat
 L = 8, 16, 32, and by the spectrum of K^dag A K on one L = 16 configuration."""
 import json
 import sys
-import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
@@ -21,63 +20,32 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 import numpy as np  # noqa: E402
 import torch  # noqa: E402
 
-from benchmarks.critical_spectrum import dense  # noqa: E402
-from benchmarks.learned_preconditioner import (  # noqa: E402
-    BATCH,
-    LR,
+from src.dirac import pcg  # noqa: E402
+from src.experiment import (  # noqa: E402
     MAX_ITER,
-    N_LOW,
     N_TEST,
     N_TRAIN,
     RTOL,
-    STEPS,
     TRAIN_L,
     V1_CHANNELS,
     V1_LAYERS,
     V1_WEIGHTS,
     WEIGHTS,
     ensemble,
-    low_modes,
     normal_op,
+    train,
 )
-from src.dirac import pcg  # noqa: E402
 from src.preconditioner import (  # noqa: E402
     LearnedPreconditioner,
     background,
-    preconditioner_loss,
 )
+from src.spectra import dense_matrix  # noqa: E402
 
 RESULTS = Path(__file__).parent.parent / "results"
 MASSES = (0.2, -0.15, -0.2)
 FRACTIONS = (0.5, 0.9)
 VOLUMES = (8, 16, 32)
 CPU = torch.device("cpu")
-
-
-def train(smc, configs: list[torch.Tensor], m0: float, fraction: float,
-          channels: int = V1_CHANNELS, layers: int = V1_LAYERS) -> tuple[LearnedPreconditioner, float]:
-    data = [(background(smc.edge_index, u, True), normal_op(smc, u, m0, CPU),
-             low_modes(smc, u, m0)) for u in configs]
-    torch.manual_seed(0)
-    model = LearnedPreconditioner(data[0][0].n_hops, channels, layers, init_scale=1 / (2 + m0))
-    opt = torch.optim.Adam(model.parameters(), lr=LR)
-    sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, STEPS)
-    num_nodes = configs[0].shape[0] // 4
-    t0 = time.perf_counter()
-    for _ in range(STEPS):
-        loss = torch.zeros(())
-        for k in torch.randint(len(data), (BATCH,)).tolist():
-            bg, apply_a, low = data[k]
-            r = torch.randn(num_nodes, 1, 4, dtype=torch.complex64)
-            c = torch.randn(N_LOW, dtype=torch.complex64)
-            w = torch.einsum("i, ixcs -> xcs", c, low)
-            v = (1 - fraction) ** 0.5 * r / r.norm() + fraction ** 0.5 * w / w.norm()
-            loss = loss + preconditioner_loss(model, bg, v, apply_a(v)) / BATCH
-        opt.zero_grad()
-        loss.backward()
-        opt.step()
-        sched.step()
-    return model, time.perf_counter() - t0
 
 
 def iterations(model: LearnedPreconditioner | None, smc, u: torch.Tensor, m0: float,
@@ -97,8 +65,8 @@ def spectrum(model: LearnedPreconditioner, smc, u: torch.Tensor, m0: float) -> d
     n = u.shape[0] // 4
     bg = background(smc.edge_index, u, True)
     with torch.no_grad():
-        a = dense(normal_op(smc, u, m0, CPU), n)
-        k = dense(lambda v: model.K(v, bg), n)
+        a = dense_matrix(normal_op(smc, u, m0, CPU), n)
+        k = dense_matrix(lambda v: model.K(v, bg), n)
     h = k.conj().T @ a @ k
     lam = torch.linalg.eigvalsh((h + h.conj().T) / 2).numpy()
     return {"kappa": float(lam[-1] / lam[0]), "lowest": lam[:4].tolist(),
@@ -119,7 +87,8 @@ def main() -> None:
         base.load_state_dict(torch.load(V1_WEIGHTS / f"m{m0:+.2f}_transport.pt"))
         models[0.0] = base.to(torch.complex128)
         for f in FRACTIONS:
-            model, seconds = train(smc8, train_cfgs, m0, f)
+            model, _, seconds = train(smc8, train_cfgs, m0, fraction=f, channels=V1_CHANNELS,
+                                      layers=V1_LAYERS)
             torch.save(model.state_dict(), WEIGHTS / f"lowmode_f{f:.1f}_m{m0:+.2f}.pt")
             models[f] = model.to(torch.complex128)
             print(f"m0={m0:+.2f} f={f}: trained in {seconds:.0f} s", flush=True)
