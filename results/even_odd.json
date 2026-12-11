@@ -39,7 +39,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 9.449062580472131e-09,
+   "residual": 9.44906256804892e-09,
    "seconds": null
   },
   {
@@ -48,7 +48,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.665554911141239e-09,
+   "residual": 2.6655557691315476e-09,
    "seconds": null
   },
   {
@@ -57,7 +57,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 6.700671500690698e-10,
+   "residual": 6.700662426364473e-10,
    "seconds": null
   },
   {
@@ -84,7 +84,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 35,
-   "residual": 3.5238510377281237e-09,
+   "residual": 3.5238510378703376e-09,
    "seconds": null
   },
   {
@@ -93,7 +93,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 3.0508125886317683e-09,
+   "residual": 3.050812528080696e-09,
    "seconds": null
   },
   {
@@ -102,7 +102,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 10,
-   "residual": 9.675933330604695e-09,
+   "residual": 9.675938111343778e-09,
    "seconds": null
   },
   {
@@ -129,7 +129,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 38,
-   "residual": 3.2085338695551584e-09,
+   "residual": 3.208533845445607e-09,
    "seconds": null
   },
   {
@@ -138,7 +138,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 6.7042587636172985e-09,
+   "residual": 6.704257059063345e-09,
    "seconds": null
   },
   {
@@ -147,7 +147,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 8.019411916579353e-09,
+   "residual": 8.019417608914795e-09,
    "seconds": null
   },
   {
@@ -174,7 +174,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 39,
-   "residual": 5.30715339492437e-09,
+   "residual": 5.307153388164987e-09,
    "seconds": null
   },
   {
@@ -183,7 +183,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 8.730701956765046e-09,
+   "residual": 8.730697938241602e-09,
    "seconds": null
   },
   {
@@ -192,7 +192,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 4.422518353176285e-09,
+   "residual": 4.4225226743096555e-09,
    "seconds": null
   },
   {
@@ -219,7 +219,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 40,
-   "residual": 9.21228654432572e-09,
+   "residual": 9.212287459065294e-09,
    "seconds": null
   },
   {
@@ -228,7 +228,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 21,
-   "residual": 2.889925457000095e-09,
+   "residual": 2.8899307021339614e-09,
    "seconds": null
   },
   {
@@ -237,7 +237,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 7.970299732546947e-09,
+   "residual": 7.970308447048607e-09,
    "seconds": null
   },
   {
@@ -264,7 +264,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 4.1509341839975714e-09,
+   "residual": 4.1509342426993775e-09,
    "seconds": null
   },
   {
@@ -273,7 +273,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.43689643162666e-09,
+   "residual": 2.4368956993901896e-09,
    "seconds": null
   },
   {
@@ -282,7 +282,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 6,
-   "residual": 4.241339320368058e-09,
+   "residual": 4.241336051933252e-09,
    "seconds": null
   },
   {
@@ -309,7 +309,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 34,
-   "residual": 3.4470049194508404e-09,
+   "residual": 3.4470048803597086e-09,
    "seconds": null
   },
   {
@@ -318,7 +318,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 12,
-   "residual": 7.176720216913215e-09,
+   "residual": 7.17672482491379e-09,
    "seconds": null
   },
   {
@@ -327,7 +327,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 9,
-   "residual": 5.6922599118350354e-09,
+   "residual": 5.6922524431906674e-09,
    "seconds": null
   },
   {
@@ -354,7 +354,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 35,
-   "residual": 9.18797191650001e-09,
+   "residual": 9.187971906135295e-09,
    "seconds": null
   },
   {
@@ -363,7 +363,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 3.3909909017310437e-09,
+   "residual": 3.3909935152182993e-09,
    "seconds": null
   },
   {
@@ -372,7 +372,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 1.1420019838040828e-09,
+   "residual": 1.1420024484460942e-09,
    "seconds": null
   },
   {
@@ -399,7 +399,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 36,
-   "residual": 5.93768033607229e-09,
+   "residual": 5.937680365050495e-09,
    "seconds": null
   },
   {
@@ -408,7 +408,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 4.707959295436586e-09,
+   "residual": 4.707957471883866e-09,
    "seconds": null
   },
   {
@@ -417,7 +417,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 12,
-   "residual": 2.057884921907022e-09,
+   "residual": 2.057882267913951e-09,
    "seconds": null
   },
   {
@@ -444,7 +444,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 37,
-   "residual": 3.997328771582944e-09,
+   "residual": 3.997328973999615e-09,
    "seconds": null
   },
   {
@@ -453,7 +453,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 4.997696072994657e-09,
+   "residual": 4.997701636268616e-09,
    "seconds": null
   },
   {
@@ -462,7 +462,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 2.6697402715416373e-09,
+   "residual": 2.6697401482698272e-09,
    "seconds": null
   },
   {
@@ -489,7 +489,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 30,
-   "residual": 9.499797814705816e-09,
+   "residual": 9.49979780498337e-09,
    "seconds": null
   },
   {
@@ -498,7 +498,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.3580479319124774e-09,
+   "residual": 2.3580482025901147e-09,
    "seconds": null
   },
   {
@@ -507,7 +507,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 4.497339882918838e-10,
+   "residual": 4.4973357279264983e-10,
    "seconds": null
   },
   {
@@ -534,7 +534,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 36,
-   "residual": 9.216685295665663e-09,
+   "residual": 9.216685349039306e-09,
    "seconds": null
   },
   {
@@ -543,7 +543,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 12,
-   "residual": 8.10116562408396e-09,
+   "residual": 8.101163273961904e-09,
    "seconds": null
   },
   {
@@ -552,7 +552,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 9,
-   "residual": 6.87685680687481e-09,
+   "residual": 6.876858919314493e-09,
    "seconds": null
   },
   {
@@ -579,7 +579,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 39,
-   "residual": 8.33807682940316e-09,
+   "residual": 8.33807689166294e-09,
    "seconds": null
   },
   {
@@ -588,7 +588,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 9.511729295088098e-09,
+   "residual": 9.511736515635469e-09,
    "seconds": null
   },
   {
@@ -597,7 +597,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 12,
-   "residual": 5.8558183312573716e-09,
+   "residual": 5.855819346243814e-09,
    "seconds": null
   },
   {
@@ -624,7 +624,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 41,
-   "residual": 8.203507920803421e-09,
+   "residual": 8.20350788501213e-09,
    "seconds": null
   },
   {
@@ -633,7 +633,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 2.2176690516811565e-09,
+   "residual": 2.217671004843366e-09,
    "seconds": null
   },
   {
@@ -642,7 +642,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 2.3665342144700923e-09,
+   "residual": 2.3665371091559545e-09,
    "seconds": null
   },
   {
@@ -669,7 +669,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 8.532656441543369e-09,
+   "residual": 8.532656241652204e-09,
    "seconds": null
   },
   {
@@ -678,7 +678,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 21,
-   "residual": 3.3228423287099472e-09,
+   "residual": 3.322843928319536e-09,
    "seconds": null
   },
   {
@@ -687,7 +687,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 17,
-   "residual": 4.962856546280723e-09,
+   "residual": 4.962858116154236e-09,
    "seconds": null
   },
   {
@@ -714,7 +714,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 5.135413588345131e-09,
+   "residual": 5.135413587132074e-09,
    "seconds": null
   },
   {
@@ -723,7 +723,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.9805091927036253e-09,
+   "residual": 2.9805103027965456e-09,
    "seconds": null
   },
   {
@@ -732,7 +732,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 6,
-   "residual": 7.72194574957994e-09,
+   "residual": 7.721941415361565e-09,
    "seconds": null
   },
   {
@@ -759,7 +759,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 33,
-   "residual": 5.267302346392273e-09,
+   "residual": 5.267302283145347e-09,
    "seconds": null
   },
   {
@@ -768,7 +768,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 2.4329862668474245e-09,
+   "residual": 2.4329877864738984e-09,
    "seconds": null
   },
   {
@@ -777,7 +777,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 10,
-   "residual": 1.7145768856814187e-09,
+   "residual": 1.714575782005813e-09,
    "seconds": null
   },
   {
@@ -804,7 +804,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 35,
-   "residual": 3.862176854980847e-09,
+   "residual": 3.862176883778739e-09,
    "seconds": null
   },
   {
@@ -813,7 +813,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 5.8445838526640585e-09,
+   "residual": 5.844582945444083e-09,
    "seconds": null
   },
   {
@@ -822,7 +822,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 4.9114425812558935e-09,
+   "residual": 4.911442547968775e-09,
    "seconds": null
   },
   {
@@ -849,7 +849,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 35,
-   "residual": 7.861058881097665e-09,
+   "residual": 7.861058780167834e-09,
    "seconds": null
   },
   {
@@ -858,7 +858,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 5.913382766343321e-09,
+   "residual": 5.913385347707254e-09,
    "seconds": null
   },
   {
@@ -867,7 +867,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 1.3470895776691582e-09,
+   "residual": 1.3470889674085615e-09,
    "seconds": null
   },
   {
@@ -894,7 +894,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 36,
-   "residual": 8.779590280268725e-09,
+   "residual": 8.77959031323198e-09,
    "seconds": null
   },
   {
@@ -903,7 +903,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 5.710491140665548e-09,
+   "residual": 5.710489068793496e-09,
    "seconds": null
   },
   {
@@ -912,7 +912,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 4.498240946143352e-09,
+   "residual": 4.498246110435737e-09,
    "seconds": null
   },
   {
@@ -939,7 +939,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 3.596623208050058e-09,
+   "residual": 3.5966230826748953e-09,
    "seconds": null
   },
   {
@@ -948,7 +948,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.0567520847426083e-09,
+   "residual": 2.056751034759042e-09,
    "seconds": null
   },
   {
@@ -957,7 +957,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 6,
-   "residual": 6.270320674334288e-09,
+   "residual": 6.270321433293254e-09,
    "seconds": null
   },
   {
@@ -984,7 +984,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 34,
-   "residual": 6.934085710923162e-09,
+   "residual": 6.934085762382026e-09,
    "seconds": null
   },
   {
@@ -993,7 +993,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 12,
-   "residual": 8.768652646871773e-09,
+   "residual": 8.768654593971598e-09,
    "seconds": null
   },
   {
@@ -1002,7 +1002,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 10,
-   "residual": 2.1679732051638645e-09,
+   "residual": 2.1679706959816303e-09,
    "seconds": null
   },
   {
@@ -1029,7 +1029,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 36,
-   "residual": 9.665196265686013e-09,
+   "residual": 9.665196166296459e-09,
    "seconds": null
   },
   {
@@ -1038,7 +1038,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 6.548452217935148e-09,
+   "residual": 6.548462218657466e-09,
    "seconds": null
   },
   {
@@ -1047,7 +1047,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 1.0888545279343157e-09,
+   "residual": 1.0888527171097736e-09,
    "seconds": null
   },
   {
@@ -1074,7 +1074,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 38,
-   "residual": 3.1367408029119106e-09,
+   "residual": 3.1367409118862243e-09,
    "seconds": null
   },
   {
@@ -1083,7 +1083,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 2.7055731905136388e-09,
+   "residual": 2.705573603068419e-09,
    "seconds": null
   },
   {
@@ -1092,7 +1092,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 5.940534021779434e-09,
+   "residual": 5.940529374423187e-09,
    "seconds": null
   },
   {
@@ -1119,7 +1119,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 4.994084368654007e-09,
+   "residual": 4.9940842909733555e-09,
    "seconds": null
   },
   {
@@ -1128,7 +1128,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 20,
-   "residual": 2.712902472638662e-09,
+   "residual": 2.7129036856089656e-09,
    "seconds": null
   },
   {
@@ -1137,7 +1137,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 6.709998513155717e-09,
+   "residual": 6.709995102083681e-09,
    "seconds": null
   },
   {
@@ -1164,7 +1164,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 6.227870274338616e-09,
+   "residual": 6.227870316860583e-09,
    "seconds": null
   },
   {
@@ -1173,7 +1173,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.0945694619905486e-09,
+   "residual": 3.094568481464525e-09,
    "seconds": null
   },
   {
@@ -1182,7 +1182,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 6,
-   "residual": 3.9626113518719964e-09,
+   "residual": 3.962613233012587e-09,
    "seconds": null
   },
   {
@@ -1209,7 +1209,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 37,
-   "residual": 3.9326683370539084e-09,
+   "residual": 3.932668252574663e-09,
    "seconds": null
   },
   {
@@ -1218,7 +1218,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 12,
-   "residual": 8.154277201734896e-09,
+   "residual": 8.154272360482181e-09,
    "seconds": null
   },
   {
@@ -1227,7 +1227,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 7.482202542167324e-09,
+   "residual": 7.482201480339725e-09,
    "seconds": null
   },
   {
@@ -1254,7 +1254,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 40,
-   "residual": 6.237262662526588e-09,
+   "residual": 6.2372625575194225e-09,
    "seconds": null
   },
   {
@@ -1263,7 +1263,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 6.665321267092917e-09,
+   "residual": 6.66532194778663e-09,
    "seconds": null
   },
   {
@@ -1272,7 +1272,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 10,
-   "residual": 7.887183984383757e-09,
+   "residual": 7.887182332938772e-09,
    "seconds": null
   },
   {
@@ -1299,7 +1299,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 42,
-   "residual": 4.262476623248899e-09,
+   "residual": 4.262476807159476e-09,
    "seconds": null
   },
   {
@@ -1308,7 +1308,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 2.5920501357387023e-09,
+   "residual": 2.5920487933889157e-09,
    "seconds": null
   },
   {
@@ -1317,7 +1317,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 2.524119600124952e-09,
+   "residual": 2.5241168628742415e-09,
    "seconds": null
   },
   {
@@ -1344,7 +1344,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 2.410353775631718e-09,
+   "residual": 2.410353771601943e-09,
    "seconds": null
   },
   {
@@ -1353,7 +1353,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 7.589282700154597e-09,
+   "residual": 7.589282685603127e-09,
    "seconds": null
   },
   {
@@ -1362,7 +1362,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 3.894209986937501e-09,
+   "residual": 3.894206916177019e-09,
    "seconds": null
   },
   {
@@ -1389,7 +1389,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 9.398450917318934e-09,
+   "residual": 9.398450910173879e-09,
    "seconds": null
   },
   {
@@ -1398,7 +1398,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.5210465016087224e-09,
+   "residual": 3.5210495398758517e-09,
    "seconds": null
   },
   {
@@ -1407,7 +1407,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 6,
-   "residual": 8.248581847012263e-09,
+   "residual": 8.248581528866741e-09,
    "seconds": null
   },
   {
@@ -1434,7 +1434,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 36,
-   "residual": 8.609936137056411e-09,
+   "residual": 8.609936114389255e-09,
    "seconds": null
   },
   {
@@ -1443,7 +1443,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 2.0939089862631025e-09,
+   "residual": 2.0939105998473492e-09,
    "seconds": null
   },
   {
@@ -1452,7 +1452,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 9,
-   "residual": 2.7823818518899214e-09,
+   "residual": 2.7823841108930647e-09,
    "seconds": null
   },
   {
@@ -1479,7 +1479,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 40,
-   "residual": 5.554230041884477e-09,
+   "residual": 5.554230165889892e-09,
    "seconds": null
   },
   {
@@ -1488,7 +1488,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 9.363720181265334e-09,
+   "residual": 9.363720412542537e-09,
    "seconds": null
   },
   {
@@ -1497,7 +1497,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 3.664542283548769e-09,
+   "residual": 3.6645374781113318e-09,
    "seconds": null
   },
   {
@@ -1524,7 +1524,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 42,
-   "residual": 5.140868435213998e-09,
+   "residual": 5.140868415646899e-09,
    "seconds": null
   },
   {
@@ -1533,7 +1533,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 4.229474746981047e-09,
+   "residual": 4.229475700467315e-09,
    "seconds": null
   },
   {
@@ -1542,7 +1542,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 4.403844856036051e-09,
+   "residual": 4.403846045901258e-09,
    "seconds": null
   },
   {
@@ -1569,7 +1569,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 5.790168385934706e-09,
+   "residual": 5.790168719993339e-09,
    "seconds": null
   },
   {
@@ -1578,7 +1578,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 9.78293865117597e-09,
+   "residual": 9.782934339752748e-09,
    "seconds": null
   },
   {
@@ -1587,7 +1587,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 2.4703269046282657e-09,
+   "residual": 2.4703302756889974e-09,
    "seconds": null
   },
   {
@@ -1614,7 +1614,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 28,
-   "residual": 8.200697359025752e-09,
+   "residual": 8.200697279355034e-09,
    "seconds": null
   },
   {
@@ -1623,7 +1623,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.1139576948308364e-09,
+   "residual": 2.1139560855444253e-09,
    "seconds": null
   },
   {
@@ -1632,7 +1632,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 1.2814899345904737e-09,
+   "residual": 1.2814912121032785e-09,
    "seconds": null
   },
   {
@@ -1659,7 +1659,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 34,
-   "residual": 5.082894580743838e-09,
+   "residual": 5.0828946230037715e-09,
    "seconds": null
   },
   {
@@ -1668,7 +1668,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 3.366194383445585e-09,
+   "residual": 3.3661908688129713e-09,
    "seconds": null
   },
   {
@@ -1677,7 +1677,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 4.4968843513547945e-09,
+   "residual": 4.496889877189419e-09,
    "seconds": null
   },
   {
@@ -1704,7 +1704,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 37,
-   "residual": 7.97025208128834e-09,
+   "residual": 7.97025456930936e-09,
    "seconds": null
   },
   {
@@ -1713,7 +1713,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 23,
-   "residual": 2.4660167525822965e-09,
+   "residual": 2.466030882495448e-09,
    "seconds": null
   },
   {
@@ -1722,7 +1722,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 17,
-   "residual": 1.2443959049091497e-09,
+   "residual": 1.2443961212927264e-09,
    "seconds": null
   },
   {
@@ -1749,7 +1749,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 39,
-   "residual": 5.460532829409607e-09,
+   "residual": 5.460530121982209e-09,
    "seconds": null
   },
   {
@@ -1758,7 +1758,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 26,
-   "residual": 2.598379182757626e-09,
+   "residual": 2.5984096304152113e-09,
    "seconds": null
   },
   {
@@ -1767,7 +1767,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 19,
-   "residual": 8.575113415591912e-09,
+   "residual": 8.575168014936501e-09,
    "seconds": null
   },
   {
@@ -1794,7 +1794,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 3.987993935774891e-09,
+   "residual": 3.9879938330989965e-09,
    "seconds": null
   },
   {
@@ -1803,7 +1803,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 25,
-   "residual": 6.38297139614187e-09,
+   "residual": 6.382976856449889e-09,
    "seconds": null
   },
   {
@@ -1812,7 +1812,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 19,
-   "residual": 3.073528261576704e-09,
+   "residual": 3.0728075137693394e-09,
    "seconds": null
   },
   {
@@ -1839,7 +1839,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 29,
-   "residual": 7.0945793945286584e-09,
+   "residual": 7.094579381230962e-09,
    "seconds": null
   },
   {
@@ -1848,7 +1848,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.9487077391745984e-09,
+   "residual": 2.9487068551928617e-09,
    "seconds": null
   },
   {
@@ -1857,7 +1857,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 1.2874560470434695e-09,
+   "residual": 1.2874559702041154e-09,
    "seconds": null
   },
   {
@@ -1884,7 +1884,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 34,
-   "residual": 6.4641588475454865e-09,
+   "residual": 6.4641587973116764e-09,
    "seconds": null
   },
   {
@@ -1893,7 +1893,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 8.071469033089817e-09,
+   "residual": 8.07147239042025e-09,
    "seconds": null
   },
   {
@@ -1902,7 +1902,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 10,
-   "residual": 4.108089633444408e-09,
+   "residual": 4.108088587552335e-09,
    "seconds": null
   },
   {
@@ -1929,7 +1929,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 37,
-   "residual": 6.3851713916001345e-09,
+   "residual": 6.3851712722534686e-09,
    "seconds": null
   },
   {
@@ -1938,7 +1938,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 3.289382104669184e-09,
+   "residual": 3.2893813555687e-09,
    "seconds": null
   },
   {
@@ -1947,7 +1947,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 12,
-   "residual": 4.796780832747233e-09,
+   "residual": 4.796785739159245e-09,
    "seconds": null
   },
   {
@@ -1974,7 +1974,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 39,
-   "residual": 3.6671900446217797e-09,
+   "residual": 3.667191248401625e-09,
    "seconds": null
   },
   {
@@ -1983,7 +1983,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 7.29983315438405e-09,
+   "residual": 7.2998322770562146e-09,
    "seconds": null
   },
   {
@@ -1992,7 +1992,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 1.421304113666405e-09,
+   "residual": 1.4213025921766518e-09,
    "seconds": null
   },
   {
@@ -2019,7 +2019,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 40,
-   "residual": 9.100665825779894e-09,
+   "residual": 9.100663971510307e-09,
    "seconds": null
   },
   {
@@ -2028,7 +2028,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 20,
-   "residual": 4.624618008637208e-09,
+   "residual": 4.6246085764197684e-09,
    "seconds": null
   },
   {
@@ -2037,7 +2037,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 8.742260295661099e-09,
+   "residual": 8.743194644119615e-09,
    "seconds": null
   },
   {
@@ -2064,7 +2064,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 28,
-   "residual": 8.43174822770082e-09,
+   "residual": 8.43174824940504e-09,
    "seconds": null
   },
   {
@@ -2073,7 +2073,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 2.8169206115796857e-09,
+   "residual": 2.816918054874446e-09,
    "seconds": null
   },
   {
@@ -2082,7 +2082,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 2.202276779588713e-09,
+   "residual": 2.2022788254559465e-09,
    "seconds": null
   },
   {
@@ -2109,7 +2109,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 33,
-   "residual": 6.453816198756988e-09,
+   "residual": 6.4538162025640154e-09,
    "seconds": null
   },
   {
@@ -2118,7 +2118,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 5.484754540273233e-09,
+   "residual": 5.484753462887723e-09,
    "seconds": null
   },
   {
@@ -2127,7 +2127,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 1.6904103441841079e-09,
+   "residual": 1.6904126139233075e-09,
    "seconds": null
   },
   {
@@ -2154,7 +2154,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 36,
-   "residual": 1.9984003824529496e-09,
+   "residual": 1.9983993732236444e-09,
    "seconds": null
   },
   {
@@ -2163,7 +2163,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 8.474752045375939e-09,
+   "residual": 8.474759135802613e-09,
    "seconds": null
   },
   {
@@ -2172,7 +2172,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 1.056686391093761e-09,
+   "residual": 1.0566849095597477e-09,
    "seconds": null
   },
   {
@@ -2199,7 +2199,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 37,
-   "residual": 5.0259591605299935e-09,
+   "residual": 5.02595889538726e-09,
    "seconds": null
   },
   {
@@ -2208,7 +2208,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 20,
-   "residual": 7.947909240132807e-09,
+   "residual": 7.947907162739493e-09,
    "seconds": null
   },
   {
@@ -2217,7 +2217,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 6.911489468071683e-09,
+   "residual": 6.911496669688942e-09,
    "seconds": null
   },
   {
@@ -2244,7 +2244,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 42,
-   "residual": 9.786857163852857e-09,
+   "residual": 9.784496067267482e-09,
    "seconds": null
   },
   {
@@ -2253,7 +2253,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 31,
-   "residual": 3.882615942244297e-09,
+   "residual": 3.885240149304095e-09,
    "seconds": null
   },
   {
@@ -2262,7 +2262,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 24,
-   "residual": 2.4352962568254044e-09,
+   "residual": 2.468065034362317e-09,
    "seconds": null
   },
   {
@@ -2289,7 +2289,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 41,
-   "residual": 8.25128580415721e-09,
+   "residual": 8.251285840892458e-09,
    "seconds": null
   },
   {
@@ -2298,7 +2298,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 5.060135221294533e-09,
+   "residual": 5.060136207500173e-09,
    "seconds": null
   },
   {
@@ -2307,7 +2307,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 8.961938960484766e-09,
+   "residual": 8.961933037187309e-09,
    "seconds": null
   },
   {
@@ -2334,7 +2334,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 68,
-   "residual": 6.77189556086928e-09,
+   "residual": 6.7718955464285385e-09,
    "seconds": null
   },
   {
@@ -2343,7 +2343,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 6.7032117937717645e-09,
+   "residual": 6.703218149649882e-09,
    "seconds": null
   },
   {
@@ -2352,7 +2352,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 5.030454005010306e-09,
+   "residual": 5.030457266335115e-09,
    "seconds": null
   },
   {
@@ -2379,7 +2379,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 85,
-   "residual": 5.6140697999256445e-09,
+   "residual": 5.614069802799387e-09,
    "seconds": null
   },
   {
@@ -2388,7 +2388,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 27,
-   "residual": 4.00081467736834e-09,
+   "residual": 4.000814489710762e-09,
    "seconds": null
   },
   {
@@ -2397,7 +2397,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 23,
-   "residual": 6.767515277722099e-09,
+   "residual": 6.767512014155102e-09,
    "seconds": null
   },
   {
@@ -2424,7 +2424,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 94,
-   "residual": 8.984497228788364e-09,
+   "residual": 8.984485468125176e-09,
    "seconds": null
   },
   {
@@ -2433,7 +2433,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 37,
-   "residual": 5.383092831460515e-09,
+   "residual": 5.383094996359093e-09,
    "seconds": null
   },
   {
@@ -2442,7 +2442,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 31,
-   "residual": 5.8413062852176365e-09,
+   "residual": 5.8413059943396774e-09,
    "seconds": null
   },
   {
@@ -2469,7 +2469,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 111,
-   "residual": 8.599543844284624e-09,
+   "residual": 8.611865630154257e-09,
    "seconds": null
   },
   {
@@ -2478,7 +2478,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 78,
-   "residual": 8.880374301595897e-09,
+   "residual": 7.64152093945337e-09,
    "seconds": null
   },
   {
@@ -2487,7 +2487,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 66,
-   "residual": 2.278654286916814e-09,
+   "residual": 2.272907231664549e-09,
    "seconds": null
   },
   {
@@ -2514,7 +2514,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 37,
-   "residual": 9.199333681321113e-09,
+   "residual": 9.199333677854301e-09,
    "seconds": null
   },
   {
@@ -2523,7 +2523,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.5585572253208196e-09,
+   "residual": 3.558556561243913e-09,
    "seconds": null
   },
   {
@@ -2532,7 +2532,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 1.2482956604163748e-09,
+   "residual": 1.248297200318752e-09,
    "seconds": null
   },
   {
@@ -2559,7 +2559,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 58,
-   "residual": 8.276365784226458e-09,
+   "residual": 8.27636576434608e-09,
    "seconds": null
   },
   {
@@ -2568,7 +2568,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 5.70629858608876e-09,
+   "residual": 5.7062978861037534e-09,
    "seconds": null
   },
   {
@@ -2577,7 +2577,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 3.3619100057072005e-09,
+   "residual": 3.361910806151758e-09,
    "seconds": null
   },
   {
@@ -2604,7 +2604,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 80,
-   "residual": 8.235549797016645e-09,
+   "residual": 8.379965462630233e-09,
    "seconds": null
   },
   {
@@ -2613,7 +2613,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 19,
-   "residual": 8.178530527450726e-09,
+   "residual": 8.178528952440187e-09,
    "seconds": null
   },
   {
@@ -2622,7 +2622,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 17,
-   "residual": 4.882148817010883e-09,
+   "residual": 4.88214407099016e-09,
    "seconds": null
   },
   {
@@ -2649,7 +2649,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 97,
-   "residual": 7.116572165858542e-09,
+   "residual": 7.116715867775408e-09,
    "seconds": null
   },
   {
@@ -2658,7 +2658,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 27,
-   "residual": 6.503360584642822e-09,
+   "residual": 6.503360682175238e-09,
    "seconds": null
   },
   {
@@ -2667,7 +2667,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 24,
-   "residual": 6.849442728637266e-09,
+   "residual": 6.84944969571713e-09,
    "seconds": null
   },
   {
@@ -2694,7 +2694,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 116,
-   "residual": 6.649944036278199e-09,
+   "residual": 6.771693270137955e-09,
    "seconds": null
   },
   {
@@ -2703,7 +2703,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 39,
-   "residual": 5.292933471897432e-09,
+   "residual": 5.292935504191044e-09,
    "seconds": null
   },
   {
@@ -2712,7 +2712,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 34,
-   "residual": 7.615633699905641e-09,
+   "residual": 7.622297699791714e-09,
    "seconds": null
   },
   {
@@ -2739,7 +2739,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 8.350532076662667e-09,
+   "residual": 8.35053205373391e-09,
    "seconds": null
   },
   {
@@ -2748,7 +2748,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.5868688897219323e-09,
+   "residual": 3.5868692010989816e-09,
    "seconds": null
   },
   {
@@ -2757,7 +2757,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 2.003647368030738e-09,
+   "residual": 2.003650289754871e-09,
    "seconds": null
   },
   {
@@ -2784,7 +2784,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 64,
-   "residual": 7.321965800784349e-09,
+   "residual": 7.321965816091223e-09,
    "seconds": null
   },
   {
@@ -2793,7 +2793,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 7.4171176825072234e-09,
+   "residual": 7.417117760626252e-09,
    "seconds": null
   },
   {
@@ -2802,7 +2802,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 12,
-   "residual": 7.53858025632589e-09,
+   "residual": 7.538584060748331e-09,
    "seconds": null
   },
   {
@@ -2829,7 +2829,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 81,
-   "residual": 8.35029811873769e-09,
+   "residual": 8.350297726905506e-09,
    "seconds": null
   },
   {
@@ -2838,7 +2838,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 23,
-   "residual": 4.900793371896325e-09,
+   "residual": 4.900794574548001e-09,
    "seconds": null
   },
   {
@@ -2847,7 +2847,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 19,
-   "residual": 9.58317017217044e-09,
+   "residual": 9.583173663712542e-09,
    "seconds": null
   },
   {
@@ -2874,7 +2874,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 91,
-   "residual": 7.104982244997554e-09,
+   "residual": 7.1486536365337085e-09,
    "seconds": null
   },
   {
@@ -2883,7 +2883,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 2.9811973777975054e-09,
+   "residual": 2.9811949343447467e-09,
    "seconds": null
   },
   {
@@ -2892,7 +2892,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 26,
-   "residual": 3.3636332360676837e-09,
+   "residual": 3.3636265498397367e-09,
    "seconds": null
   },
   {
@@ -2919,7 +2919,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 101,
-   "residual": 8.423737460039651e-09,
+   "residual": 8.38002299276539e-09,
    "seconds": null
   },
   {
@@ -2928,7 +2928,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 38,
-   "residual": 6.373365656974243e-09,
+   "residual": 6.373368244651345e-09,
    "seconds": null
   },
   {
@@ -2937,7 +2937,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 33,
-   "residual": 2.8194720668820534e-09,
+   "residual": 2.8194524488317387e-09,
    "seconds": null
   },
   {
@@ -2964,7 +2964,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 42,
-   "residual": 7.921684266980432e-09,
+   "residual": 7.921684277282348e-09,
    "seconds": null
   },
   {
@@ -2973,7 +2973,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.389353289482106e-09,
+   "residual": 4.389350379189593e-09,
    "seconds": null
   },
   {
@@ -2982,7 +2982,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 7.329954967388779e-09,
+   "residual": 7.329954643513817e-09,
    "seconds": null
   },
   {
@@ -3009,7 +3009,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 65,
-   "residual": 9.924253607484838e-09,
+   "residual": 9.924253538049504e-09,
    "seconds": null
   },
   {
@@ -3018,7 +3018,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 3.990449558317482e-09,
+   "residual": 3.990450073573395e-09,
    "seconds": null
   },
   {
@@ -3027,7 +3027,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 3.179727446452033e-09,
+   "residual": 3.1797233329618236e-09,
    "seconds": null
   },
   {
@@ -3054,7 +3054,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 82,
-   "residual": 5.536557523265063e-09,
+   "residual": 5.529173715352611e-09,
    "seconds": null
   },
   {
@@ -3063,7 +3063,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 24,
-   "residual": 8.743303974603124e-09,
+   "residual": 8.743302558517766e-09,
    "seconds": null
   },
   {
@@ -3072,7 +3072,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 20,
-   "residual": 4.713961741014702e-09,
+   "residual": 4.713955741324924e-09,
    "seconds": null
   },
   {
@@ -3099,7 +3099,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 90,
-   "residual": 6.222211295243905e-09,
+   "residual": 6.222237888132027e-09,
    "seconds": null
   },
   {
@@ -3108,7 +3108,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 32,
-   "residual": 4.444547504441193e-09,
+   "residual": 4.444550906035124e-09,
    "seconds": null
   },
   {
@@ -3117,7 +3117,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 26,
-   "residual": 8.157782806248907e-09,
+   "residual": 8.157792793454926e-09,
    "seconds": null
   },
   {
@@ -3144,7 +3144,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 103,
-   "residual": 6.791038247763314e-09,
+   "residual": 6.793126651364884e-09,
    "seconds": null
   },
   {
@@ -3153,7 +3153,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 52,
-   "residual": 7.589557254497445e-09,
+   "residual": 7.597598960630894e-09,
    "seconds": null
   },
   {
@@ -3162,7 +3162,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 43,
-   "residual": 6.604591939465807e-09,
+   "residual": 6.705360882527585e-09,
    "seconds": null
   },
   {
@@ -3189,7 +3189,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 41,
-   "residual": 6.606201679523904e-09,
+   "residual": 6.606201688987417e-09,
    "seconds": null
   },
   {
@@ -3198,7 +3198,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.290690712268387e-09,
+   "residual": 4.290690630116532e-09,
    "seconds": null
   },
   {
@@ -3207,7 +3207,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 5.512689923171551e-09,
+   "residual": 5.512688535530886e-09,
    "seconds": null
   },
   {
@@ -3234,7 +3234,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 63,
-   "residual": 6.8766678487720844e-09,
+   "residual": 6.876667802757181e-09,
    "seconds": null
   },
   {
@@ -3243,7 +3243,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 5.1222122948299575e-09,
+   "residual": 5.122215945750627e-09,
    "seconds": null
   },
   {
@@ -3252,7 +3252,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 3.3925163259570387e-09,
+   "residual": 3.39251431367445e-09,
    "seconds": null
   },
   {
@@ -3279,7 +3279,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 82,
-   "residual": 9.580661567041106e-09,
+   "residual": 9.58066155156316e-09,
    "seconds": null
   },
   {
@@ -3288,7 +3288,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 23,
-   "residual": 7.679435518882883e-09,
+   "residual": 7.679435642173495e-09,
    "seconds": null
   },
   {
@@ -3297,7 +3297,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 19,
-   "residual": 9.272611628890739e-09,
+   "residual": 9.272616568694632e-09,
    "seconds": null
   },
   {
@@ -3324,7 +3324,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 93,
-   "residual": 8.412355524164069e-09,
+   "residual": 8.42400656697943e-09,
    "seconds": null
   },
   {
@@ -3333,7 +3333,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 4.49385805846712e-09,
+   "residual": 4.493859419671025e-09,
    "seconds": null
   },
   {
@@ -3342,7 +3342,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 25,
-   "residual": 9.132618938742285e-09,
+   "residual": 9.132614741882654e-09,
    "seconds": null
   },
   {
@@ -3369,7 +3369,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 104,
-   "residual": 7.938526325706079e-09,
+   "residual": 8.024776913896625e-09,
    "seconds": null
   },
   {
@@ -3378,7 +3378,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 39,
-   "residual": 4.8529025427712505e-09,
+   "residual": 4.852848210344602e-09,
    "seconds": null
   },
   {
@@ -3387,7 +3387,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 33,
-   "residual": 4.151926914075099e-09,
+   "residual": 4.1519318641695025e-09,
    "seconds": null
   },
   {
@@ -3414,7 +3414,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 7.120482546321728e-09,
+   "residual": 7.120482549307293e-09,
    "seconds": null
   },
   {
@@ -3423,7 +3423,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.4831170312098274e-09,
+   "residual": 3.4831148584089397e-09,
    "seconds": null
   },
   {
@@ -3432,7 +3432,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 1.5513442056108962e-09,
+   "residual": 1.551341684521324e-09,
    "seconds": null
   },
   {
@@ -3459,7 +3459,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 60,
-   "residual": 9.256971905798532e-09,
+   "residual": 9.256971897108243e-09,
    "seconds": null
   },
   {
@@ -3468,7 +3468,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 7.50367004546713e-09,
+   "residual": 7.503669067368507e-09,
    "seconds": null
   },
   {
@@ -3477,7 +3477,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 7.071375257056134e-09,
+   "residual": 7.071374535347873e-09,
    "seconds": null
   },
   {
@@ -3504,7 +3504,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 83,
-   "residual": 7.355415112137795e-09,
+   "residual": 7.354255627714244e-09,
    "seconds": null
   },
   {
@@ -3513,7 +3513,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 19,
-   "residual": 9.546801065929032e-09,
+   "residual": 9.546803222038222e-09,
    "seconds": null
   },
   {
@@ -3522,7 +3522,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 9.53425864579726e-09,
+   "residual": 9.534258409615962e-09,
    "seconds": null
   },
   {
@@ -3549,7 +3549,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 98,
-   "residual": 8.913339348961741e-09,
+   "residual": 8.279360570026593e-09,
    "seconds": null
   },
   {
@@ -3558,7 +3558,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 26,
-   "residual": 7.424957026219449e-09,
+   "residual": 7.424953041693825e-09,
    "seconds": null
   },
   {
@@ -3567,7 +3567,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 23,
-   "residual": 8.331517780144363e-09,
+   "residual": 8.33151213147296e-09,
    "seconds": null
   },
   {
@@ -3594,7 +3594,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 109,
-   "residual": 5.8705987541262536e-09,
+   "residual": 5.870648055489678e-09,
    "seconds": null
   },
   {
@@ -3603,7 +3603,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 35,
-   "residual": 7.822641957422655e-09,
+   "residual": 7.822641446428931e-09,
    "seconds": null
   },
   {
@@ -3612,7 +3612,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 31,
-   "residual": 7.882447373357634e-09,
+   "residual": 7.882470088415407e-09,
    "seconds": null
   },
   {
@@ -3639,7 +3639,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 7.90772915110377e-09,
+   "residual": 7.907729147328256e-09,
    "seconds": null
   },
   {
@@ -3648,7 +3648,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.5213975993942498e-09,
+   "residual": 3.521397655357708e-09,
    "seconds": null
   },
   {
@@ -3657,7 +3657,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 2.6943198592010474e-09,
+   "residual": 2.6943188279167587e-09,
    "seconds": null
   },
   {
@@ -3684,7 +3684,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 63,
-   "residual": 9.383780727148196e-09,
+   "residual": 9.38378075878022e-09,
    "seconds": null
   },
   {
@@ -3693,7 +3693,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 7.261689933847601e-09,
+   "residual": 7.26168993778827e-09,
    "seconds": null
   },
   {
@@ -3702,7 +3702,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 12,
-   "residual": 6.640511877823277e-09,
+   "residual": 6.640511120299457e-09,
    "seconds": null
   },
   {
@@ -3729,7 +3729,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 85,
-   "residual": 9.679743567077268e-09,
+   "residual": 9.679743813754732e-09,
    "seconds": null
   },
   {
@@ -3738,7 +3738,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 22,
-   "residual": 8.19371565335726e-09,
+   "residual": 8.19371291291492e-09,
    "seconds": null
   },
   {
@@ -3747,7 +3747,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 19,
-   "residual": 4.935385657702873e-09,
+   "residual": 4.935385609322872e-09,
    "seconds": null
   },
   {
@@ -3774,7 +3774,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 95,
-   "residual": 9.267472255532151e-09,
+   "residual": 9.238710701834534e-09,
    "seconds": null
   },
   {
@@ -3783,7 +3783,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 8.480639616258742e-09,
+   "residual": 8.48063978559038e-09,
    "seconds": null
   },
   {
@@ -3792,7 +3792,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 26,
-   "residual": 3.760378544925985e-09,
+   "residual": 3.760383390931787e-09,
    "seconds": null
   },
   {
@@ -3819,7 +3819,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 106,
-   "residual": 6.5010286162620216e-09,
+   "residual": 6.501889406018845e-09,
    "seconds": null
   },
   {
@@ -3828,7 +3828,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 44,
-   "residual": 4.0760204714172275e-09,
+   "residual": 4.075931628799616e-09,
    "seconds": null
   },
   {
@@ -3837,7 +3837,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 37,
-   "residual": 1.7378265599085928e-09,
+   "residual": 1.7372714429079315e-09,
    "seconds": null
   },
   {
@@ -3864,7 +3864,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 5.633514726456665e-09,
+   "residual": 5.6335147283603854e-09,
    "seconds": null
   },
   {
@@ -3873,7 +3873,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.6145147091964162e-09,
+   "residual": 3.6145134870667454e-09,
    "seconds": null
   },
   {
@@ -3882,7 +3882,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 8.127937270037696e-10,
+   "residual": 8.127950484739941e-10,
    "seconds": null
   },
   {
@@ -3909,7 +3909,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 60,
-   "residual": 8.279852360377309e-09,
+   "residual": 8.279852337298449e-09,
    "seconds": null
   },
   {
@@ -3918,7 +3918,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 13,
-   "residual": 5.363903463579701e-09,
+   "residual": 5.363902903184843e-09,
    "seconds": null
   },
   {
@@ -3927,7 +3927,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 11,
-   "residual": 5.252187247882508e-09,
+   "residual": 5.252187766759404e-09,
    "seconds": null
   },
   {
@@ -3954,7 +3954,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 80,
-   "residual": 8.02154653183135e-09,
+   "residual": 8.022183604355896e-09,
    "seconds": null
   },
   {
@@ -3963,7 +3963,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 19,
-   "residual": 7.305196129262242e-09,
+   "residual": 7.305197072262348e-09,
    "seconds": null
   },
   {
@@ -3972,7 +3972,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 6.098736563595527e-09,
+   "residual": 6.098736880964092e-09,
    "seconds": null
   },
   {
@@ -3999,7 +3999,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 92,
-   "residual": 5.759509035558284e-09,
+   "residual": 5.759418000929901e-09,
    "seconds": null
   },
   {
@@ -4008,7 +4008,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 24,
-   "residual": 7.486566025090383e-09,
+   "residual": 7.486560008421648e-09,
    "seconds": null
   },
   {
@@ -4017,7 +4017,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 22,
-   "residual": 3.3610109031602564e-09,
+   "residual": 3.361010067571667e-09,
    "seconds": null
   },
   {
@@ -4044,7 +4044,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 100,
-   "residual": 7.946632407727229e-09,
+   "residual": 7.93487000729471e-09,
    "seconds": null
   },
   {
@@ -4053,7 +4053,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 33,
-   "residual": 4.069242634829016e-09,
+   "residual": 4.069247424471572e-09,
    "seconds": null
   },
   {
@@ -4062,7 +4062,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 28,
-   "residual": 5.563958251475989e-09,
+   "residual": 5.563957578843774e-09,
    "seconds": null
   },
   {
@@ -4089,7 +4089,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 41,
-   "residual": 6.8259616248638436e-09,
+   "residual": 6.825961636168121e-09,
    "seconds": null
   },
   {
@@ -4098,7 +4098,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.262061282424748e-09,
+   "residual": 4.262061377976918e-09,
    "seconds": null
   },
   {
@@ -4107,7 +4107,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 4.861031248646691e-09,
+   "residual": 4.86103335933313e-09,
    "seconds": null
   },
   {
@@ -4134,7 +4134,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 66,
-   "residual": 8.266156908716248e-09,
+   "residual": 8.26615691661101e-09,
    "seconds": null
   },
   {
@@ -4143,7 +4143,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 8.000415569809764e-09,
+   "residual": 8.000413665443792e-09,
    "seconds": null
   },
   {
@@ -4152,7 +4152,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 5.038538886644729e-09,
+   "residual": 5.038543291692989e-09,
    "seconds": null
   },
   {
@@ -4179,7 +4179,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 85,
-   "residual": 6.17110172021704e-09,
+   "residual": 6.171101660439053e-09,
    "seconds": null
   },
   {
@@ -4188,7 +4188,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 24,
-   "residual": 4.73283064638354e-09,
+   "residual": 4.73282946329413e-09,
    "seconds": null
   },
   {
@@ -4197,7 +4197,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 20,
-   "residual": 5.627075231646574e-09,
+   "residual": 5.627069222667138e-09,
    "seconds": null
   },
   {
@@ -4224,7 +4224,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 93,
-   "residual": 7.493900133256936e-09,
+   "residual": 7.4939004215279e-09,
    "seconds": null
   },
   {
@@ -4233,7 +4233,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 31,
-   "residual": 9.330783486571917e-09,
+   "residual": 9.33079257468913e-09,
    "seconds": null
   },
   {
@@ -4242,7 +4242,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 27,
-   "residual": 8.190829785212448e-09,
+   "residual": 8.190833123257439e-09,
    "seconds": null
   },
   {
@@ -4269,7 +4269,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 100,
-   "residual": 9.434406562785125e-09,
+   "residual": 9.434400329973117e-09,
    "seconds": null
   },
   {
@@ -4278,7 +4278,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 40,
-   "residual": 7.864191853045862e-09,
+   "residual": 7.864206985553254e-09,
    "seconds": null
   },
   {
@@ -4287,7 +4287,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 33,
-   "residual": 6.9290667372261725e-09,
+   "residual": 6.9290792381345275e-09,
    "seconds": null
   },
   {
@@ -4314,7 +4314,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 39,
-   "residual": 7.190444389087632e-09,
+   "residual": 7.1904444404740685e-09,
    "seconds": null
   },
   {
@@ -4323,7 +4323,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.211716143102832e-09,
+   "residual": 4.211715784251957e-09,
    "seconds": null
   },
   {
@@ -4332,7 +4332,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 3.2204735429066467e-09,
+   "residual": 3.2204737735426113e-09,
    "seconds": null
   },
   {
@@ -4359,7 +4359,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 63,
-   "residual": 8.374650780005415e-09,
+   "residual": 8.374650821917297e-09,
    "seconds": null
   },
   {
@@ -4368,7 +4368,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 14,
-   "residual": 9.741219113076474e-09,
+   "residual": 9.741217611183618e-09,
    "seconds": null
   },
   {
@@ -4377,7 +4377,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 12,
-   "residual": 7.025121910673954e-09,
+   "residual": 7.025121300890441e-09,
    "seconds": null
   },
   {
@@ -4404,7 +4404,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 84,
-   "residual": 6.31504891562072e-09,
+   "residual": 6.315048807060315e-09,
    "seconds": null
   },
   {
@@ -4413,7 +4413,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 21,
-   "residual": 9.637313854764473e-09,
+   "residual": 9.637313177731305e-09,
    "seconds": null
   },
   {
@@ -4422,7 +4422,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 18,
-   "residual": 7.412733713629249e-09,
+   "residual": 7.412719721835492e-09,
    "seconds": null
   },
   {
@@ -4449,7 +4449,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 93,
-   "residual": 6.420621418583574e-09,
+   "residual": 6.420621558113689e-09,
    "seconds": null
   },
   {
@@ -4458,7 +4458,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 28,
-   "residual": 4.244615594119196e-09,
+   "residual": 4.2446154968944025e-09,
    "seconds": null
   },
   {
@@ -4467,7 +4467,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 25,
-   "residual": 2.7300721658856324e-09,
+   "residual": 2.730073459680098e-09,
    "seconds": null
   },
   {
@@ -4494,7 +4494,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 102,
-   "residual": 8.384628033605388e-09,
+   "residual": 8.384244353262202e-09,
    "seconds": null
   },
   {
@@ -4503,7 +4503,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 39,
-   "residual": 4.411191179112623e-09,
+   "residual": 4.41114899907927e-09,
    "seconds": null
   },
   {
@@ -4512,7 +4512,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 32,
-   "residual": 5.512147780076171e-09,
+   "residual": 5.512171570310502e-09,
    "seconds": null
   },
   {
@@ -4522,7 +4522,7 @@
    "solver": "cg",
    "iterations": 104,
    "residual": 9.004911794613661e-09,
-   "seconds": 0.09971819499332923
+   "seconds": 0.07309415700729005
   },
   {
    "L": 32,
@@ -4531,7 +4531,7 @@
    "solver": "learned",
    "iterations": 9,
    "residual": 1.3832800237894026e-09,
-   "seconds": 0.03516883499105461
+   "seconds": 0.022913678010809235
   },
   {
    "L": 32,
@@ -4539,8 +4539,8 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 7.419745477563674e-09,
-   "seconds": 0.023795426997821778
+   "residual": 7.419745471654514e-09,
+   "seconds": 0.014253201996325515
   },
   {
    "L": 32,
@@ -4548,8 +4548,8 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.546831509376196e-09,
-   "seconds": 0.03806043199438136
+   "residual": 4.546833127857306e-09,
+   "seconds": 0.026174853002885357
   },
   {
    "L": 32,
@@ -4557,8 +4557,8 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 8.011249949003742e-10,
-   "seconds": 0.027645260997815058
+   "residual": 8.011247309123888e-10,
+   "seconds": 0.018197391007561237
   },
   {
    "L": 32,
@@ -4567,7 +4567,7 @@
    "solver": "cg",
    "iterations": 192,
    "residual": 9.36785711538172e-09,
-   "seconds": 0.17984807000902947
+   "seconds": 0.1418349500017939
   },
   {
    "L": 32,
@@ -4576,7 +4576,7 @@
    "solver": "learned",
    "iterations": 16,
    "residual": 6.620749411817875e-09,
-   "seconds": 0.06099324199021794
+   "seconds": 0.04292223299853504
   },
   {
    "L": 32,
@@ -4584,8 +4584,8 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 80,
-   "residual": 8.354101548153452e-09,
-   "seconds": 0.04238163599802647
+   "residual": 8.354101503134028e-09,
+   "seconds": 0.026101463998202235
   },
   {
    "L": 32,
@@ -4593,8 +4593,8 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 6.0178768202108465e-09,
-   "seconds": 0.054259200987871736
+   "residual": 6.017876298418164e-09,
+   "seconds": 0.0337539989996003
   },
   {
    "L": 32,
@@ -4602,8 +4602,8 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 7.037607836202257e-09,
-   "seconds": 0.04771883599460125
+   "residual": 7.037608812681529e-09,
+   "seconds": 0.029695570992771536
   },
   {
    "L": 32,
@@ -4612,7 +4612,7 @@
    "solver": "cg",
    "iterations": 333,
    "residual": 9.754409207697513e-09,
-   "seconds": 0.3175862359930761
+   "seconds": 0.23467033400083892
   },
   {
    "L": 32,
@@ -4621,7 +4621,7 @@
    "solver": "learned",
    "iterations": 31,
    "residual": 5.687044232043956e-09,
-   "seconds": 0.12246866899658926
+   "seconds": 0.0794962950021727
   },
   {
    "L": 32,
@@ -4629,8 +4629,8 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 137,
-   "residual": 9.493057176876136e-09,
-   "seconds": 0.07366995800111908
+   "residual": 9.508758542682602e-09,
+   "seconds": 0.04410687599738594
   },
   {
    "L": 32,
@@ -4638,8 +4638,8 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 7.559336378980584e-09,
-   "seconds": 0.10430403299687896
+   "residual": 7.559336331263667e-09,
+   "seconds": 0.06453529099235311
   },
   {
    "L": 32,
@@ -4647,8 +4647,8 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 27,
-   "residual": 3.912632414472602e-09,
-   "seconds": 0.09470305200375151
+   "residual": 3.9126125260065375e-09,
+   "seconds": 0.05958246599766426
   },
   {
    "L": 32,
@@ -4657,7 +4657,7 @@
    "solver": "cg",
    "iterations": 499,
    "residual": 9.940717909050035e-09,
-   "seconds": 0.4811395180004183
+   "seconds": 0.3584617620072095
   },
   {
    "L": 32,
@@ -4666,7 +4666,7 @@
    "solver": "learned",
    "iterations": 52,
    "residual": 8.882862562661664e-09,
-   "seconds": 0.20493170099507552
+   "seconds": 0.13591052900301293
   },
   {
    "L": 32,
@@ -4674,8 +4674,8 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 203,
-   "residual": 9.191497939033372e-09,
-   "seconds": 0.10987305801245384
+   "residual": 9.205836263739136e-09,
+   "seconds": 0.06488910899497569
   },
   {
    "L": 32,
@@ -4683,8 +4683,8 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 50,
-   "residual": 9.975803575075099e-09,
-   "seconds": 0.1737619449995691
+   "residual": 9.975736811649525e-09,
+   "seconds": 0.11041754599136766
   },
   {
    "L": 32,
@@ -4692,8 +4692,8 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 44,
-   "residual": 9.096361665885176e-09,
-   "seconds": 0.154008151992457
+   "residual": 9.095910871073544e-09,
+   "seconds": 0.09530514999642037
   },
   {
    "L": 32,
@@ -4702,7 +4702,7 @@
    "solver": "cg",
    "iterations": 733,
    "residual": 9.352674320516637e-09,
-   "seconds": 0.7163226260017836
+   "seconds": 0.5327957940025954
   },
   {
    "L": 32,
@@ -4711,7 +4711,7 @@
    "solver": "learned",
    "iterations": 111,
    "residual": 7.798735125849048e-09,
-   "seconds": 0.4188815200031968
+   "seconds": 0.29674567899201065
   },
   {
    "L": 32,
@@ -4719,8 +4719,8 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 304,
-   "residual": 7.736835775550805e-09,
-   "seconds": 0.16998735998640768
+   "residual": 7.748486106501999e-09,
+   "seconds": 0.09804442300810479
   },
   {
    "L": 32,
@@ -4728,17 +4728,17 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 105,
-   "residual": 9.16586017875509e-09,
-   "seconds": 0.3556522889994085
+   "residual": 9.16923609353853e-09,
+   "seconds": 0.24307316800695844
   },
   {
    "L": 32,
    "config": 0,
    "m0": -0.2,
    "solver": "eo_learned",
-   "iterations": 94,
-   "residual": 9.913268364301001e-09,
-   "seconds": 0.31708893401082605
+   "iterations": 95,
+   "residual": 4.7578872725972425e-09,
+   "seconds": 0.21698526199907064
   },
   {
    "L": 32,
@@ -4747,7 +4747,7 @@
    "solver": "cg",
    "iterations": 104,
    "residual": 8.722799452797677e-09,
-   "seconds": 0.08715278000454418
+   "seconds": 0.07983743300428614
   },
   {
    "L": 32,
@@ -4756,7 +4756,7 @@
    "solver": "learned",
    "iterations": 9,
    "residual": 1.8101843848129125e-09,
-   "seconds": 0.033525705002830364
+   "seconds": 0.03305260799243115
   },
   {
    "L": 32,
@@ -4764,8 +4764,8 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 8.265607990166692e-09,
-   "seconds": 0.023307666997425258
+   "residual": 8.265607992181173e-09,
+   "seconds": 0.019422350989771076
   },
   {
    "L": 32,
@@ -4773,8 +4773,8 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.4881505140975815e-09,
-   "seconds": 0.03663238399894908
+   "residual": 4.488150155720431e-09,
+   "seconds": 0.03218931399169378
   },
   {
    "L": 32,
@@ -4782,8 +4782,8 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 6.79437729604653e-09,
-   "seconds": 0.02360736799892038
+   "residual": 6.794377454725566e-09,
+   "seconds": 0.020654988009482622
   },
   {
    "L": 32,
@@ -4792,7 +4792,7 @@
    "solver": "cg",
    "iterations": 194,
    "residual": 9.72985061713095e-09,
-   "seconds": 0.16391486600332428
+   "seconds": 0.14236805599648505
   },
   {
    "L": 32,
@@ -4801,7 +4801,7 @@
    "solver": "learned",
    "iterations": 16,
    "residual": 8.740159813974385e-09,
-   "seconds": 0.05793093099782709
+   "seconds": 0.04232000200136099
   },
   {
    "L": 32,
@@ -4809,8 +4809,8 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 80,
-   "residual": 7.525237930472443e-09,
-   "seconds": 0.043380239003454335
+   "residual": 7.525237904802555e-09,
+   "seconds": 0.025564498006133363
   },
   {
    "L": 32,
@@ -4818,8 +4818,8 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 6.789157885986453e-09,
-   "seconds": 0.052767451998079196
+   "residual": 6.789157077359468e-09,
+   "seconds": 0.03498503800074104
   },
   {
    "L": 32,
@@ -4827,8 +4827,8 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 6.800899607369106e-09,
-   "seconds": 0.047287533001508564
+   "residual": 6.8008992889645e-09,
+   "seconds": 0.03066647100786213
   },
   {
    "L": 32,
@@ -4837,7 +4837,7 @@
    "solver": "cg",
    "iterations": 344,
    "residual": 9.355449569785987e-09,
-   "seconds": 0.28167915099766105
+   "seconds": 0.248600164995878
   },
   {
    "L": 32,
@@ -4846,7 +4846,7 @@
    "solver": "learned",
    "iterations": 31,
    "residual": 8.052868078150157e-09,
-   "seconds": 0.11116074799792841
+   "seconds": 0.08142943101120181
   },
   {
    "L": 32,
@@ -4854,8 +4854,8 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 140,
-   "residual": 8.951405659345996e-09,
-   "seconds": 0.07726356301282067
+   "residual": 8.951397281919901e-09,
+   "seconds": 0.04402620300243143
   },
   {
    "L": 32,
@@ -4863,8 +4863,8 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 8.238505708118392e-09,
-   "seconds": 0.09934466698905453
+   "residual": 8.238504638428567e-09,
+   "seconds": 0.06760445200779941
   },
   {
    "L": 32,
@@ -4872,8 +4872,8 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 26,
-   "residual": 9.272503872180854e-09,
-   "seconds": 0.08504831300524529
+   "residual": 9.272501284645218e-09,
+   "seconds": 0.05750708900450263
   },
   {
    "L": 32,
@@ -4882,7 +4882,7 @@
    "solver": "cg",
    "iterations": 485,
    "residual": 9.872073719654865e-09,
-   "seconds": 0.40416935000394005
+   "seconds": 0.35451903101056814
   },
   {
    "L": 32,
@@ -4891,7 +4891,7 @@
    "solver": "learned",
    "iterations": 52,
    "residual": 7.305490404079187e-09,
-   "seconds": 0.18918657400354277
+   "seconds": 0.13940955098951235
   },
   {
    "L": 32,
@@ -4899,8 +4899,8 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 199,
-   "residual": 9.247326054480591e-09,
-   "seconds": 0.10914215500815772
+   "residual": 9.247487672684678e-09,
+   "seconds": 0.06394399999408051
   },
   {
    "L": 32,
@@ -4908,8 +4908,8 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 50,
-   "residual": 9.670475790581127e-09,
-   "seconds": 0.16755355200439226
+   "residual": 9.670480346539146e-09,
+   "seconds": 0.1121431720093824
   },
   {
    "L": 32,
@@ -4917,8 +4917,8 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 44,
-   "residual": 8.357072021432953e-09,
-   "seconds": 0.14661717499257065
+   "residual": 8.357191907026127e-09,
+   "seconds": 0.09646359000180382
   },
   {
    "L": 32,
@@ -4927,7 +4927,7 @@
    "solver": "cg",
    "iterations": 715,
    "residual": 9.66499038015248e-09,
-   "seconds": 0.5890036580094602
+   "seconds": 0.518322388001252
   },
   {
    "L": 32,
@@ -4936,16 +4936,16 @@
    "solver": "learned",
    "iterations": 108,
    "residual": 6.813713818403156e-09,
-   "seconds": 0.39313745699473657
+   "seconds": 0.28210279799532145
   },
   {
    "L": 32,
    "config": 1,
    "m0": -0.2,
    "solver": "eo",
-   "iterations": 292,
-   "residual": 7.704695079284506e-09,
-   "seconds": 0.1595508729951689
+   "iterations": 291,
+   "residual": 9.96448747162884e-09,
+   "seconds": 0.09425423700304236
   },
   {
    "L": 32,
@@ -4953,8 +4953,8 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 105,
-   "residual": 7.460218923077913e-09,
-   "seconds": 0.34892231300182175
+   "residual": 7.944611527825297e-09,
+   "seconds": 0.22814779900363646
   },
   {
    "L": 32,
@@ -4962,8 +4962,8 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 91,
-   "residual": 8.515136136899683e-09,
-   "seconds": 0.3031628109893063
+   "residual": 8.516275580958099e-09,
+   "seconds": 0.19933271400805097
   },
   {
    "L": 32,
@@ -4972,7 +4972,7 @@
    "solver": "cg",
    "iterations": 108,
    "residual": 9.141588703268687e-09,
-   "seconds": 0.08962522700312547
+   "seconds": 0.07919812899490353
   },
   {
    "L": 32,
@@ -4981,7 +4981,7 @@
    "solver": "learned",
    "iterations": 9,
    "residual": 2.9276180424751364e-09,
-   "seconds": 0.03263688299921341
+   "seconds": 0.02377810000325553
   },
   {
    "L": 32,
@@ -4989,8 +4989,8 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 45,
-   "residual": 8.003755595234123e-09,
-   "seconds": 0.024537207995308563
+   "residual": 8.003755579960936e-09,
+   "seconds": 0.014516274008201435
   },
   {
    "L": 32,
@@ -4998,8 +4998,8 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 5.986888640239292e-09,
-   "seconds": 0.03684344800421968
+   "residual": 5.986887195818624e-09,
+   "seconds": 0.02437626499158796
   },
   {
    "L": 32,
@@ -5007,8 +5007,8 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 1.5960854034951776e-09,
-   "seconds": 0.026595696996082552
+   "residual": 1.596084706761855e-09,
+   "seconds": 0.017591672993148677
   },
   {
    "L": 32,
@@ -5017,7 +5017,7 @@
    "solver": "cg",
    "iterations": 211,
    "residual": 9.86192822015399e-09,
-   "seconds": 0.17263086698949337
+   "seconds": 0.1541281140089268
   },
   {
    "L": 32,
@@ -5026,7 +5026,7 @@
    "solver": "learned",
    "iterations": 18,
    "residual": 6.892698678561219e-09,
-   "seconds": 0.06557001000328455
+   "seconds": 0.0470489750005072
   },
   {
    "L": 32,
@@ -5034,8 +5034,8 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 87,
-   "residual": 8.982469857312295e-09,
-   "seconds": 0.04715213998861145
+   "residual": 8.982469869121204e-09,
+   "seconds": 0.027690912000252865
   },
   {
    "L": 32,
@@ -5043,8 +5043,8 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 9.893345320849113e-09,
-   "seconds": 0.05997674001264386
+   "residual": 9.893346085014474e-09,
+   "seconds": 0.03977605399268214
   },
   {
    "L": 32,
@@ -5052,8 +5052,8 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 6.917512663895384e-09,
-   "seconds": 0.05341962800594047
+   "residual": 6.917512047083007e-09,
+   "seconds": 0.03445700900920201
   },
   {
    "L": 32,
@@ -5062,7 +5062,7 @@
    "solver": "cg",
    "iterations": 393,
    "residual": 9.54134975642214e-09,
-   "seconds": 0.32346425399009604
+   "seconds": 0.28181797299475875
   },
   {
    "L": 32,
@@ -5071,7 +5071,7 @@
    "solver": "learned",
    "iterations": 40,
    "residual": 5.470578704505038e-09,
-   "seconds": 0.14555499800189864
+   "seconds": 0.10473695601103827
   },
   {
    "L": 32,
@@ -5079,8 +5079,8 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 162,
-   "residual": 8.204862488558096e-09,
-   "seconds": 0.08802280500822235
+   "residual": 8.204168550896867e-09,
+   "seconds": 0.05203792700194754
   },
   {
    "L": 32,
@@ -5088,8 +5088,8 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 40,
-   "residual": 5.1158911405031304e-09,
-   "seconds": 0.13290229300037026
+   "residual": 5.115892141127926e-09,
+   "seconds": 0.08679590300016571
   },
   {
    "L": 32,
@@ -5097,8 +5097,8 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 35,
-   "residual": 5.530962659844803e-09,
-   "seconds": 0.11631137199583463
+   "residual": 5.530977658881035e-09,
+   "seconds": 0.07326061200001277
   },
   {
    "L": 32,
@@ -5107,7 +5107,7 @@
    "solver": "cg",
    "iterations": 610,
    "residual": 9.223234761515714e-09,
-   "seconds": 0.5036813649930991
+   "seconds": 0.43420627000159584
   },
   {
    "L": 32,
@@ -5116,7 +5116,7 @@
    "solver": "learned",
    "iterations": 81,
    "residual": 9.146316338351026e-09,
-   "seconds": 0.2957070370030124
+   "seconds": 0.2100509570009308
   },
   {
    "L": 32,
@@ -5124,8 +5124,8 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 244,
-   "residual": 9.372013784736111e-09,
-   "seconds": 0.13323328300612047
+   "residual": 9.321264594950346e-09,
+   "seconds": 0.07869866098917555
   },
   {
    "L": 32,
@@ -5133,8 +5133,8 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 80,
-   "residual": 8.924581734120594e-09,
-   "seconds": 0.2654550760053098
+   "residual": 8.926690764213215e-09,
+   "seconds": 0.17400878500484396
   },
   {
    "L": 32,
@@ -5142,8 +5142,8 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 70,
-   "residual": 6.485674157797868e-09,
-   "seconds": 0.23320256599981803
+   "residual": 6.5110067320036e-09,
+   "seconds": 0.15200566498970147
   },
   {
    "L": 32,
@@ -5152,7 +5152,7 @@
    "solver": "cg",
    "iterations": 800,
    "residual": 9.377565270828794e-09,
-   "seconds": 0.6702885269914987
+   "seconds": 0.5802539619908202
   },
   {
    "L": 32,
@@ -5161,7 +5161,7 @@
    "solver": "learned",
    "iterations": 169,
    "residual": 7.217139604429553e-09,
-   "seconds": 0.6274979079898912
+   "seconds": 0.446984832000453
   },
   {
    "L": 32,
@@ -5169,26 +5169,26 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 328,
-   "residual": 6.205548605432427e-09,
-   "seconds": 0.18253027100581676
+   "residual": 6.37621255380506e-09,
+   "seconds": 0.10452246801287401
   },
   {
    "L": 32,
    "config": 2,
    "m0": -0.2,
    "solver": "eo_transfer",
-   "iterations": 168,
-   "residual": 4.982143026102225e-09,
-   "seconds": 0.5752203650044976
+   "iterations": 158,
+   "residual": 7.322196543404904e-09,
+   "seconds": 0.344353748994763
   },
   {
    "L": 32,
    "config": 2,
    "m0": -0.2,
    "solver": "eo_learned",
-   "iterations": 143,
-   "residual": 7.3836725193254454e-09,
-   "seconds": 0.4893082909984514
+   "iterations": 136,
+   "residual": 9.247859743588945e-09,
+   "seconds": 0.29939691998879425
   },
   {
    "L": 32,
@@ -5214,7 +5214,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 8.439361186617324e-09,
+   "residual": 8.439361177715263e-09,
    "seconds": null
   },
   {
@@ -5223,7 +5223,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.4489996595783575e-09,
+   "residual": 4.448999328236256e-09,
    "seconds": null
   },
   {
@@ -5232,7 +5232,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 9.047600510195656e-09,
+   "residual": 9.047601438276881e-09,
    "seconds": null
   },
   {
@@ -5259,7 +5259,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 77,
-   "residual": 7.847382638466127e-09,
+   "residual": 7.847382618621548e-09,
    "seconds": null
   },
   {
@@ -5268,7 +5268,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 9.306173881905346e-09,
+   "residual": 9.306173529688708e-09,
    "seconds": null
   },
   {
@@ -5277,7 +5277,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 8.843225966072993e-09,
+   "residual": 8.843223947033035e-09,
    "seconds": null
   },
   {
@@ -5304,7 +5304,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 131,
-   "residual": 9.353504808415494e-09,
+   "residual": 9.366372953435203e-09,
    "seconds": null
   },
   {
@@ -5313,7 +5313,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 5.646183454204177e-09,
+   "residual": 5.6461851141248964e-09,
    "seconds": null
   },
   {
@@ -5322,7 +5322,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 27,
-   "residual": 3.880534143240117e-09,
+   "residual": 3.880532896109813e-09,
    "seconds": null
   },
   {
@@ -5349,7 +5349,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 188,
-   "residual": 9.080660609994075e-09,
+   "residual": 9.048849984343123e-09,
    "seconds": null
   },
   {
@@ -5358,7 +5358,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 48,
-   "residual": 8.994666472238846e-09,
+   "residual": 8.994658642633733e-09,
    "seconds": null
   },
   {
@@ -5367,7 +5367,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 43,
-   "residual": 5.648573495676495e-09,
+   "residual": 5.6485668737181185e-09,
    "seconds": null
   },
   {
@@ -5394,7 +5394,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 280,
-   "residual": 8.713730555445196e-09,
+   "residual": 8.72184656906481e-09,
    "seconds": null
   },
   {
@@ -5403,7 +5403,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 96,
-   "residual": 8.379089934798938e-09,
+   "residual": 8.376962950241426e-09,
    "seconds": null
   },
   {
@@ -5412,7 +5412,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 84,
-   "residual": 8.663775696726261e-09,
+   "residual": 8.593069005801138e-09,
    "seconds": null
   },
   {
@@ -5439,7 +5439,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 6.927868677283993e-09,
+   "residual": 6.927868669578052e-09,
    "seconds": null
   },
   {
@@ -5448,7 +5448,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.048511831767195e-09,
+   "residual": 4.048512372802186e-09,
    "seconds": null
   },
   {
@@ -5457,7 +5457,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 6.472488518615976e-09,
+   "residual": 6.472488723115389e-09,
    "seconds": null
   },
   {
@@ -5484,7 +5484,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 76,
-   "residual": 9.310528220019071e-09,
+   "residual": 9.310528237986623e-09,
    "seconds": null
   },
   {
@@ -5493,7 +5493,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 9.216693782734195e-09,
+   "residual": 9.216691463238524e-09,
    "seconds": null
   },
   {
@@ -5502,7 +5502,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 7.811844201218175e-09,
+   "residual": 7.811841971141632e-09,
    "seconds": null
   },
   {
@@ -5529,7 +5529,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 124,
-   "residual": 9.713734699337347e-09,
+   "residual": 9.713734755961354e-09,
    "seconds": null
   },
   {
@@ -5538,7 +5538,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 28,
-   "residual": 4.748042021220021e-09,
+   "residual": 4.7480428348837915e-09,
    "seconds": null
   },
   {
@@ -5547,7 +5547,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 24,
-   "residual": 6.55401058688952e-09,
+   "residual": 6.554010050142981e-09,
    "seconds": null
   },
   {
@@ -5574,7 +5574,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 178,
-   "residual": 9.216423226648923e-09,
+   "residual": 9.216648449158839e-09,
    "seconds": null
   },
   {
@@ -5583,7 +5583,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 43,
-   "residual": 8.19077834557745e-09,
+   "residual": 8.1907734442768e-09,
    "seconds": null
   },
   {
@@ -5592,7 +5592,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 38,
-   "residual": 7.4414503773748714e-09,
+   "residual": 7.441430791740081e-09,
    "seconds": null
   },
   {
@@ -5619,7 +5619,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 256,
-   "residual": 9.070822856409691e-09,
+   "residual": 9.071097554341497e-09,
    "seconds": null
   },
   {
@@ -5628,7 +5628,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 79,
-   "residual": 7.120091084732854e-09,
+   "residual": 7.119961190919153e-09,
    "seconds": null
   },
   {
@@ -5637,7 +5637,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 69,
-   "residual": 8.488558603227524e-09,
+   "residual": 8.488566420950701e-09,
    "seconds": null
   },
   {
@@ -5664,7 +5664,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 6.989226219752537e-09,
+   "residual": 6.989226210357768e-09,
    "seconds": null
   },
   {
@@ -5673,7 +5673,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.228320952685748e-09,
+   "residual": 4.228319684037667e-09,
    "seconds": null
   },
   {
@@ -5682,7 +5682,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 7.536854873890919e-09,
+   "residual": 7.53685514673366e-09,
    "seconds": null
   },
   {
@@ -5709,7 +5709,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 79,
-   "residual": 9.85826230268646e-09,
+   "residual": 9.858262266650154e-09,
    "seconds": null
   },
   {
@@ -5718,7 +5718,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 8.674191146984698e-09,
+   "residual": 8.674190125151414e-09,
    "seconds": null
   },
   {
@@ -5727,7 +5727,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 6.011899300377244e-09,
+   "residual": 6.011898288147837e-09,
    "seconds": null
   },
   {
@@ -5754,7 +5754,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 137,
-   "residual": 8.558288523588495e-09,
+   "residual": 8.558288582737975e-09,
    "seconds": null
   },
   {
@@ -5763,7 +5763,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 31,
-   "residual": 7.618183307654105e-09,
+   "residual": 7.618184015924e-09,
    "seconds": null
   },
   {
@@ -5772,7 +5772,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 27,
-   "residual": 5.483269865849061e-09,
+   "residual": 5.4832705013642115e-09,
    "seconds": null
   },
   {
@@ -5798,8 +5798,8 @@
    "config": 5,
    "m0": -0.15,
    "solver": "eo",
-   "iterations": 195,
-   "residual": 9.978752462680192e-09,
+   "iterations": 196,
+   "residual": 9.64442037405186e-09,
    "seconds": null
   },
   {
@@ -5808,7 +5808,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 56,
-   "residual": 5.8272695320288855e-09,
+   "residual": 5.8272174351233425e-09,
    "seconds": null
   },
   {
@@ -5817,7 +5817,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 48,
-   "residual": 9.66324750417972e-09,
+   "residual": 9.66324657558343e-09,
    "seconds": null
   },
   {
@@ -5844,7 +5844,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 310,
-   "residual": 8.362999570672249e-09,
+   "residual": 8.302478048118503e-09,
    "seconds": null
   },
   {
@@ -5853,7 +5853,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 117,
-   "residual": 6.022574947734273e-09,
+   "residual": 6.019071750090558e-09,
    "seconds": null
   },
   {
@@ -5862,7 +5862,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 100,
-   "residual": 5.401263723455591e-09,
+   "residual": 5.434074884984149e-09,
    "seconds": null
   },
   {
@@ -5889,7 +5889,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 42,
-   "residual": 7.020640174509554e-09,
+   "residual": 7.020640188072595e-09,
    "seconds": null
   },
   {
@@ -5898,7 +5898,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 3.9162536884515775e-09,
+   "residual": 3.916253184318478e-09,
    "seconds": null
   },
   {
@@ -5907,7 +5907,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 5.777977091386037e-09,
+   "residual": 5.777977709136023e-09,
    "seconds": null
   },
   {
@@ -5934,7 +5934,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 74,
-   "residual": 9.822043502428898e-09,
+   "residual": 9.822043474320938e-09,
    "seconds": null
   },
   {
@@ -5943,7 +5943,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 8.500039109236452e-09,
+   "residual": 8.500037246870166e-09,
    "seconds": null
   },
   {
@@ -5952,7 +5952,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 9.970850031487314e-09,
+   "residual": 9.970855068956109e-09,
    "seconds": null
   },
   {
@@ -5979,7 +5979,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 124,
-   "residual": 8.700390139924275e-09,
+   "residual": 8.699983135889052e-09,
    "seconds": null
   },
   {
@@ -5988,7 +5988,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 27,
-   "residual": 9.83147564999174e-09,
+   "residual": 9.831478077779549e-09,
    "seconds": null
   },
   {
@@ -5997,7 +5997,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 24,
-   "residual": 9.294428843473716e-09,
+   "residual": 9.294335155524197e-09,
    "seconds": null
   },
   {
@@ -6024,7 +6024,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 178,
-   "residual": 8.619897241658319e-09,
+   "residual": 8.61016836450175e-09,
    "seconds": null
   },
   {
@@ -6033,7 +6033,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 45,
-   "residual": 6.193806538871569e-09,
+   "residual": 6.193803281101231e-09,
    "seconds": null
   },
   {
@@ -6042,7 +6042,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 40,
-   "residual": 5.6387980114849216e-09,
+   "residual": 5.639000151492037e-09,
    "seconds": null
   },
   {
@@ -6069,7 +6069,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 286,
-   "residual": 8.192514644569722e-09,
+   "residual": 8.463122561493411e-09,
    "seconds": null
   },
   {
@@ -6078,7 +6078,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 91,
-   "residual": 9.957910295040907e-09,
+   "residual": 9.95571086153907e-09,
    "seconds": null
   },
   {
@@ -6087,7 +6087,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 79,
-   "residual": 8.650403396205308e-09,
+   "residual": 8.650461894085713e-09,
    "seconds": null
   },
   {
@@ -6114,7 +6114,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 8.123060943241542e-09,
+   "residual": 8.123060940251377e-09,
    "seconds": null
   },
   {
@@ -6123,7 +6123,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 5.353428762033441e-09,
+   "residual": 5.3534279346875096e-09,
    "seconds": null
   },
   {
@@ -6132,7 +6132,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 8.679000603668871e-10,
+   "residual": 8.67900082009162e-10,
    "seconds": null
   },
   {
@@ -6159,7 +6159,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 82,
-   "residual": 9.746650744905646e-09,
+   "residual": 9.746650749016757e-09,
    "seconds": null
   },
   {
@@ -6168,7 +6168,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 8.26017377986889e-09,
+   "residual": 8.260174038073516e-09,
    "seconds": null
   },
   {
@@ -6177,7 +6177,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 7.043069607978419e-09,
+   "residual": 7.043069947863556e-09,
    "seconds": null
   },
   {
@@ -6204,7 +6204,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 138,
-   "residual": 8.827317174986593e-09,
+   "residual": 8.827359942240172e-09,
    "seconds": null
   },
   {
@@ -6213,7 +6213,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 31,
-   "residual": 6.4630884670652156e-09,
+   "residual": 6.463087964099892e-09,
    "seconds": null
   },
   {
@@ -6222,7 +6222,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 26,
-   "residual": 9.122220334625883e-09,
+   "residual": 9.122254740573072e-09,
    "seconds": null
   },
   {
@@ -6249,7 +6249,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 204,
-   "residual": 8.296447397890829e-09,
+   "residual": 8.230711685773476e-09,
    "seconds": null
   },
   {
@@ -6258,7 +6258,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 53,
-   "residual": 9.071209866274973e-09,
+   "residual": 9.071213837391536e-09,
    "seconds": null
   },
   {
@@ -6267,7 +6267,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 47,
-   "residual": 8.538643561521297e-09,
+   "residual": 8.538879310323546e-09,
    "seconds": null
   },
   {
@@ -6294,7 +6294,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 283,
-   "residual": 8.852121481817048e-09,
+   "residual": 8.840448593870707e-09,
    "seconds": null
   },
   {
@@ -6303,7 +6303,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 103,
-   "residual": 9.351607700095919e-09,
+   "residual": 9.352046479568736e-09,
    "seconds": null
   },
   {
@@ -6312,7 +6312,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 88,
-   "residual": 8.978466762788012e-09,
+   "residual": 8.978353768854186e-09,
    "seconds": null
   },
   {
@@ -6339,7 +6339,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 42,
-   "residual": 9.534070196798737e-09,
+   "residual": 9.534070183434261e-09,
    "seconds": null
   },
   {
@@ -6348,7 +6348,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.329106706857133e-09,
+   "residual": 4.329107374357095e-09,
    "seconds": null
   },
   {
@@ -6357,7 +6357,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 5.2093083636470495e-09,
+   "residual": 5.209306878794476e-09,
    "seconds": null
   },
   {
@@ -6384,7 +6384,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 77,
-   "residual": 7.909971657041806e-09,
+   "residual": 7.909971598212329e-09,
    "seconds": null
   },
   {
@@ -6393,7 +6393,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 15,
-   "residual": 6.859632322957724e-09,
+   "residual": 6.859632259263736e-09,
    "seconds": null
   },
   {
@@ -6402,7 +6402,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 13,
-   "residual": 7.595309505266815e-09,
+   "residual": 7.595307983792317e-09,
    "seconds": null
   },
   {
@@ -6429,7 +6429,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 129,
-   "residual": 8.77484578887682e-09,
+   "residual": 8.77484574336951e-09,
    "seconds": null
   },
   {
@@ -6438,7 +6438,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 27,
-   "residual": 5.879469978687148e-09,
+   "residual": 5.879471555791302e-09,
    "seconds": null
   },
   {
@@ -6447,7 +6447,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 24,
-   "residual": 5.032903973659421e-09,
+   "residual": 5.032901665452452e-09,
    "seconds": null
   },
   {
@@ -6474,7 +6474,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 186,
-   "residual": 8.796633619674878e-09,
+   "residual": 8.781747163720536e-09,
    "seconds": null
   },
   {
@@ -6483,7 +6483,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 44,
-   "residual": 8.210163101956923e-09,
+   "residual": 8.21016145997831e-09,
    "seconds": null
   },
   {
@@ -6492,7 +6492,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 39,
-   "residual": 6.806778809367976e-09,
+   "residual": 6.80916091044953e-09,
    "seconds": null
   },
   {
@@ -6519,7 +6519,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 293,
-   "residual": 9.784901163375565e-09,
+   "residual": 9.96810966436576e-09,
    "seconds": null
   },
   {
@@ -6528,7 +6528,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 88,
-   "residual": 7.621223384408088e-09,
+   "residual": 7.621287946995492e-09,
    "seconds": null
   },
   {
@@ -6537,7 +6537,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 77,
-   "residual": 8.564764367623738e-09,
+   "residual": 8.564753212915502e-09,
    "seconds": null
   },
   {
@@ -6564,7 +6564,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 7.71907195436085e-09,
+   "residual": 7.719071944523004e-09,
    "seconds": null
   },
   {
@@ -6573,7 +6573,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.588537790786286e-09,
+   "residual": 4.588537875920167e-09,
    "seconds": null
   },
   {
@@ -6582,7 +6582,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 6.132108378701168e-09,
+   "residual": 6.132108336428833e-09,
    "seconds": null
   },
   {
@@ -6609,7 +6609,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 81,
-   "residual": 7.980277616784686e-09,
+   "residual": 7.980277650104783e-09,
    "seconds": null
   },
   {
@@ -6618,7 +6618,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 8.792961581671528e-09,
+   "residual": 8.792963076521566e-09,
    "seconds": null
   },
   {
@@ -6627,7 +6627,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 5.284811125074319e-09,
+   "residual": 5.284809553270863e-09,
    "seconds": null
   },
   {
@@ -6654,7 +6654,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 133,
-   "residual": 8.758658829632195e-09,
+   "residual": 8.778579824075355e-09,
    "seconds": null
   },
   {
@@ -6663,7 +6663,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 30,
-   "residual": 6.212467129717418e-09,
+   "residual": 6.212469269950962e-09,
    "seconds": null
   },
   {
@@ -6672,7 +6672,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 26,
-   "residual": 6.948121570351179e-09,
+   "residual": 6.94812248750937e-09,
    "seconds": null
   },
   {
@@ -6699,7 +6699,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 183,
-   "residual": 9.644846859262045e-09,
+   "residual": 9.644847213620171e-09,
    "seconds": null
   },
   {
@@ -6708,7 +6708,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 51,
-   "residual": 7.893908507686055e-09,
+   "residual": 7.893871258689645e-09,
    "seconds": null
   },
   {
@@ -6717,7 +6717,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 44,
-   "residual": 9.928401919032147e-09,
+   "residual": 9.92841540707382e-09,
    "seconds": null
   },
   {
@@ -6744,7 +6744,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 270,
-   "residual": 8.18089065317145e-09,
+   "residual": 8.17428782295871e-09,
    "seconds": null
   },
   {
@@ -6753,7 +6753,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 94,
-   "residual": 7.485500186238892e-09,
+   "residual": 7.485347127828862e-09,
    "seconds": null
   },
   {
@@ -6762,7 +6762,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 80,
-   "residual": 8.53844574468812e-09,
+   "residual": 8.53777561266907e-09,
    "seconds": null
   },
   {
@@ -6789,7 +6789,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 45,
-   "residual": 8.877873289868365e-09,
+   "residual": 8.877873278848358e-09,
    "seconds": null
   },
   {
@@ -6798,7 +6798,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.893702103004307e-09,
+   "residual": 4.893702000109707e-09,
    "seconds": null
   },
   {
@@ -6807,7 +6807,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 1.8000235757469836e-09,
+   "residual": 1.8000236870834218e-09,
    "seconds": null
   },
   {
@@ -6834,7 +6834,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 89,
-   "residual": 9.093931047929513e-09,
+   "residual": 9.048968329844202e-09,
    "seconds": null
   },
   {
@@ -6843,7 +6843,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 18,
-   "residual": 4.567747466601679e-09,
+   "residual": 4.56774832699915e-09,
    "seconds": null
   },
   {
@@ -6852,7 +6852,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 7.2018923982826045e-09,
+   "residual": 7.201893688083268e-09,
    "seconds": null
   },
   {
@@ -6879,7 +6879,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 174,
-   "residual": 9.838508391386927e-09,
+   "residual": 9.838174291537995e-09,
    "seconds": null
   },
   {
@@ -6888,7 +6888,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 38,
-   "residual": 6.703943655272019e-09,
+   "residual": 6.703945572949394e-09,
    "seconds": null
   },
   {
@@ -6897,7 +6897,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 34,
-   "residual": 6.373374758369646e-09,
+   "residual": 6.365511261931152e-09,
    "seconds": null
   },
   {
@@ -6924,7 +6924,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 315,
-   "residual": 9.60451734666314e-09,
+   "residual": 9.604260813180183e-09,
    "seconds": null
   },
   {
@@ -6933,7 +6933,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 78,
-   "residual": 8.670484292377191e-09,
+   "residual": 8.67047741785452e-09,
    "seconds": null
   },
   {
@@ -6942,7 +6942,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 70,
-   "residual": 7.2166699308737215e-09,
+   "residual": 7.216971938833618e-09,
    "seconds": null
   },
   {
@@ -6969,7 +6969,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 751,
-   "residual": 9.988011134557136e-09,
+   "residual": 9.854654315061164e-09,
    "seconds": null
   },
   {
@@ -6978,7 +6978,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 256,
-   "residual": 8.542380746513643e-09,
+   "residual": 8.543974606677578e-09,
    "seconds": null
   },
   {
@@ -6987,7 +6987,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 226,
-   "residual": 8.30835687343578e-09,
+   "residual": 8.636998911417749e-09,
    "seconds": null
   },
   {
@@ -7014,7 +7014,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 9.004500675020026e-09,
+   "residual": 9.004500675540322e-09,
    "seconds": null
   },
   {
@@ -7023,7 +7023,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 5.071298714488231e-09,
+   "residual": 5.07129862257284e-09,
    "seconds": null
   },
   {
@@ -7032,7 +7032,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 9.146289874480018e-10,
+   "residual": 9.146287170233579e-10,
    "seconds": null
   },
   {
@@ -7059,7 +7059,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 85,
-   "residual": 9.841188720079833e-09,
+   "residual": 9.841188709160985e-09,
    "seconds": null
   },
   {
@@ -7068,7 +7068,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 6.254127593443971e-09,
+   "residual": 6.25412695553317e-09,
    "seconds": null
   },
   {
@@ -7077,7 +7077,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 3.4367608704768067e-09,
+   "residual": 3.4367607174438998e-09,
    "seconds": null
   },
   {
@@ -7104,7 +7104,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 167,
-   "residual": 9.058676678473227e-09,
+   "residual": 9.05869742507146e-09,
    "seconds": null
   },
   {
@@ -7113,7 +7113,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 34,
-   "residual": 6.824100495542033e-09,
+   "residual": 6.824100712649392e-09,
    "seconds": null
   },
   {
@@ -7122,7 +7122,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 30,
-   "residual": 7.029564048388336e-09,
+   "residual": 7.029563056459749e-09,
    "seconds": null
   },
   {
@@ -7149,7 +7149,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 299,
-   "residual": 9.538441010133395e-09,
+   "residual": 9.544346840885803e-09,
    "seconds": null
   },
   {
@@ -7158,7 +7158,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 65,
-   "residual": 8.292062400799764e-09,
+   "residual": 8.291753157838341e-09,
    "seconds": null
   },
   {
@@ -7167,7 +7167,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 59,
-   "residual": 7.474022373109725e-09,
+   "residual": 7.474017209565191e-09,
    "seconds": null
   },
   {
@@ -7194,7 +7194,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 756,
-   "residual": 9.825910740220072e-09,
+   "residual": 9.821525052521889e-09,
    "seconds": null
   },
   {
@@ -7203,7 +7203,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 264,
-   "residual": 8.368050376419045e-09,
+   "residual": 8.36487544132649e-09,
    "seconds": null
   },
   {
@@ -7212,7 +7212,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 231,
-   "residual": 7.300196048595691e-09,
+   "residual": 7.543188060096649e-09,
    "seconds": null
   },
   {
@@ -7239,7 +7239,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 47,
-   "residual": 7.261531358271483e-09,
+   "residual": 7.2615313576436355e-09,
    "seconds": null
   },
   {
@@ -7248,7 +7248,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 5.097840613918743e-09,
+   "residual": 5.097840566328407e-09,
    "seconds": null
   },
   {
@@ -7257,7 +7257,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 2.6802812579199824e-09,
+   "residual": 2.680281247903713e-09,
    "seconds": null
   },
   {
@@ -7284,7 +7284,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 92,
-   "residual": 8.647368581961864e-09,
+   "residual": 8.647368588690426e-09,
    "seconds": null
   },
   {
@@ -7293,7 +7293,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 19,
-   "residual": 3.756824009381856e-09,
+   "residual": 3.756824845413785e-09,
    "seconds": null
   },
   {
@@ -7302,7 +7302,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 16,
-   "residual": 8.540124303101155e-09,
+   "residual": 8.540123058789574e-09,
    "seconds": null
   },
   {
@@ -7329,7 +7329,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 179,
-   "residual": 9.009001866657501e-09,
+   "residual": 9.008996617482425e-09,
    "seconds": null
   },
   {
@@ -7338,7 +7338,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 39,
-   "residual": 8.120473113436452e-09,
+   "residual": 8.120604502355372e-09,
    "seconds": null
   },
   {
@@ -7347,7 +7347,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 34,
-   "residual": 9.840297373763452e-09,
+   "residual": 9.840315116936092e-09,
    "seconds": null
   },
   {
@@ -7374,7 +7374,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 312,
-   "residual": 9.871563274687221e-09,
+   "residual": 9.843927847794998e-09,
    "seconds": null
   },
   {
@@ -7383,7 +7383,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 78,
-   "residual": 8.637162240671518e-09,
+   "residual": 8.634336425690894e-09,
    "seconds": null
   },
   {
@@ -7392,7 +7392,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 69,
-   "residual": 7.723232255351729e-09,
+   "residual": 7.723187005188347e-09,
    "seconds": null
   },
   {
@@ -7419,7 +7419,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 712,
-   "residual": 9.30582902055338e-09,
+   "residual": 9.24641598563392e-09,
    "seconds": null
   },
   {
@@ -7428,7 +7428,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 248,
-   "residual": 9.613781407614714e-09,
+   "residual": 8.890813565590044e-09,
    "seconds": null
   },
   {
@@ -7437,7 +7437,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 217,
-   "residual": 9.146378643981643e-09,
+   "residual": 9.129784747813981e-09,
    "seconds": null
   },
   {
@@ -7464,7 +7464,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 9.009199459423893e-09,
+   "residual": 9.009199463743111e-09,
    "seconds": null
   },
   {
@@ -7473,7 +7473,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.953845157939927e-09,
+   "residual": 4.953845484128772e-09,
    "seconds": null
   },
   {
@@ -7482,7 +7482,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 9.316040394692024e-09,
+   "residual": 9.31603826938935e-09,
    "seconds": null
   },
   {
@@ -7509,7 +7509,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 85,
-   "residual": 9.77018425390314e-09,
+   "residual": 9.770184263399303e-09,
    "seconds": null
   },
   {
@@ -7518,7 +7518,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 5.947593144467765e-09,
+   "residual": 5.947591173529812e-09,
    "seconds": null
   },
   {
@@ -7527,7 +7527,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 3.881419596765422e-09,
+   "residual": 3.881418736458317e-09,
    "seconds": null
   },
   {
@@ -7554,7 +7554,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 168,
-   "residual": 9.083661034501743e-09,
+   "residual": 9.0919854043628e-09,
    "seconds": null
   },
   {
@@ -7563,7 +7563,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 34,
-   "residual": 6.74383260989751e-09,
+   "residual": 6.7438326783342045e-09,
    "seconds": null
   },
   {
@@ -7572,7 +7572,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 30,
-   "residual": 6.93849608001261e-09,
+   "residual": 6.938496033956388e-09,
    "seconds": null
   },
   {
@@ -7599,7 +7599,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 304,
-   "residual": 9.868478092629119e-09,
+   "residual": 9.882939520975393e-09,
    "seconds": null
   },
   {
@@ -7608,7 +7608,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 67,
-   "residual": 8.271173962833975e-09,
+   "residual": 8.270117364515424e-09,
    "seconds": null
   },
   {
@@ -7617,7 +7617,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 58,
-   "residual": 6.976468445584035e-09,
+   "residual": 6.985504454098565e-09,
    "seconds": null
   },
   {
@@ -7644,7 +7644,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 796,
-   "residual": 9.9328424753777e-09,
+   "residual": 9.913527370179037e-09,
    "seconds": null
   },
   {
@@ -7653,7 +7653,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 285,
-   "residual": 8.295118793920405e-09,
+   "residual": 8.292121894390078e-09,
    "seconds": null
   },
   {
@@ -7662,7 +7662,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 248,
-   "residual": 9.636794537416916e-09,
+   "residual": 9.42960078825066e-09,
    "seconds": null
   },
   {
@@ -7689,7 +7689,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 45,
-   "residual": 7.044590419012945e-09,
+   "residual": 7.044590414647893e-09,
    "seconds": null
   },
   {
@@ -7698,7 +7698,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.628080279489735e-09,
+   "residual": 4.628080132989007e-09,
    "seconds": null
   },
   {
@@ -7707,7 +7707,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 1.1199454879290061e-09,
+   "residual": 1.1199458283919674e-09,
    "seconds": null
   },
   {
@@ -7734,7 +7734,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 86,
-   "residual": 9.597798028815528e-09,
+   "residual": 9.597798059879382e-09,
    "seconds": null
   },
   {
@@ -7743,7 +7743,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 7.424667606540898e-09,
+   "residual": 7.424668134852389e-09,
    "seconds": null
   },
   {
@@ -7752,7 +7752,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 5.216002495512836e-09,
+   "residual": 5.216002193556526e-09,
    "seconds": null
   },
   {
@@ -7779,7 +7779,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 171,
-   "residual": 9.86585539894089e-09,
+   "residual": 9.865855417660585e-09,
    "seconds": null
   },
   {
@@ -7788,7 +7788,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 35,
-   "residual": 6.203168932973204e-09,
+   "residual": 6.203168682757286e-09,
    "seconds": null
   },
   {
@@ -7797,7 +7797,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 31,
-   "residual": 6.917518646464913e-09,
+   "residual": 6.917516662138516e-09,
    "seconds": null
   },
   {
@@ -7824,7 +7824,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 320,
-   "residual": 9.893759971344037e-09,
+   "residual": 9.893975414426451e-09,
    "seconds": null
   },
   {
@@ -7833,7 +7833,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 73,
-   "residual": 8.778591619846114e-09,
+   "residual": 8.778430605457155e-09,
    "seconds": null
   },
   {
@@ -7842,7 +7842,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 66,
-   "residual": 8.522809672296006e-09,
+   "residual": 8.522867122303021e-09,
    "seconds": null
   },
   {
@@ -7869,7 +7869,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 926,
-   "residual": 9.769073313109034e-09,
+   "residual": 9.6865056002749e-09,
    "seconds": null
   },
   {
@@ -7877,8 +7877,8 @@
    "config": 4,
    "m0": -0.2,
    "solver": "eo_transfer",
-   "iterations": 387,
-   "residual": 8.87342642945807e-09,
+   "iterations": 386,
+   "residual": 8.645180085121102e-09,
    "seconds": null
   },
   {
@@ -7886,8 +7886,8 @@
    "config": 4,
    "m0": -0.2,
    "solver": "eo_learned",
-   "iterations": 342,
-   "residual": 9.367100309244459e-09,
+   "iterations": 371,
+   "residual": 7.675988738877654e-09,
    "seconds": null
   },
   {
@@ -7914,7 +7914,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 45,
-   "residual": 7.270275567247041e-09,
+   "residual": 7.270275565711364e-09,
    "seconds": null
   },
   {
@@ -7923,7 +7923,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.750601787383882e-09,
+   "residual": 4.750601270945572e-09,
    "seconds": null
   },
   {
@@ -7932,7 +7932,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 8,
-   "residual": 1.014924298032764e-09,
+   "residual": 1.0149245270735878e-09,
    "seconds": null
   },
   {
@@ -7959,7 +7959,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 87,
-   "residual": 9.971622554690284e-09,
+   "residual": 9.97162256287731e-09,
    "seconds": null
   },
   {
@@ -7968,7 +7968,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 6.4857669164177595e-09,
+   "residual": 6.485765773036427e-09,
    "seconds": null
   },
   {
@@ -7977,7 +7977,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 15,
-   "residual": 4.3414658805507705e-09,
+   "residual": 4.3414658220354325e-09,
    "seconds": null
   },
   {
@@ -8004,7 +8004,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 165,
-   "residual": 9.678946406830098e-09,
+   "residual": 9.678948222794687e-09,
    "seconds": null
   },
   {
@@ -8013,7 +8013,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 34,
-   "residual": 7.689771960576866e-09,
+   "residual": 7.68977389818322e-09,
    "seconds": null
   },
   {
@@ -8022,7 +8022,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 31,
-   "residual": 5.892183750931883e-09,
+   "residual": 5.8921819378049854e-09,
    "seconds": null
   },
   {
@@ -8049,7 +8049,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 287,
-   "residual": 9.262373031314084e-09,
+   "residual": 9.184938556775031e-09,
    "seconds": null
   },
   {
@@ -8058,7 +8058,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 66,
-   "residual": 9.893525922665535e-09,
+   "residual": 9.89352395340011e-09,
    "seconds": null
   },
   {
@@ -8067,7 +8067,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 59,
-   "residual": 8.41809972871439e-09,
+   "residual": 8.422687859740623e-09,
    "seconds": null
   },
   {
@@ -8094,7 +8094,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 767,
-   "residual": 9.735950055203228e-09,
+   "residual": 9.6889321380281e-09,
    "seconds": null
   },
   {
@@ -8103,7 +8103,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 242,
-   "residual": 9.500803419066285e-09,
+   "residual": 9.509143411532518e-09,
    "seconds": null
   },
   {
@@ -8112,7 +8112,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 211,
-   "residual": 8.834044807054081e-09,
+   "residual": 8.864097884403039e-09,
    "seconds": null
   },
   {
@@ -8139,7 +8139,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 7.017929498512468e-09,
+   "residual": 7.0179294968846106e-09,
    "seconds": null
   },
   {
@@ -8148,7 +8148,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.5366152908361955e-09,
+   "residual": 4.5366154640137715e-09,
    "seconds": null
   },
   {
@@ -8157,7 +8157,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 9.21045312844614e-09,
+   "residual": 9.210451080820885e-09,
    "seconds": null
   },
   {
@@ -8184,7 +8184,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 82,
-   "residual": 9.524376861256017e-09,
+   "residual": 9.52437686646549e-09,
    "seconds": null
   },
   {
@@ -8193,7 +8193,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 17,
-   "residual": 3.4744304594644663e-09,
+   "residual": 3.4744312874875044e-09,
    "seconds": null
   },
   {
@@ -8202,7 +8202,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 7.887007673447832e-09,
+   "residual": 7.887007707433674e-09,
    "seconds": null
   },
   {
@@ -8229,7 +8229,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 156,
-   "residual": 8.974336619526273e-09,
+   "residual": 9.016714952104448e-09,
    "seconds": null
   },
   {
@@ -8238,7 +8238,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 32,
-   "residual": 6.862105515142745e-09,
+   "residual": 6.862105352063679e-09,
    "seconds": null
   },
   {
@@ -8247,7 +8247,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 28,
-   "residual": 9.332657366367652e-09,
+   "residual": 9.332662628997392e-09,
    "seconds": null
   },
   {
@@ -8274,7 +8274,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 260,
-   "residual": 9.780579963621947e-09,
+   "residual": 9.785431203791905e-09,
    "seconds": null
   },
   {
@@ -8283,7 +8283,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 59,
-   "residual": 8.27841875957149e-09,
+   "residual": 8.278419356254607e-09,
    "seconds": null
   },
   {
@@ -8292,7 +8292,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 53,
-   "residual": 8.299674860303755e-09,
+   "residual": 8.299687871167822e-09,
    "seconds": null
   },
   {
@@ -8319,7 +8319,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 623,
-   "residual": 9.839560055563634e-09,
+   "residual": 9.843713830579673e-09,
    "seconds": null
   },
   {
@@ -8327,8 +8327,8 @@
    "config": 6,
    "m0": -0.2,
    "solver": "eo_transfer",
-   "iterations": 201,
-   "residual": 7.871117422463427e-09,
+   "iterations": 200,
+   "residual": 9.763741833432122e-09,
    "seconds": null
   },
   {
@@ -8337,7 +8337,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 174,
-   "residual": 9.592928065725676e-09,
+   "residual": 9.67501350970777e-09,
    "seconds": null
   },
   {
@@ -8364,7 +8364,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 8.21441225137903e-09,
+   "residual": 8.214412248783551e-09,
    "seconds": null
   },
   {
@@ -8373,7 +8373,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.378486424568393e-09,
+   "residual": 4.378486435547346e-09,
    "seconds": null
   },
   {
@@ -8382,7 +8382,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 7.310463992939507e-09,
+   "residual": 7.310464484890503e-09,
    "seconds": null
   },
   {
@@ -8409,7 +8409,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 83,
-   "residual": 8.48039156213339e-09,
+   "residual": 8.480391568752723e-09,
    "seconds": null
   },
   {
@@ -8418,7 +8418,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 9.070615062305573e-09,
+   "residual": 9.070613948657884e-09,
    "seconds": null
   },
   {
@@ -8427,7 +8427,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 7.613417820649663e-09,
+   "residual": 7.613418625538541e-09,
    "seconds": null
   },
   {
@@ -8454,7 +8454,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 151,
-   "residual": 9.833724480018678e-09,
+   "residual": 9.833724502771e-09,
    "seconds": null
   },
   {
@@ -8463,7 +8463,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 31,
-   "residual": 6.433821294738519e-09,
+   "residual": 6.433821689816739e-09,
    "seconds": null
   },
   {
@@ -8472,7 +8472,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 27,
-   "residual": 6.924416190555077e-09,
+   "residual": 6.924416147139767e-09,
    "seconds": null
   },
   {
@@ -8499,7 +8499,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 260,
-   "residual": 9.285796409903226e-09,
+   "residual": 9.28732462548842e-09,
    "seconds": null
   },
   {
@@ -8508,7 +8508,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 56,
-   "residual": 6.7715767823923706e-09,
+   "residual": 6.77155794640444e-09,
    "seconds": null
   },
   {
@@ -8517,7 +8517,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 49,
-   "residual": 6.986026140173713e-09,
+   "residual": 6.98585624773412e-09,
    "seconds": null
   },
   {
@@ -8544,7 +8544,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 633,
-   "residual": 9.613435076895336e-09,
+   "residual": 9.438147919813567e-09,
    "seconds": null
   },
   {
@@ -8553,7 +8553,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 187,
-   "residual": 9.240488528075511e-09,
+   "residual": 9.239734044371301e-09,
    "seconds": null
   },
   {
@@ -8562,7 +8562,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 164,
-   "residual": 8.506629028810652e-09,
+   "residual": 8.519933800109763e-09,
    "seconds": null
   },
   {
@@ -8589,7 +8589,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 43,
-   "residual": 7.90160398112119e-09,
+   "residual": 7.901603979918318e-09,
    "seconds": null
   },
   {
@@ -8598,7 +8598,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.399325998927564e-09,
+   "residual": 4.399326372566714e-09,
    "seconds": null
   },
   {
@@ -8607,7 +8607,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 6.45267437358401e-09,
+   "residual": 6.452675968495598e-09,
    "seconds": null
   },
   {
@@ -8634,7 +8634,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 81,
-   "residual": 8.308109518469002e-09,
+   "residual": 8.308109513215545e-09,
    "seconds": null
   },
   {
@@ -8643,7 +8643,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 7.3014163993625695e-09,
+   "residual": 7.301414158714103e-09,
    "seconds": null
   },
   {
@@ -8652,7 +8652,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 5.440703398503314e-09,
+   "residual": 5.440702895777996e-09,
    "seconds": null
   },
   {
@@ -8679,7 +8679,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 151,
-   "residual": 9.514964028159474e-09,
+   "residual": 9.514966028934197e-09,
    "seconds": null
   },
   {
@@ -8688,7 +8688,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 31,
-   "residual": 7.814168626355455e-09,
+   "residual": 7.814168166923403e-09,
    "seconds": null
   },
   {
@@ -8697,7 +8697,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 27,
-   "residual": 8.340201026187925e-09,
+   "residual": 8.340198829818214e-09,
    "seconds": null
   },
   {
@@ -8724,7 +8724,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 257,
-   "residual": 9.247740769710998e-09,
+   "residual": 9.247722872817294e-09,
    "seconds": null
   },
   {
@@ -8733,7 +8733,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 58,
-   "residual": 8.702936713998176e-09,
+   "residual": 8.702929905940786e-09,
    "seconds": null
   },
   {
@@ -8742,7 +8742,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 52,
-   "residual": 6.66510167420099e-09,
+   "residual": 6.665102120084167e-09,
    "seconds": null
   },
   {
@@ -8769,7 +8769,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 624,
-   "residual": 9.874735543221955e-09,
+   "residual": 9.874569371407492e-09,
    "seconds": null
   },
   {
@@ -8778,7 +8778,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 192,
-   "residual": 9.119756848967218e-09,
+   "residual": 9.161041891682231e-09,
    "seconds": null
   },
   {
@@ -8787,7 +8787,7 @@
    "m0": -0.2,
    "solver": "eo_learned",
    "iterations": 169,
-   "residual": 8.397876032882474e-09,
+   "residual": 8.404239566278297e-09,
    "seconds": null
   },
   {
@@ -8814,7 +8814,7 @@
    "m0": 0.2,
    "solver": "eo",
    "iterations": 44,
-   "residual": 6.710282051181716e-09,
+   "residual": 6.710282051805898e-09,
    "seconds": null
   },
   {
@@ -8823,7 +8823,7 @@
    "m0": 0.2,
    "solver": "eo_transfer",
    "iterations": 11,
-   "residual": 4.67134263866514e-09,
+   "residual": 4.671342414841252e-09,
    "seconds": null
   },
   {
@@ -8832,7 +8832,7 @@
    "m0": 0.2,
    "solver": "eo_learned",
    "iterations": 7,
-   "residual": 8.44939753855199e-09,
+   "residual": 8.449399178705347e-09,
    "seconds": null
   },
   {
@@ -8859,7 +8859,7 @@
    "m0": 0.0,
    "solver": "eo",
    "iterations": 83,
-   "residual": 9.529316475365043e-09,
+   "residual": 9.529316463071e-09,
    "seconds": null
   },
   {
@@ -8868,7 +8868,7 @@
    "m0": 0.0,
    "solver": "eo_transfer",
    "iterations": 16,
-   "residual": 7.548284550650875e-09,
+   "residual": 7.548284400037242e-09,
    "seconds": null
   },
   {
@@ -8877,7 +8877,7 @@
    "m0": 0.0,
    "solver": "eo_learned",
    "iterations": 14,
-   "residual": 6.0474098468837785e-09,
+   "residual": 6.047409339548016e-09,
    "seconds": null
   },
   {
@@ -8904,7 +8904,7 @@
    "m0": -0.1,
    "solver": "eo",
    "iterations": 160,
-   "residual": 9.160134791051084e-09,
+   "residual": 9.160133245757547e-09,
    "seconds": null
   },
   {
@@ -8913,7 +8913,7 @@
    "m0": -0.1,
    "solver": "eo_transfer",
    "iterations": 33,
-   "residual": 7.666207283605764e-09,
+   "residual": 7.666205690596659e-09,
    "seconds": null
   },
   {
@@ -8922,7 +8922,7 @@
    "m0": -0.1,
    "solver": "eo_learned",
    "iterations": 29,
-   "residual": 9.375608167023702e-09,
+   "residual": 9.375543941782454e-09,
    "seconds": null
   },
   {
@@ -8949,7 +8949,7 @@
    "m0": -0.15,
    "solver": "eo",
    "iterations": 282,
-   "residual": 9.03465920725404e-09,
+   "residual": 9.030686783703476e-09,
    "seconds": null
   },
   {
@@ -8958,7 +8958,7 @@
    "m0": -0.15,
    "solver": "eo_transfer",
    "iterations": 68,
-   "residual": 7.89016187670569e-09,
+   "residual": 7.890178287647381e-09,
    "seconds": null
   },
   {
@@ -8967,7 +8967,7 @@
    "m0": -0.15,
    "solver": "eo_learned",
    "iterations": 61,
-   "residual": 6.697481892977905e-09,
+   "residual": 6.697856213162655e-09,
    "seconds": null
   },
   {
@@ -8994,7 +8994,7 @@
    "m0": -0.2,
    "solver": "eo",
    "iterations": 848,
-   "residual": 9.533069063130054e-09,
+   "residual": 9.419623575687759e-09,
    "seconds": null
   },
   {
@@ -9003,7 +9003,7 @@
    "m0": -0.2,
    "solver": "eo_transfer",
    "iterations": 292,
-   "residual": 9.779882819544767e-09,
+   "residual": 9.577611778121784e-09,
    "seconds": null
   },
   {
@@ -9011,8 +9011,8 @@
    "config": 9,
    "m0": -0.2,
    "solver": "eo_learned",
-   "iterations": 264,
-   "residual": 7.375883535755808e-09,
+   "iterations": 263,
+   "residual": 9.616188723558296e-09,
    "seconds": null
   }
  ],
@@ -9237,11 +9237,11 @@
    14.260714285714283,
    0.23010706864098887
   ],
-  "L32.m+0.20.cg.seconds": 0.09216540066699963,
-  "L32.m+0.20.learned.seconds": 0.03377714099769946,
-  "L32.m+0.20.eo.seconds": 0.023880100663518533,
-  "L32.m+0.20.eo_transfer.seconds": 0.03717875466585004,
-  "L32.m+0.20.eo_learned.seconds": 0.025949441997605998,
+  "L32.m+0.20.cg.seconds": 0.0773765730021599,
+  "L32.m+0.20.learned.seconds": 0.026581462002165306,
+  "L32.m+0.20.eo.seconds": 0.016063942331432674,
+  "L32.m+0.20.eo_transfer.seconds": 0.027580143995389033,
+  "L32.m+0.20.eo_learned.seconds": 0.018814684003397513,
   "L32.m+0.00.eo_over_cg": [
    2.4352653464315632,
    0.0075180939193360075
@@ -9262,11 +9262,11 @@
    13.90885989010989,
    0.12967183529901846
   ],
-  "L32.m+0.00.cg.seconds": 0.17213126766728237,
-  "L32.m+0.00.learned.seconds": 0.06149806099710986,
-  "L32.m+0.00.eo.seconds": 0.04430467166336408,
-  "L32.m+0.00.eo_transfer.seconds": 0.05566779766619826,
-  "L32.m+0.00.eo_learned.seconds": 0.04947533233401676,
+  "L32.m+0.00.cg.seconds": 0.14611037333573526,
+  "L32.m+0.00.learned.seconds": 0.04409707000013441,
+  "L32.m+0.00.eo.seconds": 0.02645229133486282,
+  "L32.m+0.00.eo_transfer.seconds": 0.036171696997674495,
+  "L32.m+0.00.eo_learned.seconds": 0.03160635033661189,
   "L32.m-0.10.eo_over_cg": [
    2.453789027203918,
    0.014385863767635194
@@ -9287,61 +9287,61 @@
    12.553768823768824,
    0.2225721296943383
   ],
-  "L32.m-0.10.cg.seconds": 0.3075765469936111,
-  "L32.m-0.10.learned.seconds": 0.12639480499880543,
-  "L32.m-0.10.eo.seconds": 0.07965210867405403,
-  "L32.m-0.10.eo_transfer.seconds": 0.11218366432876792,
-  "L32.m-0.10.eo_learned.seconds": 0.09868757900161047,
+  "L32.m-0.10.cg.seconds": 0.25502949066382524,
+  "L32.m-0.10.learned.seconds": 0.08855422734147093,
+  "L32.m-0.10.eo.seconds": 0.04672366866725497,
+  "L32.m-0.10.eo_transfer.seconds": 0.07297854866677274,
+  "L32.m-0.10.eo_learned.seconds": 0.06345005566739322,
   "L32.m-0.15.eo_over_cg": [
-   2.438464533414276,
-   0.009288902856980285
+   2.4372243450312308,
+   0.009483806675331309
   ],
   "L32.m-0.15.learned_over_cg": [
    9.007673530626553,
    0.22495841077941411
   ],
   "L32.m-0.15.eo_learned_over_eo": [
-   4.345962868188609,
-   0.11847639574749234
+   4.348046201521942,
+   0.11793966176714098
   ],
   "L32.m-0.15.eo_transfer_over_eo": [
-   3.8248464588249966,
-   0.11255937207856574
+   3.826632173110711,
+   0.11196788613482081
   ],
   "L32.m-0.15.eo_learned_over_cg": [
    10.591146563641484,
    0.2688302541879956
   ],
-  "L32.m-0.15.cg.seconds": 0.46299674433248583,
-  "L32.m-0.15.learned.seconds": 0.22994177066721022,
-  "L32.m-0.15.eo.seconds": 0.11741616534224401,
-  "L32.m-0.15.eo_transfer.seconds": 0.20225685766975707,
-  "L32.m-0.15.eo_learned.seconds": 0.17794263099494856,
+  "L32.m-0.15.cg.seconds": 0.3823956876731245,
+  "L32.m-0.15.learned.seconds": 0.16179034566448536,
+  "L32.m-0.15.eo.seconds": 0.06917725665941059,
+  "L32.m-0.15.eo_transfer.seconds": 0.13218983433519801,
+  "L32.m-0.15.eo_learned.seconds": 0.11459146832930855,
   "L32.m-0.20.eo_over_cg": [
-   2.419727050480044,
-   0.00808375502453058
+   2.4205685041353657,
+   0.008453385065152185
   ],
   "L32.m-0.20.learned_over_cg": [
    6.729760777024713,
    0.27915589424814014
   ],
   "L32.m-0.20.eo_learned_over_eo": [
-   3.2896375377219416,
-   0.13350126007545404
+   3.296940222521498,
+   0.12423646093904327
   ],
   "L32.m-0.20.eo_transfer_over_eo": [
-   2.8527632912393157,
-   0.12185091017627295
+   2.8641677517577007,
+   0.11201177602825806
   ],
   "L32.m-0.20.eo_learned_over_cg": [
-   7.956475325807695,
-   0.3159805424439401
+   7.977061773810649,
+   0.2932022489820864
   ],
-  "L32.m-0.20.cg.seconds": 0.6585382703342475,
-  "L32.m-0.20.learned.seconds": 0.4798389616626082,
-  "L32.m-0.20.eo.seconds": 0.1706895013291311,
-  "L32.m-0.20.eo_transfer.seconds": 0.4265983223352426,
-  "L32.m-0.20.eo_learned.seconds": 0.36985334533286124,
+  "L32.m-0.20.cg.seconds": 0.5437907146648892,
+  "L32.m-0.20.learned.seconds": 0.3419444363292617,
+  "L32.m-0.20.eo.seconds": 0.09894037600800705,
+  "L32.m-0.20.eo_transfer.seconds": 0.27185823866845266,
+  "L32.m-0.20.eo_learned.seconds": 0.23857163199863862,
   "L64.m+0.20.eo_over_cg": [
    2.382169742951534,
    0.007041246144564843
@@ -9431,16 +9431,16 @@
    0.21357322439294857
   ],
   "L64.m-0.20.eo_learned_over_eo": [
-   3.377383773375655,
-   0.1036407298364278
+   3.357440565652987,
+   0.11959038002903541
   ],
   "L64.m-0.20.eo_transfer_over_eo": [
-   2.9662005471767836,
-   0.08808870854099139
+   2.968370185689446,
+   0.08791534845212541
   ],
   "L64.m-0.20.eo_learned_over_cg": [
-   8.196656333442968,
-   0.25755226516246577
+   8.14812445430296,
+   0.2952240246547462
   ]
  },
  "train_seconds": {
@@ -9450,14 +9450,14 @@
   "-0.15": 16.474346892005997,
   "-0.2": 16.311584387993207
  },
- "max_residual": 9.988011134557136e-09,
+ "max_residual": 9.982613792302365e-09,
  "claim": {
   "eo_learned_over_eo": [
-   3.2896375377219416,
-   0.13350126007545404
+   3.296940222521498,
+   0.12423646093904327
   ],
   "holds": true
  },
- "commit": "6c07af1",
- "wall_seconds": 480.7
+ "commit": "229474f",
+ "wall_seconds": 285.5
 }

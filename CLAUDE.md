@@ -1,9 +1,11 @@
-# EGNN — lattice Standard Model, agent instructions
+# EGNN — lattice gauge theory as message passing, agent instructions
 
-Gauge-equivariant GNN simulations of lattice field theory: SU(3)xSU(2)xU(1)
-gauge links, Wilson-Dirac fermions with pseudofermion CG, Higgs symmetry
-breaking, and Langevin/optimizer vacuum search, plus a flow-based pipeline that
-learns matter fields on fixed gauge ensembles.
+Gauge-equivariant GNN simulations of lattice field theory. The exam project
+(AI Models for Physics, `plans/2026-12-03-ai4p-exam-plan.md`) is an exact HMC
+sampler on the lattice graph plus a learned, gauge-equivariant preconditioner
+for the Wilson-Dirac solve. The July Standard-Model code (SU(3)xSU(2)xU(1)
+links, Higgs, vacuum finders, the retired flow pipeline) is still in `src/` but
+the exam work does not use it.
 
 ## The hard constraints
 
@@ -25,7 +27,19 @@ learns matter fields on fixed gauge ensembles.
 - `src/lattice.py` — lattice graphs, Wilson-loop and plaquette indexing.
 - `src/groups.py` — group projections (`get_gate`), generators, Kronecker gates.
 - `src/dirac.py` — gamma matrices (single convention: chiral, `g5 = diag(I,-I)`),
-  Wilson-Dirac operators (standalone and message-passing), generic CG.
+  Wilson-Dirac operators (standalone and message-passing), `normal_operator`
+  (`D^dag D`) and `pcg`, the solver every benchmark uses. `pcg` stops on the
+  relative residual and raises `SolverNotConverged` at `max_iter` unless
+  `allow_unconverged=True`: a capped count must never be read as an iteration count.
+- `src/evenodd.py` — even-odd (Schur complement) Wilson operator, the classical
+  baseline. Hops are precomputed gathers in one batched product per parity.
+- `src/preconditioner.py` — the exam's learned component: `TransportConv`
+  (parallel-transport convolution), `LearnedPreconditioner` (`M = K K^dag`, HPD
+  for any weights), `MassConditionedPreconditioner`, `gauge_transform`,
+  `axial_gauge`. Equivariance and the explicit adjoint are pinned by
+  `tests/test_preconditioner.py`.
+- `src/schwinger.py` — dynamical two-flavour Schwinger model HMC (one taste
+  block of the 4-spin 2D operator), optionally with the learned `M` in its solves.
 - `src/actions.py` — Wilson, Higgs, and pseudofermion actions/losses.
 - `src/hmc.py` — manifold HMC: Lie-algebra momenta, autograd forces (note the
   torch complex-grad convention documented there), leapfrog + Metropolis.
@@ -43,12 +57,25 @@ learns matter fields on fixed gauge ensembles.
 - `src/main.py` — flow-training entry point (`python -m src.main`).
 - `src/make_dataset.py` — random configuration generator (`python -m src.make_dataset`).
 - `benchmarks/` — the scripts every plotted/cited number comes from. If a plan
-  or the report cites a measurement, a script here must reproduce it.
+  or the report cites a measurement, a script here must reproduce it. Each
+  writes `results/<name>.json`; `benchmarks/exam_pipeline.py --figures`
+  rebuilds `results/numbers.json` and the exam figures from `results/` only,
+  and the Typst documents read every number from `numbers.json` (`num(key)`).
+  Note: several benchmarks import shared helpers and constants from
+  `benchmarks/learned_preconditioner.py` and `training_variants.py`.
+- `notebooks/code_tour.ipynb` — the theory-to-code tour for the oral exam's code
+  discussion; CPU only, small lattices, every cell fast (about a minute in all).
+  Keep it running, and commit it with its outputs so it reads without a kernel.
+- `video/` — the ManimCE explainer; `video/script.md` holds the narration.
 - `plans/` — dated roadmaps, `YYYY-MM-DD-slug.md`. Update checkboxes and the
   `Status:` line of the active plan as work lands rather than rewriting history.
   Numbers in a plan must come from a run or benchmark we actually did.
 - `research/` — dated briefs recording investigations and their evidence.
-- `report/` — Typst sources. Don't edit unless asked.
+- `report/` — Typst sources. Don't edit unless asked. `exam-summary.typ` is the
+  two-page summary for the examiners (hard limit: only two pages are read);
+  `summary.typ` is the full write-up it is cut from; both share `article.typ`.
+  `slides.typ` is the talk, at most 10 slides (title included) plus one backup.
+  `tests/test_report_numbers.py` checks every `num(key)` against `numbers.json`.
 - `tests/` — pytest.
 
 `src/` is a namespace package: imports are `from src.lattice import ...`;

@@ -23,15 +23,10 @@ ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "results"
 PLOTS = ROOT / "plots"
 
-# Validation numbers measured in July and recorded in
-# plans/2026-07-31-lattice-sm-roadmap.md, not yet rerun into results/. D1 reruns
-# their benchmarks and replaces this block; until then the summary prints them
-# from here, under keys that say where they come from.
+# Electroweak numbers measured in July and recorded in
+# plans/2026-07-31-lattice-sm-roadmap.md, not rerun into results/ (the exam work does not
+# use the electroweak sector); the summary prints them under keys that say so.
 QUOTED = {
-    "u1_plaquette_b1": {"value": 0.4405, "err": 0.0052},       # hmc_plaquette_scan.py
-    "u1_plaquette_b1_exact": 0.4464,
-    "u1_max_dev_sigma": 1.6,
-    "su2_plaquette_b05": {"value": 0.1257, "err": 0.0030},     # strong coupling, 3D 4^3
     "ew_rho": {"value": 1.0026, "err": 0.0026},                # electroweak_masses.py
     "ew_mw_over_mz": 0.9141,
     "ew_cos_theta_w": 0.9129,
@@ -199,6 +194,26 @@ def sampler_numbers() -> dict:
     return out
 
 
+def plaquette_numbers() -> dict:
+    """2D U(1) against its exact finite-volume plaquette, 3D SU(2) against strong coupling
+    (benchmarks/hmc_plaquette_scan.py)."""
+    s = json.loads((RESULTS / "hmc_plaquette_scan.json").read_text())
+    u1 = s["u1"]["points"]
+    pulls = [r["pull"] for r in u1]
+    out = {"u1.n_betas": len(u1), "u1.n_traj": s["u1"]["n_traj"],
+           "u1.L": s["u1"]["shape"][0], "u1.beta_min": min(r["beta"] for r in u1),
+           "u1.beta_max": max(r["beta"] for r in u1),
+           "u1.max_abs_pull": max(abs(x) for x in pulls),
+           "u1.chi2": float(sum(x ** 2 for x in pulls))}
+    for r in u1:
+        out[f"u1.b{r['beta']:.2f}"] = {"value": r["mean"], "err": r["err"]}
+        out[f"u1.b{r['beta']:.2f}.exact"] = r["exact"]
+        out[f"u1.b{r['beta']:.2f}.pull"] = r["pull"]
+    for r in s["su2"]["points"]:
+        out[f"su2.b{r['beta']:.2f}"] = {"value": r["mean"], "err": r["err"]}
+    return out
+
+
 def schwinger_numbers() -> dict:
     """The dynamical two-flavour Schwinger model (benchmarks/schwinger_dynamical.py)."""
     s = json.loads((RESULTS / "schwinger_dynamical.json").read_text())
@@ -306,6 +321,8 @@ def figures() -> None:
         numbers.update({f"sw.{k}": v for k, v in schwinger_numbers().items()})
     if (RESULTS / "sampler_checks.json").exists():
         numbers.update({f"sc.{k}": v for k, v in sampler_numbers().items()})
+    if (RESULTS / "hmc_plaquette_scan.json").exists():
+        numbers.update({f"plaq.{k}": v for k, v in plaquette_numbers().items()})
     for stem, prefix in PHASE3.items():
         if (RESULTS / f"{stem}.json").exists():
             tree = json.loads((RESULTS / f"{stem}.json").read_text())

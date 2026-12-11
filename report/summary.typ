@@ -1,99 +1,26 @@
-// The 2-page summary for the examiners (only the first two pages are read).
-// Build from the repository root, in either layout from the same source:
+// The full write-up: every result, its methods and its checks. The two-page summary for the
+// examiners is exam-summary.typ, cut from this one. Build from the repository root, in
+// either layout from the same source:
 //   typst compile --root . report/summary.typ                                  (one column)
 //   typst compile --root . --input columns=2 report/summary.typ report/summary-2col.pdf
-// Template: the TFIM report (~/projects/tfim, branch of the qc-project-plan worktree,
-// report/report.typ), copied as is: physics-article style, Computer Modern, "I. SECTION"
-// headings, "FIG. 1." captions; the two-column layout follows REVTeX (APS), with
-// full-width figures floated across the page.
-#import "common.typ": num, numbers, claim, ink, muted, accent
+#import "common.typ": num, numbers
+#import "article.typ": article, title-block, wide-figure as article-wide-figure
 #import "diagrams.typ": lattice-diagram, hmc-flow-diagram, stencil-diagram, network-diagram
 
 #let twocol = sys.inputs.at("columns", default: "1") == "2"
-#let base = if twocol { 10pt } else { 11pt }
+#let wide-figure = article-wide-figure.with(twocol)
 
-// A figure as wide as the text: in two columns it spans both, at the top of a page.
-#let wide-figure(..args) = if twocol {
-  figure(placement: top, scope: "parent", ..args)
-} else { figure(..args) }
-
-#set document(
+#show: article.with(
   title: "Gauge-Equivariant Message Passing for Lattice Gauge Theory",
   author: "Lorenzo Liuzzo",
-)
-#set page(
-  paper: "a4",
-  margin: if twocol { (x: 1.9cm, top: 2.2cm, bottom: 2.4cm) } else {
-    (x: 2.5cm, top: 2.5cm, bottom: 2.7cm)
-  },
-  columns: if twocol { 2 } else { 1 },
-  numbering: "1",
-)
-#set columns(gutter: 0.65cm)
-#set text(font: "New Computer Modern", size: base, fill: ink)
-#show math.equation: set text(font: "New Computer Modern Math")
-#set par(
-  justify: true,
-  leading: if twocol { 0.55em } else { 0.62em },
-  spacing: if twocol { 0.55em } else { 0.62em },
-  first-line-indent: if twocol { 1em } else { 1.5em },
+  twocol: twocol,
 )
 
-#set heading(
-  numbering: (..n) => {
-    let n = n.pos()
-    if n.len() == 1 { numbering("I.", ..n) } else { numbering("A.", n.last()) }
-  },
-  supplement: [Sec.],
-)
-#show heading: it => {
-  let number = if it.numbering != none {
-    counter(heading).display(it.numbering)
-    h(0.4em)
-  }
-  let body = if it.level == 1 { upper(it.body) } else { it.body }
-  block(above: 1.3em, below: 0.8em, width: 100%, align(center, text(
-    size: base,
-    weight: "bold",
-  )[#number#body]))
-}
-
-#set math.equation(numbering: "(1)", supplement: [Eq.])
-// References as in LaTeX physics papers: "Eq. (2)", "Sec. IV" (no trailing dot).
-#show ref: it => {
-  let el = it.element
-  if el == none { return it }
-  if el.func() == math.equation {
-    link(el.location())[Eq.~(#counter(math.equation).at(el.location()).first())]
-  } else if el.func() == heading and el.numbering == none {
-    link(el.location())[the Appendix]
-  } else if el.func() == heading {
-    let n = counter(heading).at(el.location())
-    link(el.location())[Sec.~#numbering("I", n.first())]
-  } else { it }
-}
-#set figure(supplement: [Fig.])
-#show figure: set block(spacing: 1.2em)
-#show bibliography: set text(size: base - 1pt)
-#show figure.caption: it => {
-  set par(justify: true, first-line-indent: 0em)
-  set align(left)
-  text(size: base - 1.5pt)[#upper(it.supplement)~#context it.counter.display(it.numbering).~#it.body]
-}
-
-#let title-block = [
-  #text(size: base + 3.5pt, weight: "bold")[
-    Gauge-Equivariant Message Passing for Lattice Gauge Theory: \
-    an Exact Sampler and a Learned Solver That Cannot Bias It
-  ]
-  #v(0.9em)
-  #text(size: base + 0.5pt)[Lorenzo Liuzzo]
-  #v(0.2em)
-  #text(size: base - 1pt, style: "italic")[AI Models for Physics · code at #link("https://github.com/lorenzoliuzzo/EGNN")[github.com/lorenzoliuzzo/EGNN]]
-  #v(1.2em)
-  #block(width: if twocol { 82% } else { 85% })[
-    #set par(justify: true, first-line-indent: 0em)
-    #set text(size: base - 1pt)
+#title-block(
+  twocol: twocol,
+  title: [Gauge-Equivariant Message Passing for Lattice Gauge Theory: \
+    an Exact Sampler and a Learned Solver That Cannot Bias It],
+  abstract: [
     Can a gauge-equivariant network make an exact lattice simulation cheaper without
     changing what it samples? This summary builds lattice gauge theory as message passing on
     a graph, where sending a message along a link is parallel transport, and validates an
@@ -106,37 +33,59 @@
     converges to, so the sampler stays exact. Trained on $8 times 8$ lattices only, it cuts
     the iterations at $L = 32$ by a factor #num("lp.L32.m-0.20.transport.gain") near the
     critical mass and #num("lp.L32.m+0.20.transport.gain") away from it, with the same count
-    after a random gauge rotation, while a plain CNN of the same size gains nothing. Every solution agrees with conjugate gradient to solver tolerance. The gain
+    after a random gauge rotation, while a plain CNN of the same size gains nothing, and near
+    the critical mass makes the solve slower than no preconditioner at all. Every solution agrees with conjugate gradient to solver
+    tolerance. The gain
     is smallest where it is needed most: near the critical mass a few topological modes
     and a band of low modes lie beyond the network's reach, and deflating the 32 lowest
     as well cuts the iterations #num("dg.defl.L32.k32.transport.gain")-fold at $L = 32$. One
     preconditioned step costs #num("lp.cpu.L32.step_cost", digits: 1) plain ones, so the
     solve is #num("lp.cpu.L32.m-0.20.time_gain") times faster on the clock near the
-    critical mass and #num("lp.cpu.L32.m+0.20.time_gain") times away from it. Inside a
-    dynamical two-flavour simulation it leaves the Markov chain unchanged, trajectory by
-    trajectory, with #num("sw.twin.iteration_gain.min", digits: 0) times fewer solver
-    iterations or more, and the pion mass is consistent with the $m^(2\/3)$ law of the
-    Schwinger model.
-  ]
-]
-#if twocol {
-  place(top + center, float: true, scope: "parent", clearance: 1.6em, title-block)
-} else {
-  align(center, title-block)
-}
+    critical mass and #num("lp.cpu.L32.m+0.20.time_gain") times away from it than plain
+    CG, though not yet faster than even–odd CG, the classical baseline. Inside a dynamical
+    two-flavour simulation two chains run with and without it take the same accept/reject
+    decisions over #num("sw.twin.n_traj", digits: 0) trajectories, with
+    #num("sw.twin.iteration_gain.min", digits: 0) times fewer solver iterations or more, and
+    the pion mass is consistent with the $m^(2\/3)$ law of the Schwinger model.
+  ],
+)
 
 = Introduction
 
-Lattice gauge theory puts a quantum field theory on a grid: matter on the sites, the gauge
-field as group elements on the links @wilson1974. A graph neural network does the same
-thing with different words: features on the nodes, messages along the edges
-@gilmer2017. The two coincide once a message is transported by the link it travels along;
-then every layer respects the local gauge symmetry by construction, the property
-equivariant networks are built for @cohen2019 @bronstein2021. Lattice gauge-equivariant
-convolutions @favoni2022 and gauge-equivariant graph networks @rayat2026 use this to
-_learn_ observables from configurations. Here the same algebra implements the exact
-operators of the theory, and the question is where a network can help without making the
-simulation approximate.
+The forces of the Standard Model are gauge theories: the matter fields carry a charge, and
+the physics is unchanged if the phase (or, for the strong force, the SU(3) frame) in which
+that charge is described is rotated independently at every point of spacetime. Where the
+coupling is small, perturbation theory computes their predictions as a series in the
+coupling. Where it is large, as for quarks bound into hadrons, the series is useless, and
+the facts that matter most, that quarks are never seen alone and that a pion is light,
+come from the theory as a whole. Lattice gauge theory computes them from first principles
+@wilson1974 @gattringer2010: space and time become a grid of spacing $a$, the path integral
+becomes an ordinary integral over finitely many variables with a positive weight, and Monte
+Carlo estimates it. The result is exact up to a statistical error that shrinks as more
+configurations are drawn, and up to the limits $a -> 0$ and infinite volume, which are
+taken by extrapolation.
+
+Almost all of the cost of such a simulation goes into one operation. With dynamical
+quarks, every update of the gauge field needs the solution of a large, sparse linear
+system for the lattice Dirac operator, and that system becomes ill-conditioned exactly as
+the quark mass approaches the light, physical value one wants (@sec-cost). A network can
+enter a simulation in two ways with very different consequences. It can replace the
+sampler, as normalizing flows do @kanwar2020, and then exactness has to be restored by an
+accept/reject step or by reweighting. Or it can accelerate an algorithm that is already
+exact without changing the distribution it samples. This summary takes the second road: a
+network that preconditions the Dirac solve changes how fast the solver converges and never
+what it converges to, and the sampler's accept/reject step does not involve it at all.
+
+The network can be built from the theory's own operations. Lattice gauge theory puts matter
+on the sites and the gauge field on the links, as group elements that carry a field from
+one site to the next; a graph neural network puts features on the nodes and passes messages
+along the edges @gilmer2017. The two coincide once each message is carried by the link it
+travels along. Then every layer respects the local gauge symmetry by construction, the
+property equivariant networks are designed for @cohen2019 @bronstein2021. Lattice
+gauge-equivariant convolutions @favoni2022 and gauge-equivariant graph networks @rayat2026
+use this to _learn_ observables from configurations. Here the same algebra implements the
+exact operators of the theory, and the question is where a network can help without making
+the simulation approximate.
 
 @sec-lgt recalls lattice gauge theory, @sec-graph and @sec-sampler build and validate the
 exact simulation, @sec-qcd measures confinement and the pion with it, @sec-cost locates
@@ -147,18 +96,35 @@ which of these tests could have failed; methods are in @sec-methods. Every numbe
 
 = Lattice gauge theory in brief <sec-lgt>
 
-In Euclidean time a quantum field theory is a statistical system. An expectation value is
+_From quantum to statistical mechanics._ A path integral weights every history of the
+fields by $e^(i S)$, a phase that oscillates too fast for any sampling method. Continued to
+imaginary time, $t -> -i tau$, the phase becomes a real weight $e^(-S)$ with $S$ the
+Euclidean action, and an expectation value takes the form of a thermal average,
 $ chevron.l O chevron.r = 1/Z integral cal(D) U thin O[U] thin e^(-S[U]), $ <eq-pathint>
-with a real, positive weight once the fermions are integrated out (below), so Monte Carlo
-can sample it. A hypercubic grid of spacing $a$ makes the integral finite-dimensional, and
-it is the one regulator that keeps the gauge symmetry exact @wilson1974 @gattringer2010;
-physics is the continuum limit $a -> 0$.
+with the action in the role of energy over temperature. Real-time information is not lost:
+masses, for example, appear as decay rates $e^(-m tau)$ of correlation functions in
+imaginary time, which is how @sec-qcd measures the pion. Once the quarks are integrated out
+(below) the weight is real and positive, so Monte Carlo can sample it: it draws
+configurations $U$ with probability $e^(-S[U]) \/ Z$ and averages $O$ over them. A
+hypercubic grid of spacing $a$ makes the integral finite-dimensional, and it is the one
+regulator that keeps the gauge symmetry exact @wilson1974 @gattringer2010; physics is the
+continuum limit $a -> 0$.
 
-The gauge field lives on the links, not on the sites. A continuum field $A_mu$ enters
-through the parallel transporter along one link, $U_mu (x) = e^(i a g A_mu (x)) in G$,
-which carries a field at $x + hat(mu)$ to $x$. A local change of frame $G(x)$ turns it
-into $G(x) U_mu (x) G(x + hat(mu))^dagger$, so only closed loops of links are gauge
-invariant. The smallest one, the plaquette
+_Why the gauge field lives on the links._ A gauge symmetry rotates the internal frame of a
+charged field independently at every point, $psi(x) -> G(x) psi(x)$, with $G(x)$ a phase
+$e^(i alpha(x))$ for U(1) and a unitary $3 times 3$ matrix of unit determinant for SU(3).
+Any derivative compares the field at two different points, $psi(x + hat(mu)) - psi(x)$,
+whose frames are rotated differently, so the difference has no definite transformation
+law. Continuum theory repairs this with the covariant derivative and the gauge field
+$A_mu$. The lattice repairs it with one group element per link, the parallel transporter
+$U_mu (x) = e^(i a g A_mu (x)) in G$, which carries a field at $x + hat(mu)$ back to $x$
+and transforms as
+$ U_mu (x) -> G(x) thin U_mu (x) thin G(x + hat(mu))^dagger $ <eq-link>
+so that $U_mu (x) psi(x + hat(mu))$ transforms like $psi(x)$ and can be compared with it.
+The links, not the potential $A_mu$, are the variables that are integrated over. Products
+of links along an open path transform at its two ends; only along a closed loop do the $G$
+cancel, under the trace, so closed loops are the gauge-invariant objects of pure gauge
+theory. The smallest one, the plaquette
 #if twocol [
   $ U_p = U_mu (x) U_nu (x + hat(mu)) U_mu^dagger (x + hat(nu)) U_nu^dagger (x) \
     = e^(i a^2 g F_(mu nu)(x) + O(a^3)), $ <eq-plaq>
@@ -166,38 +132,92 @@ invariant. The smallest one, the plaquette
   $ U_p = U_mu (x) U_nu (x + hat(mu)) U_mu^dagger (x + hat(nu)) U_nu^dagger (x)
     = e^(i a^2 g F_(mu nu)(x) + O(a^3)), $ <eq-plaq>
 ]
-is a lattice field strength. For U(1) the Wilson action $S_G = beta sum_p (1 - "Re" U_p)$
-tends to the Maxwell action $1/4 integral d^d x thin F_(mu nu) F_(mu nu)$ if
-$beta = 1\/(g^2 a^(4-d))$ (for SU($N$), $"Re" U_p -> "Re" "tr" U_p \/ N$ and, in four
-dimensions, $beta = 2N\/g^2$). In two dimensions $g$ has the dimension of a mass, so the
-continuum limit at fixed physics is $beta = 1\/(g a)^2 -> infinity$. On a periodic U(1)
-lattice the plaquette angles also add up to an integer, the topological charge
-$Q = 1/(2 pi) sum_p arg U_p$, the lattice form of the flux $1/(2 pi) integral F$.
+is a lattice field strength: the phase a charge picks up going once around an elementary
+square measures the flux of $F_(mu nu)$ through it, as the Aharonov–Bohm phase does in the
+continuum. The Wilson action adds one term per plaquette, $S_G = beta sum_p (1 - "Re"
+U_p)$, which vanishes for a field-free configuration. For U(1),
+$"Re" U_p = cos(a^2 g F_(mu nu)) = 1 - a^4 g^2 F_(mu nu)^2 \/ 2 + O(a^6)$, so with
+$sum_x a^d -> integral d^d x$ the action tends to the Maxwell action
+$1/4 integral d^d x thin F_(mu nu) F_(mu nu)$ if $beta = 1\/(g^2 a^(4-d))$ (for SU($N$),
+$"Re" U_p -> "Re" "tr" U_p \/ N$ and, in four dimensions, $beta = 2N\/g^2$). Large $beta$
+is weak coupling and small lattice spacing. In two dimensions $g$ has the dimension of a
+mass, so the continuum limit at fixed physics is $beta = 1\/(g a)^2 -> infinity$. On a
+periodic U(1) lattice the plaquette angles, each taken in $(-pi, pi]$, also add up to an
+integer, the topological charge $Q = 1/(2 pi) sum_p arg U_p$, the lattice form of the flux
+$1/(2 pi) integral F$: configurations fall into sectors that no small change of the links
+connects.
 
-Quarks are Grassmann fields and cannot be sampled. They are integrated out exactly, which
-puts $det D$ into the weight; two degenerate flavours give $det(D^dagger D) >= 0$, which
-@sec-cost turns into a linear solve. A naive lattice derivative describes $2^d$ species
-instead of one, and no local lattice operator with exact chiral symmetry avoids these
-doublers @nielsen1981. Wilson's operator, @eq-dirac below, adds a second-derivative term
-that gives the doublers a mass of order $r\/a$ and removes them as $a -> 0$, at the price
-of chiral symmetry: the quark mass is no longer protected, and the massless point moves
-from $m_0 = 0$ to a negative critical mass $m_c$. Near $m_c$ the smallest eigenvalue of
-$D^dagger D$ heads to zero, the slow-down of @sec-cost. Since $D$ depends on $m_0$ only
-through $D(m_0) = D(0) + m_0$, each real eigenvalue $lambda$ of $D(0)$ gives a mass
-$m_0 = -lambda$ at which that configuration has an exact zero mode, and on smooth
+_Quarks and the linear solve._ Quarks are fermions, described by anticommuting (Grassmann)
+variables, which no computer can sample. Their action is bilinear,
+$overline(psi) D psi$ with $D$ the lattice Dirac operator, and the Gaussian integral over
+Grassmann variables is exact:
+$ integral cal(D) overline(psi) thin cal(D) psi thin e^(-overline(psi) D psi) = det D. $
+The quarks therefore leave behind only $det D[U]$, a factor in the weight of each gauge
+configuration that encodes every closed quark loop. The Wilson operator obeys
+$D^dagger = gamma_5 D gamma_5$, so $det D$ is real, and two degenerate flavours give
+$(det D)^2 = det(D^dagger D) >= 0$, a weight that can be sampled. A determinant of a
+matrix with $4 V$ rows (here) or $12 V$ (in four-dimensional QCD) is far too expensive to
+compute at every update. Instead it is written as a Gaussian integral over a complex,
+bosonic pseudofermion field $phi$ @gattringer2010:
+$ det(D^dagger D) prop integral cal(D) phi^dagger cal(D) phi thin
+  e^(-phi^dagger (D^dagger D)^(-1) phi). $ <eq-pf>
+The price is the inverse in the exponent: evaluating this pseudofermion action, or the
+force it exerts on the links, requires the solution $x$ of $D^dagger D thin x = phi$. That
+linear solve is the cost of every simulation with dynamical quarks (@sec-cost).
+
+_Doublers, and Wilson's way out._ The obvious lattice derivative, the symmetric difference
+$[psi(x + hat(mu)) - psi(x - hat(mu))]\/2a$, turns the free Dirac operator in momentum
+space into $i sum_mu gamma_mu sin(p_mu a)\/a + m$. The sine vanishes at $p_mu = 0$, as it
+should, but also at the edge of the Brillouin zone, $p_mu = pi\/a$, so in $d$ dimensions
+this operator describes $2^d$ particles instead of one. These doublers cannot be removed
+by any local lattice operator that keeps the exact chiral symmetry of massless quarks
+@nielsen1981. Wilson adds a second-derivative term which in momentum space reads
+$(r\/a) sum_mu (1 - cos p_mu a)$: zero at $p = 0$, and $2r\/a$ for every component at the
+zone edge, so the doublers acquire a mass that diverges as $a -> 0$ and they drop out of
+the continuum limit. In position space this is @eq-dirac below. The price is chiral
+symmetry: the quark mass is no longer protected from additive shifts, and the massless
+point moves from $m_0 = 0$ to a negative critical mass $m_c$. Near $m_c$ the smallest
+eigenvalue of $D^dagger D$ heads to zero, the slow-down of @sec-cost. Since $D$ depends on
+$m_0$ only through $D(m_0) = D(0) + m_0$, each real eigenvalue $lambda$ of $D(0)$ gives a
+mass $m_0 = -lambda$ at which that configuration has an exact zero mode, and on smooth
 configurations the chirality-weighted count of these real modes is fixed by $Q$, the
 lattice index theorem @gattringer2010. Each configuration therefore has its own critical
 mass.
 
+_The testbed: the two-flavour Schwinger model._ Most of this summary works with U(1) gauge
+theory in two dimensions with two flavours of Wilson quarks: quantum electrodynamics in one
+space and one time dimension @schwinger1962. It is the standard test ground for lattice algorithms, and
+the setting of Calì et al. @cali2023, because it shares the features that make QCD hard
+while staying cheap. Its gauge field has topological sectors, as QCD's does. Its photon is
+not massless: with one massless flavour the fermions screen it into a free boson of mass
+$g\/sqrt(pi)$ @schwinger1962. Its quarks are bound into a light meson, the "pion", whose
+mass vanishes with the quark mass but, since two dimensions allow no Goldstone bosons
+@coleman1973, as $m^(2\/3)$ rather than $m^(1\/2)$ (@sec-schwinger). And its Dirac solve
+slows down near the critical mass for the same spectral reasons as in four dimensions. The
+coupling sets the units: with $beta = 1\/(g a)^2$, a lattice quantity is measured in units
+of $g$ through $g a = 1\/sqrt(beta)$.
+
 = Gauge theory on a graph <sec-graph>
 
-Sites are nodes and links are directed edges carrying a group element $U_e$. A gauge
-transformation $G_x$ acts as
+A message-passing network @gilmer2017 updates the feature $h_x$ of every node from the
+messages its neighbours send along the edges,
+$ h'_x = phi.alt (h_x, thin sum_(e: thin "src"(e) -> x) m(h_("src"(e)), thin e)), $
+with learned functions $phi.alt$ and $m$. The lattice is such a graph. Sites are nodes and
+links are directed edges, one per direction and orientation, carrying a group element
+$U_e$; a backward edge carries $U^dagger$ of its forward partner. In this language
+@eq-link reads
 $ U_e -> G_("dst") U_e G_("src")^dagger, quad psi_x -> G_x psi_x, $ <eq-gauge>
-so a message $U_e psi_("src")$ arriving at the destination transforms like the field there:
-the aggregation step of a message-passing network @gilmer2017 is the covariant hop of
-lattice field theory. The Wilson action $S_G = beta sum_p (1 - "Re" U_p)$ @wilson1974 and
-the Wilson–Dirac operator @gattringer2010
+and a message is gauge covariant exactly when it is _transported_: $U_e psi_("src")$
+transforms with $G_("dst")$, like the field already at the destination, so the two can be
+added. A map $f$ of the fields is called gauge equivariant if transforming its input
+transforms its output the same way, $f(G dot U, G psi) = G f(U, psi)$; it is invariant if
+the output does not change. Physical observables are invariant (traces of loops,
+$psi^dagger psi$); operators that act on fields, like the Dirac operator and the network of
+@sec-precond, must be equivariant, and a sum of transported messages is. The aggregation
+step of a message-passing network is then the covariant hop of lattice field theory, and
+the theory's operators are message-passing layers with fixed weights. The Wilson action
+$S_G = beta sum_p (1 - "Re" U_p)$ @wilson1974 and the Wilson–Dirac operator
+@gattringer2010
 #if twocol [
   $ D = (m_0 + 2r) - 1/2 sum_(mu) [(r - gamma_mu) T_(+mu) \
     + (r + gamma_mu) T_(-mu)], $ <eq-dirac>
@@ -212,8 +232,14 @@ with the transported hops
   $ T_(+mu) psi(x) = U_mu (x) psi(x + hat(mu)), quad
     T_(-mu) psi(x) = U_mu^dagger (x - hat(mu)) psi(x - hat(mu)), $
 ]
-are each one round of message passing (@fig-lattice). The test suite checks their
-invariance under random transformations of the form @eq-gauge.
+are each one round of message passing (@fig-lattice). Read term by term, the $gamma_mu$
+parts of the hops form the symmetric covariant derivative of the naive operator, the $r$
+parts with $2r$ of the diagonal form Wilson's second derivative of @sec-lgt, and $m_0$ is
+the bare quark mass; in $d$ dimensions the diagonal is $m_0 + d r$, and $r = 1$
+throughout. $D$ is a sparse matrix with $2d + 1$ blocks per row: it couples each site
+only to itself and its nearest neighbours. The test suite checks the invariance of the
+action and the equivariance of $D$ under random transformations of the form @eq-gauge,
+and the identity $D^dagger = gamma_5 D gamma_5$.
 
 #figure(
   lattice-diagram(unit: if twocol { 1.05 } else { 1.25 }),
@@ -224,15 +250,41 @@ invariance under random transformations of the form @eq-gauge.
 
 = An exact sampler, validated <sec-sampler>
 
-The sampler is exact: in 2D U(1) the average plaquette matches the exact
-$I_1(beta)\/I_0(beta)$ across $beta$. Links are updated by Hybrid Monte Carlo
-@duane1987 on the group manifold @gattringer2010, with a Metropolis accept/reject step, so
-the chain samples $e^(-S)$ with no step-size bias (@sec-methods). At $beta = 1$ the
-plaquette is #num("quoted.u1_plaquette_b1") against the exact
-#num("quoted.u1_plaquette_b1_exact", digits: 4), and no point of the scan
-$beta in [0.25, 3]$ lies further than #num("quoted.u1_max_dev_sigma", digits: 1)$sigma$
-off; in 3D SU(2) at $beta = 0.5$ it is #num("quoted.su2_plaquette_b05") against the
-leading strong-coupling value $beta\/4 = 0.125$ @gattringer2010.
+_How Hybrid Monte Carlo works._ Changing one link at a time decorrelates a lattice slowly,
+and with quarks every change needs a new solve. Hybrid Monte Carlo @duane1987
+@gattringer2010 moves all links at once. It gives each link a fictitious momentum $pi$, an
+element of the Lie algebra of the gauge group drawn from a Gaussian, and defines the
+energy
+$ H(pi, U) = 1/2 sum_("links") "tr" pi^2 + S[U], $ <eq-hmc>
+whose Boltzmann weight $e^(-H)$ is the target $e^(-S)$ times a Gaussian in $pi$. Hamilton's
+equations for $H$, integrated numerically for a fictitious time (a trajectory), move the
+links far through configuration space along a path of nearly constant $H$; the force on
+each link is $-partial S \/ partial U$, which with quarks contains the pseudofermion term of
+@eq-pf and so a solve at every step. The leapfrog integrator is reversible and preserves
+phase-space volume, so accepting the end of the trajectory with probability
+$min(1, e^(-Delta H))$ satisfies detailed balance with respect to $e^(-S)$ for any step
+size: the integration error lowers the acceptance rate but leaves no bias. This is the
+sense in which the sampler is _exact_, and it is why a preconditioner is harmless. In the
+force, any solver that returns the same answer for the same links, as CG from a zero start
+does, keeps the leapfrog reversible and volume preserving, so exactness survives even an
+inaccurate force. In the accept step, $Delta H$ contains the pseudofermion action, whose
+solve is converged to a tight tolerance ($10^(-10)$ here) whichever preconditioner is used,
+so the network can change how fast that number is computed but not the number
+(@fig-flow).
+
+The sampler is exact in practice too: in 2D U(1) the average plaquette matches the exact
+$I_1(beta)\/I_0(beta)$ across $beta$. Links are updated by Hybrid Monte Carlo on the group
+manifold, with the accept/reject step above, so the chain samples $e^(-S)$ with no
+step-size bias (@sec-methods). At $beta = 1$ the
+plaquette is #num("plaq.u1.b1.00") against the exact
+#num("plaq.u1.b1.00.exact", digits: 4); over the #num("plaq.u1.n_betas", digits: 0)
+couplings of the scan, $beta in [0.25, 3]$ on a $6 times 6$ lattice, the pulls give
+$chi^2 =$ #num("plaq.u1.chi2", digits: 1), the largest
+#num("plaq.u1.max_abs_pull", digits: 1)$sigma$
+(`benchmarks/hmc_plaquette_scan.py`); in 3D SU(2) at $beta = 0.5$ it is
+#num("plaq.su2.b0.50") against the
+strong-coupling value $I_2(beta) \/ I_1(beta) = 0.124$ (to leading order $beta\/4$)
+@gattringer2010.
 
 The same graph carries the electroweak sector. On thermalized SU(2)×U(1)+Higgs ensembles
 the photon stays massless and $rho =$ #num("quoted.ew_rho"), with
@@ -315,9 +367,20 @@ solution of two-dimensional QCD @thooft1974. These measurements replace the July
 
 Toward the critical mass the Dirac solve becomes the bottleneck, and the more so the larger
 the lattice. With dynamical fermions every HMC force needs $x = (D^dagger D)^(-1) b$, with
-$D$ from @eq-dirac, the pseudofermion construction @gattringer2010, solved by conjugate
-gradient (CG) @hestenes1952. CG needs a number of iterations that grows like the square
-root of the condition number of $D^dagger D$ @saad2003. In the 2D U(1) two-flavour
+$D$ from @eq-dirac, the pseudofermion construction of @eq-pf. The matrix
+$A = D^dagger D$ is Hermitian and positive definite, far too large to factorise but cheap
+to apply, since it is two rounds of message passing. Conjugate gradient (CG) @hestenes1952
+needs nothing else: each iteration applies $A$ once and picks the best approximation to
+$x$ in the space spanned by $b, A b, A^2 b, dots$. Its error after $k$ iterations obeys
+@saad2003
+$ ||x_k - x||_A <= 2 ((sqrt(kappa) - 1) / (sqrt(kappa) + 1))^k thin ||x_0 - x||_A, $ <eq-cg>
+with $kappa = lambda_max \/ lambda_min$ the condition number of $A$, so reaching a
+tolerance $epsilon$ takes about $(sqrt(kappa)\/2) ln(2\/epsilon)$ iterations. The largest
+eigenvalue of $D^dagger D$ is set by the lattice, about $(m_0 + 2 d r)^2 approx 16$ for
+the doublers at the edge of the Brillouin zone; the smallest is set by the physics. A
+quark of mass $m_0 - m_c$ above the critical point gives $lambda_min prop (m_0 - m_c)^2$,
+so $kappa prop (m_0 - m_c)^(-2)$ and the iteration count grows like $1 \/ |m_0 - m_c|$:
+light quarks are expensive because they are light. In the 2D U(1) two-flavour
 Schwinger model @schwinger1962 at $beta = 2$, CG needs
 #num("cg.L32.m+0.50.iters_median", digits: 0) iterations at $L = 32$ and $m_0 = 0.5$ but
 #num("cg.L32.m-0.20.iters_median", digits: 0) at $m_0 = -0.2$,
@@ -348,10 +411,23 @@ $K$ must be linear in $psi$ for $M$ to be a fixed matrix that CG can use. Its de
 the gauge field is not linear. Eight layers, one field in, four channels inside and one
 out (#num("lp.n_params", digits: 0) complex weights, @fig-net), make $K$ a sum over every
 lattice path of at most eight links, each with a learned spin matrix times the product of
-the links along it (@fig-stencil). That is a learned, truncated hopping expansion of
-$D^(-1)$ @gattringer2010: if $K approx D^(-1)$, then $M = K K^dagger approx (D^dagger
-D)^(-1)$, which reaches sixteen links. Every layer starts as the identity on the empty path
-plus small noise, so training starts from plain CG. The price is arithmetic: $K$ alone costs
+the links along it (@fig-stencil). That is the structure of the exact inverse. Writing the
+hops of @eq-dirac as $T = sum_mu [(r - gamma_mu) T_(+mu) + (r + gamma_mu) T_(-mu)]$, so
+that $D = (m_0 + 2r)[1 - T \/ (2(m_0 + 2r))]$, the geometric series gives the hopping
+expansion @gattringer2010
+$ D^(-1) = 1/(m_0 + 2r) sum_(n = 0)^infinity (T / (2(m_0 + 2r)))^n, $ <eq-hopping>
+whose $n$-th term is a sum over all lattice paths of $n$ links, each weighted by the
+product of its links and of spin factors $r plus.minus gamma_mu$: a quark propagates by
+hopping. $K$ is a learned, truncated version of this series. Its weights can do better
+than the first eight terms, because they are trained to compensate for the terms they
+cannot reach, but they cannot reach further than eight links. For heavy quarks the series
+converges fast and that is enough. Toward the critical mass it does not: $D$ acquires an
+eigenvalue near zero, so $T\/(2(m_0 + 2r))$ acquires one near one, and the terms decay
+slowly; the inverse is then dominated by long paths, a quark that travels across the
+lattice, which no local network contains (@sec-diagnosis). If $K approx D^(-1)$, then
+$M = K K^dagger approx (D^dagger D)^(-1)$, which reaches sixteen links. Every layer starts
+as the identity on the empty path plus small noise, and the first is scaled so that
+$K = 1\/(m_0 + 2r)$, the $n = 0$ term of @eq-hopping: training starts from plain CG. The price is arithmetic: $K$ alone costs
 #num("lp.n_params", digits: 0) complex multiplications per site, far more than one
 application of $D$. Depth buys reach, and reach buys iterations, while width mostly buys
 cost: a sweep at $m_0 = -0.2$ (@sec-methods) chose this shape over the first run's four
@@ -371,10 +447,19 @@ layers of eight channels, which needed more iterations and more time.
     (accent) and both corner paths to each diagonal site. The trained $K$ stacks eight.],
 ) <fig-stencil>
 
-Preconditioned CG uses $M = K K^dagger$, Hermitian, and positive definite whenever $K$ is
-invertible, trained to make $M D^dagger D$ close to the identity on
-random vectors. Since $M$ changes how fast CG converges and never what it converges to,
-the HMC ensemble stays exact (@fig-flow). This is the setting of Calì et al. @cali2023, rebuilt on the
+A preconditioner is an approximate inverse $M approx A^(-1)$ that CG applies once per
+iteration. Preconditioned CG is CG on the equivalent system
+$M^(1\/2) A M^(1\/2) y = M^(1\/2) b$, $x = M^(1\/2) y$, so @eq-cg holds with $kappa(M A)$ in
+place of $kappa(A)$: the closer $M A$ is to the identity, the fewer the iterations, and
+$M = A^(-1)$ would finish in one. CG's optimality rests on $A$ being Hermitian and positive
+definite, and the transformed system keeps that property only if $M$ has it too. Hence
+$M = K K^dagger$, Hermitian by construction and positive definite whenever $K$ is
+invertible, whatever the weights. The solution does not depend on $M$ at all: every HPD
+$M$ gives the same $x = A^(-1) b$, and only the path to it changes. So the network cannot
+bias the HMC ensemble even when it is badly trained; it can only make the solve slower
+(@fig-flow). It is trained to make $M D^dagger D$ close to the identity on random vectors
+$v$, by the loss $||M A v - v||^2 \/ ||v||^2$, which needs one application of $A$ per
+vector and no solves. This is the setting of Calì et al. @cali2023, rebuilt on the
 graph operators of @sec-graph. The ablation replaces $U_p$ in @eq-ptc by the identity: a
 plain convolutional network with the same weights, which tests whether the gauge
 structure, rather than the capacity, makes the difference @favoni2022. HMC leaves each
@@ -392,7 +477,8 @@ offered.
 = Results <sec-results>
 
 The learned preconditioner cuts the iterations on lattices it never saw, does so in any
-gauge, and leaves every solution unchanged, in less time than CG. The four claims of
+gauge, and leaves every solution unchanged, in less time than plain CG (even–odd CG, the
+stronger classical baseline, is still faster on the clock: @sec-harder). The four claims of
 Table 1 and their conditions were fixed on 4 December, before the first run (8 December).
 The network measured here was chosen on 9 December, after that run, by a sweep over depth
 and width that this section's test configurations took no part in (@sec-methods); the first
@@ -408,14 +494,15 @@ _Row 5._ At $L = 32$ and $m_0 = -0.2$ preconditioned CG needs
 #num("lp.L32.m+0.20.transport.gain") (@fig-lp(a)). The second half of the claim fails: the
 gain shrinks toward the critical mass instead of growing. There the slowest modes of
 $D^dagger D$ span the lattice, while $K$ reaches eight sites (@sec-diagnosis); this is what
-the multigrid structure of Lehner and Wettig @lehner2023 addresses. The even–odd baseline was not run.
+the multigrid structure of Lehner and Wettig @lehner2023 addresses. Against the even–odd
+baseline the network still gains on iterations but not on time (@sec-harder).
 
 _Row 6._ A random gauge rotation of every configuration changes nothing physical. The
 transport network's iteration counts stay the same solve by solve, and $K$ violates
 equivariance by #num("lp.equivariance_violation.transport", sci: true). The plain CNN
-gains nothing, #num("lp.L32.m+0.20.cnn.gain") at $m_0 = 0.2$ and
-#num("lp.L32.m-0.20.cnn.gain") at $m_0 = -0.2$: in random gauges the links look like noise
-to it. In the axial gauge it
+gains nothing at $m_0 = 0.2$ (#num("lp.L32.m+0.20.cnn.gain")) and is worse than no
+preconditioner at $m_0 = -0.2$ (#num("lp.L32.m-0.20.cnn.gain")): in random gauges the links
+look like noise to it, and a preconditioner fitted to noise misdirects CG. In the axial gauge it
 reaches #num("lp.L32.m+0.20.cnn_fixed.gain"), and after a rotation it falls to
 #num("lp.L32.m+0.20.rot.cnn_fixed.gain") (@fig-lp(b)).
 
@@ -432,8 +519,9 @@ _Row 8._ Every solve stops at $||r|| \/ ||b|| < 10^(-8)$. The PCG solutions diff
 CG's by at most #num("lp.transport.max_x_rel_err", sci: true) and the pseudofermion
 action by #num("lp.transport.max_spf_rel_err", sci: true);; both CNNs stay within
 #num("lp.cnn_fixed.max_x_rel_err", sci: true). These gaps are the solver tolerance
-amplified by the condition number, of the same size for all three models. A plaquette from
-dynamical-fermion HMC, the other half of the claim, was not run.
+amplified by the condition number, of the same size for all three models. The other half
+of the claim, an ensemble from dynamical-fermion HMC with and without $M$, is in
+@sec-schwinger.
 
 _Wall time._ On four CPU threads at $L = 32$ one preconditioned step costs
 #num("lp.cpu.L32.step_cost") CG steps, with $M$ applied in single precision, so at
@@ -474,20 +562,17 @@ extra depth.
       at 32, #num("lp.L64.m+0.20.transport.gain") at 64 ($m_0 = 0.2$)], [holds],
     [8], [the ensemble is unchanged], [agreement to solver tolerance],
       [$x$ to #num("lp.transport.max_x_rel_err", sci: true);; dynamical HMC with and
-      without $M$: same accept decisions, plaquette to $10^(-10)$ (@sec-schwinger)],
+      without $M$: same accept decisions, plaquettes within
+      #num("sw.twin.max_plaquette_diff", sci: true) (@sec-schwinger)],
       [holds],
     [–], [it saves time], [added after the run],
-      [#num("lp.cpu.L32.m-0.20.time_gain")× faster at $L = 32$, $m_0 = -0.2$ (CPU); the
-      first run's network was slower], [holds],
+      [#num("lp.cpu.L32.m-0.20.time_gain")× faster than plain CG at $L = 32$,
+      $m_0 = -0.2$ (CPU); slower than even–odd CG], [in part],
     table.hline(stroke: 0.6pt),
   ),
   caption: [The claims, each with the condition fixed before the run, and what was
     measured. Rows 1–4 are the validations of @sec-graph–@sec-cost.],
 ) <tab-plan>
-
-_Next steps._ The July validation runs of @sec-sampler are rerun through the pipeline of
-@fig-cg, so every number comes from one cache (15 Dec); code freeze 27 Dec, summary and
-code sent 7 Jan.
 
 = Why the gain shrinks near the critical mass <sec-diagnosis>
 
@@ -522,12 +607,12 @@ $m_0$ the slow-down depends on where a topological mode sits, global information
 network reaching a few links cannot see.
 
 The training loss barely sees these modes: on random vectors a mode has weight $1\/(4V)$.
-Drawing half of the training vectors from the 16 lowest eigenvectors of each training
-configuration (`benchmarks/lowmode_loss.py`) raises the gain at $L = 32$ from
+Giving every training vector half of its weight in a random combination of the 16 lowest
+eigenvectors of its training configuration (`benchmarks/lowmode_loss.py`) raises the gain at $L = 32$ from
 #num("dg.lowmode.L32.m-0.20.f0.0.gain") to #num("dg.lowmode.L32.m-0.20.f0.5.gain") at
 $m_0 = -0.2$ and from #num("dg.lowmode.L32.m+0.20.f0.0.gain") to
-#num("dg.lowmode.L32.m+0.20.f0.5.gain") at $m_0 = 0.2$; nine tenths is worse
-(#num("dg.lowmode.L32.m-0.20.f0.9.gain")). It helps everywhere and cures nothing.
+#num("dg.lowmode.L32.m+0.20.f0.5.gain") at $m_0 = 0.2$; nine tenths of the weight is
+worse (#num("dg.lowmode.L32.m-0.20.f0.9.gain")). It helps everywhere and cures nothing.
 
 Exact deflation does (`benchmarks/deflation.py`). Solving on the complement of the $k$
 lowest eigenvectors of $A$ and adding their part exactly leaves the solution unchanged, to
@@ -608,7 +693,8 @@ _Physics._ As the quark gets lighter the pion follows it down, from
 #num("sw.m+0.00.m_pi") at $m_0 = 0$ to #num("sw.m-0.15.m_pi") at $m_0 = -0.15$, while the
 PCAC mass of @sec-qcd falls from #num("sw.m+0.00.m_pcac") to #num("sw.m-0.15.m_pcac"). In
 the two-flavour Schwinger model the pion is not a Goldstone boson, and its mass grows as
-$m_pi = A m^(2\/3) e^(1\/3)$ with $e = 1 \/ sqrt(beta)$, not as $m^(1\/2)$; the coefficient
+$m_pi = A m^(2\/3) e^(1\/3)$, with $e = g a = 1 \/ sqrt(beta)$ the coupling of @sec-lgt in
+lattice units, not as $m^(1\/2)$; the coefficient
 $A$ is 2.008 to 2.163 depending on the approximation @albandea2025 @gattringer1999. A fit of
 $m_pi = A' m_"PCAC"^p$ through the #num("sw.power_law.n", digits: 0) masses gives
 $p =$ #num("sw.exponent") ($chi^2 =$ #num("sw.power_law.chi2", digits: 1) for
@@ -754,7 +840,8 @@ $chevron.l e^(-Delta H) chevron.r = 1$, which an exact integrator of the right a
 fails without the accept step (#num("sc.no_metropolis.exp_minus_dh")) and holds for the
 correct chain (#num("sc.reference.exp_minus_dh")) and for the wrong coupling, which is a
 correct sampler of the wrong theory. For the preconditioner the negative control is the
-plain CNN: the same layers without the links gain nothing (@sec-results).
+plain CNN: the same layers without the links gain nothing, or make CG slower
+(@sec-results).
 
 _Honest errors._ Across #num("sc.n_betas", digits: 0) couplings from
 $beta =$ #num("sc.beta_min", digits: 0) to #num("sc.beta_max", digits: 0) the pulls against
@@ -789,7 +876,7 @@ errors (@sec-qcd).
     [area law, Creutz ratio], [consistency],
       [agree; also at the wrong $beta$],
     [2D U(1) plaquette, $beta in [0.25, 3]$], [exact],
-      [all within #num("quoted.u1_max_dev_sigma", digits: 1)$sigma$],
+      [$chi^2 =$ #num("plaq.u1.chi2", digits: 1) for #num("plaq.u1.n_betas", digits: 0)],
     [2D SU(3) plaquette, $beta in [1, 10]$], [exact],
       [$chi^2 =$ #num("sc.scan_chi2", digits: 1) for #num("sc.n_betas", digits: 0)],
     [free pion, free $m_"PCAC"$], [exact], [to 2% and $10^(-3)$],
@@ -826,11 +913,13 @@ purpose. The preconditioner cannot bias the simulation: it changes how conjugate
 converges, never what it converges to, and every solution agrees with CG's to solver
 tolerance. And its gain is real and comes from the symmetry: on configurations it never
 saw, from $L = 8$ to $L = 64$, it cuts the iterations five- to twelvefold, identically in
-any gauge, and at $L = 32$ it saves wall time, while the same layers without the links gain
-nothing and a gauge-fixed network loses its gain to a rotation; unchanged, it does the same
-in four-dimensional SU(3), #num("su3.light.gain", digits: 0)-fold on $8^4$. Inside a
-dynamical two-flavour simulation it leaves the Markov chain unchanged, trajectory by
-trajectory, and cuts the solver's work sevenfold or more. The same tools measure
+any gauge, and at $L = 32$ it saves wall time against plain CG, while the same layers
+without the links gain nothing and a gauge-fixed network loses its gain to a rotation;
+unchanged, it does the same in four-dimensional SU(3), #num("su3.light.gain",
+digits: 0)-fold on $8^4$. Inside a dynamical two-flavour simulation a chain with it and a
+chain without it take the same accept/reject decisions trajectory by trajectory, their
+plaquettes apart only by the growth of solver-tolerance differences under chaotic
+molecular dynamics, and it cuts the solver's work sevenfold or more. The same tools measure
 physics: confinement with the exact string tension, and the critical mass twice, from the
 pion and from the axial Ward identity, in agreement.
 

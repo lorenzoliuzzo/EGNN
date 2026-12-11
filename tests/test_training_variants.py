@@ -21,7 +21,8 @@ def test_unrolled_residual_matches_pcg_history():
     a = spd(12, 0)
     m = torch.diag(1 / torch.diagonal(a).real).to(torch.complex128)
     b = torch.randn(12, dtype=torch.complex128, generator=torch.Generator().manual_seed(1))
-    _, _, history = pcg(lambda v: a @ v, b, lambda v: m @ v, rtol=1e-14, max_iter=6)
+    _, _, history = pcg(lambda v: a @ v, b, lambda v: m @ v, rtol=1e-14, max_iter=6,
+                        allow_unconverged=True)
     for k in (1, 3, 6):
         got = unrolled_log_residual(lambda v: a @ v, lambda v: m @ v, b, k).item()
         assert got == pytest.approx(np.log(history[k - 1]), abs=1e-9)

@@ -49,15 +49,34 @@ class EvenOddWilson:
         for name, from_parity in (("eo", 1), ("oe", 0)):
             # "eo": from odd sources to even destinations, the H_eo block of D
             sel = torch.nonzero(parity[src] == from_parity).flatten()
-            self._hops[name] = (compact[src[sel]], compact[dst[sel]], u[sel], projector[sel],
-                                len(self.even) if name == "eo" else len(self.odd))
+            n_out = len(self.even) if name == "eo" else len(self.odd)
+            # every destination receives one edge per (direction, orientation), so the
+            # edges into it form a dense [n_out, hops] table and a hop is a gather and a
+            # sum over hops, with no zero-filled field to scatter into
+            order = sel[torch.argsort(compact[dst[sel]], stable=True)]
+            n_hops = len(order) // n_out
+            if n_hops * n_out != len(order) or not torch.equal(
+                    compact[dst[order]].view(n_out, n_hops),
+                    torch.arange(n_out).unsqueeze(1).expand(n_out, n_hops)):
+                raise ValueError("every site needs the same number of incoming hops")
+            table = order.view(n_out, n_hops)
+            came_from, u_in, proj_in = compact[src[table]], u[table], projector[table]
+            if u.shape[-1] == 1:
+                # a U(1) link is a phase: fold it into the spin projector
+                proj_in, u_in = proj_in * u_in[..., 0, 0, None, None], None
+            # the projectors of all hops into a site side by side, [n_out, 4, hops * 4],
+            # so that summing the hops is part of one batched matrix product
+            spin = proj_in.permute(0, 2, 1, 3).reshape(n_out, 4, n_hops * 4).contiguous()
+            self._hops[name] = (came_from, u_in, spin)
 
     def hop(self, name: str, psi: torch.Tensor) -> torch.Tensor:
-        src, dst, u, proj, n_out = self._hops[name]
-        moved = torch.einsum("ecd, eds -> ecs", u, psi[src])
-        term = torch.einsum("eab, ecb -> eca", proj, moved)
-        out = torch.zeros(n_out, *psi.shape[1:], dtype=psi.dtype, device=psi.device)
-        return out.index_add_(0, dst, -0.5 * term)
+        came_from, u, spin = self._hops[name]
+        incoming = psi[came_from]  # [n_out, hops, Nc, S]
+        if u is not None:
+            incoming = torch.einsum("nkcd, nkds -> nkcs", u, incoming)
+        n_out, n_hops, n_c, n_s = incoming.shape
+        stacked = incoming.transpose(2, 3).reshape(n_out, n_hops * n_s, n_c)
+        return -0.5 * torch.bmm(spin, stacked).transpose(1, 2)
 
     def schur(self, psi_o: torch.Tensor) -> torch.Tensor:
         return self.diag * psi_o - self.hop("oe", self.hop("eo", psi_o)) / self.diag

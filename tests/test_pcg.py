@@ -1,6 +1,13 @@
+import pytest
 import torch
 
-from src.dirac import WilsonDiracOperator, g5_spin_last, normal_operator, pcg
+from src.dirac import (
+    SolverNotConverged,
+    WilsonDiracOperator,
+    g5_spin_last,
+    normal_operator,
+    pcg,
+)
 from src.lattice import create_lattice
 
 SHAPE = (4, 4)
@@ -61,10 +68,18 @@ def test_iteration_count_does_not_depend_on_the_norm_of_b() -> None:
     assert n_small == n_large
 
 
-def test_pcg_reports_max_iter_when_not_converged() -> None:
+def test_pcg_raises_when_not_converged() -> None:
     a = random_hpd(30, 3)
     b = torch.randn(30, dtype=torch.complex128)
-    _, n_iter, history = pcg(lambda v: a @ v, b, rtol=1e-30, max_iter=5)
+    with pytest.raises(SolverNotConverged, match="max_iter=5"):
+        pcg(lambda v: a @ v, b, rtol=1e-30, max_iter=5)
+
+
+def test_pcg_truncates_on_request() -> None:
+    a = random_hpd(30, 3)
+    b = torch.randn(30, dtype=torch.complex128)
+    _, n_iter, history = pcg(lambda v: a @ v, b, rtol=1e-30, max_iter=5,
+                             allow_unconverged=True)
     assert n_iter == 5
     assert len(history) == 5
 

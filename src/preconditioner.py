@@ -1,3 +1,20 @@
+"""A learned, gauge-equivariant preconditioner for the Wilson-Dirac normal equation.
+
+One TransportConv layer maps C fields to C' fields,
+
+    psi'_o(x) = sum_p sum_i W_{p,oi} U_p(x) psi_i(x + p),
+
+over the empty path and the one-link hops p, with W_{p,oi} a learned 4 x 4 spin matrix
+and U_p(x) the link along p. W acts on spin and U on colour, so under
+U_e -> G_dst U_e G_src^dag, psi -> G psi every term picks up G(x): the layer is
+equivariant for any weights. There is no bias and no nonlinearity, because K must be
+linear in psi for M to be a fixed matrix (a bias would also break equivariance).
+
+A stack of L layers is a sum over all paths of at most L links, each with a learned
+spin weight times its link product: a learned, truncated version of the hopping
+expansion D^-1 = 1/(m0 + d r) sum_n (T / 2(m0 + d r))^n, with T the hop term of D.
+M = K K^dag is Hermitian, and positive definite whenever K is invertible, which is what
+preconditioned CG needs; any such M leaves the solution of A x = b unchanged."""
 from collections.abc import Callable
 from dataclasses import dataclass, field
 

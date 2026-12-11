@@ -166,9 +166,9 @@ Three honest caveats. | First, the gain is smallest where it is needed most: | n
 
 So far the network only solved on fixed configurations. | In a simulation with dynamical quarks, the solve sits inside the sampler itself, twelve times on every trajectory. | So here is the real test: | run the sampler twice from the same start, with the same random numbers, | once with plain conjugate gradient and once with the network.
 
-> Tags in accent: "same accept / reject at every trajectory", "plaquettes agree to 10⁻¹⁰"; then two bars of CG iterations per trajectory, plain and learned, with the gain.
+> Tags in accent: "same accept / reject at every trajectory", "here: plaquettes agree to 10⁻¹⁰"; then two bars of CG iterations per trajectory, plain and learned, with the gain.
 
-The two chains accept and reject exactly the same trajectories, | and their plaquettes agree to ten decimal places: the network changed nothing. | But it needed about {sw.m-0.15.iteration_gain:.0f} times fewer iterations to get there.
+The two chains accept and reject exactly the same trajectories, | and at this mass their plaquettes agree to ten decimal places. | At heavier masses the tiny differences a solver leaves grow along each trajectory, because molecular dynamics is chaotic, | but every decision stays the same, and each chain stays exact. | And the network needed about {sw.m-0.15.iteration_gain:.0f} times fewer iterations to get there.
 
 > Log-log axes: the pion mass against the PCAC quark mass at five bare masses, with error bars; the line of slope 2/3 through them in muted grey.
 
@@ -176,6 +176,6 @@ And the physics comes out right. | As the quarks get lighter, so does the pion, 
 
 ## s13 answer
 
-> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain and time saving in accent, "dynamical HMC: every trajectory unchanged" in accent, then "next: a coarse grid that reaches the slow modes" and "next: beat even–odd on the clock".
+> The lattice from s01 returns. Rows: "built from the theory's own transports", "inside the solver, outside the accept test", the measured gain and time saving in accent, "dynamical HMC: the same decision at every trajectory" in accent, then "next: a coarse grid that reaches the slow modes" and "next: beat even–odd on the clock".
 
-So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, and on a CPU the solve takes {lp.cpu.L32.m+0.20.time_gain:.0f} times less time. | Inside a full simulation with quarks, it left every single trajectory unchanged. | What comes next is a coarse grid that reaches the slow modes near the critical mass, | and beating even–odd preconditioning on the clock.
+So, can a network speed up an exact simulation without making it less exact? | Built from the theory's own parallel transports, | and placed inside the solver, outside the accept test, | it cut the iterations up to {lp.L32.m+0.20.transport.gain:.0f}-fold on lattices it never saw, and on a CPU the solve takes {lp.cpu.L32.m+0.20.time_gain:.0f} times less time than plain conjugate gradient. | Inside a full simulation with quarks, it took the same decision at every single trajectory. | What comes next is a coarse grid that reaches the slow modes near the critical mass, | and beating even–odd preconditioning on the clock.

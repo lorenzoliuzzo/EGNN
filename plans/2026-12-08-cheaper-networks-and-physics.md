@@ -65,9 +65,10 @@ CG in double precision, the gauge-rotation and exactness checks re-run for every
   **C4×8 f0.5 6.91 ± 0.22 / 0.51**; C2×6 f0.5 5.24 / 0.50. Wall time is flat at ~half of
   CG's from 4 to 8 layers; iterations keep falling with depth. True residual ≤ 1.0e-8
   everywhere. Still to do: m0 = +0.2 and the other masses, L = 8 and 16, more timing
-  repeats, the restricted spin structure, the Pareto figure. Decision needed: whether the
-  report's headline model (pre-registered 4 Dec as C8×4) is replaced or the new one is
-  reported as Phase 1's result next to it.
+  repeats, the restricted spin structure, the Pareto figure. Decided 2026-12-09
+  (`a640d23`): the swept C4×8 f0.5 network is the headline, scored on fresh L = 16, 32
+  test configurations, and the summary (Sec. Results, Methods) states that it was chosen
+  after the first run and quotes the pre-registered C8×4's gains beside it.
 - [x] **1.3 Even–odd baseline, alone and combined** (1 day). Solve the Schur complement on
   odd sites (half the unknowns, the standard classical trick, promised in row 5). Then train
   the best sweep model on the even–odd operator. This is the honest competitor: a learned M
@@ -261,6 +262,33 @@ Order: E.1, E.2, E.3, E.4 (before the code freeze), then T.1, T.5, T.2; T.3, T.4
 E.6 if time allows.
 
 ## Decisions
+
+- 2026-12-10, review: claims aligned with the data. The dynamical twin chains take the same
+  accept/reject decisions but their plaquettes differ by up to 7e-4 (chaotic MD), so
+  "unchanged trajectory by trajectory" became "same decisions"; the time saving is stated
+  against plain CG, with even–odd CG still faster. `pcg` now raises on reaching max_iter;
+  the even–odd hops are gathers in one batched product (S^dag S 1.7× faster for U(1)), so
+  the stored `eo.*.seconds` understate even–odd's lead until `even_odd.py` is rerun.
+- 2026-12-10, exam documents: the summary had grown to 13 pages, so the two-page summary
+  for the examiners is now `report/exam-summary.typ`, cut from `summary.typ` (the full
+  write-up); both share `report/article.typ`. The deck is title + 9 slides + one backup
+  code map, with speaker notes. `notebooks/code_tour.ipynb` is stored with its outputs.
+  `hmc_plaquette_scan.py` now writes `results/hmc_plaquette_scan.json` and the July
+  `quoted.u1_*`/`su2_*` values are replaced by `plaq.*`; only the electroweak numbers
+  are still quoted. Its first rerun was too short: 2000 U(1) trajectories gave χ² 14 for
+  6 (largest pull 2.6σ; 8000 with new seeds brought every pull below 1.5σ), and 200 SU(2)
+  trajectories after 60 of warm-up put β = 0.5 3σ low (1700 after 200 agree with I₂/I₁
+  on three seeds); now 8000 and 1000. `even_odd.py` rerun with the gathered hops: every
+  iteration ratio unchanged, even–odd CG 0.10 s against 0.24 s with the learned M at
+  L = 32, m₀ = −0.2 (0.17 and 0.37 before).
+- Open, proposed 2026-12-10 (needs the author: ~25 files): move the helpers that
+  benchmarks import from other benchmarks into `src/` — the pre-registered constants and
+  `ensemble`/`train`/`timed_pcg` of `learned_preconditioner.py` (imported by 16 scripts),
+  `training_variants.load`/`score`, `critical_spectrum.dense`, `deflation.deflated_solve`,
+  `finetune_deflated.lanczos_low_modes`, `topology_low_modes.topological_charge` — and
+  the July Standard-Model modules (`standard_model`, `vacuum`, `models`, `main`,
+  `make_dataset`, `configs`) into a `src/sm/` subpackage. Tests then stop importing
+  benchmark scripts. Found with my-graph (`mythings.graph`).
 
 - 2026-12-08, author: **Phase 1 before the code freeze**, ahead of D1's reruns.
 - 2026-12-08, author: **2.1 and 2.2 before the exam** (2D string tension; the two-flavour

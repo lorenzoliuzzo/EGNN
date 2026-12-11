@@ -1,3 +1,18 @@
+"""The Wilson-Dirac operator on the lattice graph, and the solver for its normal equation.
+
+    D psi(x) = (m0 + d r) psi(x)
+               - 1/2 sum_mu [(r - gamma_mu) U_mu(x) psi(x + mu)
+                             + (r + gamma_mu) U_mu(x - mu)^dag psi(x - mu)]
+
+Each hop is one message along a directed edge, carried by the edge's link
+(U_e psi(src) arrives at dst), so D is gauge-equivariant by construction. The gammas
+are Euclidean and chiral, gamma_mu^2 = 1 and g5 = gamma_1 gamma_2 gamma_3 gamma_4 =
+diag(I, -I); g5 anticommutes with every gamma_mu, which gives D^dag = g5 D g5. In two
+dimensions only gamma_1, gamma_2 act: the 4-spin field is then two degenerate
+2-component flavours, the two-flavour Schwinger model.
+
+A = D^dag D is Hermitian positive definite; pcg solves A x = b, with or without a
+preconditioner M ~ A^-1, which changes the iteration count and never the solution."""
 from collections.abc import Callable
 
 import torch
@@ -56,17 +71,24 @@ def cg_solve(
     return x
 
 
+class SolverNotConverged(RuntimeError):
+    pass
+
+
 def pcg(
     apply_A: Callable[[torch.Tensor], torch.Tensor],
     b: torch.Tensor,
     apply_M: Callable[[torch.Tensor], torch.Tensor] | None = None,
     rtol: float = 1e-8,
     max_iter: int = 2000,
+    allow_unconverged: bool = False,
 ) -> tuple[torch.Tensor, int, list[float]]:
     """Preconditioned CG for Hermitian positive-definite A and M ~ A^-1, x0 = 0.
     Stops on the relative residual |r|/|b| (cg_solve's absolute test makes
     iteration counts depend on the norm of b). Returns (x, iterations, history
-    of |r|/|b|)."""
+    of |r|/|b|). Reaching max_iter raises SolverNotConverged unless
+    allow_unconverged: a capped count would otherwise be read as an iteration
+    count, and an unconverged x would bias an HMC accept test."""
     precondition = apply_M if apply_M is not None else (lambda v: v)
     b_norm = torch.linalg.vector_norm(b).item()
     x = torch.zeros_like(b)
@@ -89,12 +111,16 @@ def pcg(
         p = z + (rz_new / rz_old) * p
         rz_old = rz_new
 
+    if not allow_unconverged:
+        raise SolverNotConverged(
+            f"PCG stopped at max_iter={max_iter} with |r|/|b| = {history[-1]:.3e} > {rtol:.1e}")
     return x, max_iter, history
 
 
 # ---------------------------------------------------------------------------
-# Standalone Wilson-Dirac operator on [Nodes, Color, Spin] fields with a
-# dynamical Yukawa mass from the Higgs magnitude. Used by the vacuum finders.
+# Standalone Wilson-Dirac operator on [Nodes, Color, Spin] fields. The mass is
+# m0 + y |phi|: y = 0 gives the plain Wilson operator that every exam benchmark
+# solves with; y > 0 is the July vacuum finders' Yukawa mass from the Higgs field.
 # ---------------------------------------------------------------------------
 
 class WilsonDiracOperator(nn.Module):

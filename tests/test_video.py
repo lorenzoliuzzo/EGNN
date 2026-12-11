@@ -11,11 +11,10 @@ pytest.importorskip("manim")
 from manim import Square, tempconfig
 
 from video import style
-from video.style import read_numbers
 from video.assemble import Cue, split_cue
 from video.cues import RATE, cue_time, pauses
 from video.narration import spoken
-from video.style import script_beats, spoken_words
+from video.style import read_numbers, script_beats, spoken_words
 
 VIDEO = Path(__file__).resolve().parent.parent / "video"
 SCENE_FILES = sorted((VIDEO / "scenes").glob("s[0-9][0-9]_*.py"))

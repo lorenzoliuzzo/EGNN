@@ -54,10 +54,9 @@ class SchwingerHMC(StandardModelHMC):
         apply_a = normal_operator(self.dirac, self._no_higgs, self.edge_index, self.edge_dirs,
                                   u, self.is_fwd)
         apply_m = self.preconditioner(u) if self.preconditioner is not None else None
+        # pcg raises SolverNotConverged at MAX_ITER: an unconverged solve would make the
+        # chain inexact
         x, n_iter, _ = pcg(apply_a, b, apply_m, rtol=self.rtol, max_iter=MAX_ITER)
-        if n_iter == MAX_ITER:
-            raise RuntimeError(f"solve did not reach {self.rtol} in {MAX_ITER} iterations: "
-                               "the chain would no longer be exact")
         self.solves.append(n_iter)
         return x
 

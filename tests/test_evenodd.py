@@ -26,6 +26,30 @@ def random_links(n_c: int, seed: int = 0):
 
 
 @pytest.mark.parametrize("n_c", [1, 3])
+def test_gathered_hops_match_the_edge_by_edge_definition(n_c: int) -> None:
+    ei, dirs, fwd, u = random_links(n_c, seed=6)
+    dirac = WilsonDiracOperator(y=0.0, bare_mass=0.1).to(torch.complex128)
+    eo = EvenOddWilson(dirac, ei, dirs, fwd, u, SHAPE)
+    n = int(np.prod(SHAPE))
+    gen = torch.Generator().manual_seed(7)
+    psi = torch.randn(n, n_c, 4, dtype=torch.complex128, generator=gen)
+    # the Wilson hop term of D, edge by edge: -1/2 (r - sign gamma_mu) U_e psi(src)
+    sign = torch.where(fwd, -1.0, 1.0).view(-1, 1, 1).to(torch.complex128)
+    proj = dirac.r * torch.eye(4, dtype=torch.complex128) + sign * dirac.gammas.to(
+        torch.complex128)[dirs]
+    term = torch.einsum("eab, ecd, edb -> eca", proj, u, psi[ei[0]])
+    full = torch.zeros_like(psi).index_add_(0, ei[1], -0.5 * term)
+    for name, (src, dst) in (("eo", (eo.odd, eo.even)), ("oe", (eo.even, eo.odd))):
+        only = torch.zeros_like(psi)
+        only[src] = psi[src]
+        expect = torch.zeros_like(psi).index_add_(
+            0, ei[1], -0.5 * torch.einsum("eab, ecd, edb -> eca", proj, u, only[ei[0]]))
+        assert torch.allclose(eo.hop(name, psi[src]), expect[dst], atol=1e-13)
+    # the two blocks together are the whole hop term
+    assert torch.allclose(eo.hop("eo", psi[eo.odd]), full[eo.even], atol=1e-13)
+
+
+@pytest.mark.parametrize("n_c", [1, 3])
 def test_even_odd_solves_d(n_c):
     ei, dirs, fwd, u = random_links(n_c)
     dirac = WilsonDiracOperator(y=0.0, bare_mass=0.1).to(torch.complex128)

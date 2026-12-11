@@ -145,12 +145,19 @@ def main() -> None:
 
     EO_WEIGHTS.mkdir(parents=True, exist_ok=True)
     full_models, eo_models, train_seconds = {}, {}, {}
+    # a rerun loads the cached weights, so it keeps the training times of the run that
+    # trained them
+    previous = RESULTS / "even_odd.json"
+    trained_before = json.loads(previous.read_text()).get("train_seconds", {}) \
+        if previous.exists() else {}
     for m0 in MASSES:
         full_models[m0] = load_full_model(m0)
         path = EO_WEIGHTS / f"m{m0:+.2f}_transport.pt"
         if path.exists():
             model = LearnedPreconditioner(4, CHANNELS, LAYERS)
             model.load_state_dict(torch.load(path))
+            if str(m0) in trained_before:
+                train_seconds[m0] = trained_before[str(m0)]
         else:
             model, train_seconds[m0] = train_eo(smc8, all_8[:N_TRAIN], m0)
             torch.save(model.state_dict(), path)
