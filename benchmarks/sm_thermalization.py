@@ -5,7 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from src.plotting import plot_sm_action_landscape  # noqa: E402
+from src.sm.plotting import plot_sm_action_landscape  # noqa: E402
 from src.sm.standard_model import HeteroQuantumVacuum  # noqa: E402
 
 PLOTS = Path(__file__).parent.parent / "plots"

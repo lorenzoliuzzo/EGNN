@@ -54,7 +54,15 @@ the exam work does not use it.
 - `src/measure.py` — observables: plaquettes and their exact values, topological
   charge, pion and PCAC correlators, Wilson loops, boson masses, jackknife and
   autocorrelation.
-- `src/plotting.py` — all figure generation.
+- `src/plotting.py` — every exam figure, in one visual grammar documented in its
+  docstring (CG dashed and hollow, learned `M` solid accent, colour = L via
+  `color_for_l`, opacity = mass via `shade_for_mass`), modelled on TFIM's
+  `src/core/plotting.py`. Figures read `results/` only; draw new ones with
+  `figure(kind)` and `save_fig`, and register them in `EXAM_FIGURES` so
+  `exam_pipeline.py --figures` and `tests/test_plotting.py` pick them up.
+  `plots/contact_sheet.png` shows them side by side. `video/style.py` copies the
+  palette; the test fails if the copy drifts. The July figures are in
+  `src/sm/plotting.py`.
 - `src/sm/` — the July Standard-Model code, unused by the exam work:
   `standard_model.py` (the heterogeneous SM GNN and its Langevin sampler; its
   chirality-split electroweak transport plus a Wilson term is not an exactly

@@ -80,12 +80,14 @@ if THEME == "dark":
     PAPER, INK, MUTED, RULE, ACCENT = "#141716", "#EDEAE2", "#8E9C94", "#343D38", "#E87D52"
     COOL, GOLD, VIOLET = "#58B4B8", "#E6B85C", "#A58AD8"
 else:
-    # src/plotting.py's palette, copied so the video does not import the torch package
+    # src/plotting.py's palette, copied so the video does not depend on src/;
+    # tests/test_plotting.py fails if the copy drifts
     PAPER = "#FBFAF7"
     INK, MUTED, RULE, ACCENT = "#1B1F1C", "#6E7A70", "#D3DCD5", "#B4552F"
     COOL, GOLD, VIOLET = "#24747A", "#B37E18", "#6C4FA8"
 
-# src/plotting.color_for_l: viridis over log2 L in [8, 64], span (0.05, 0.80)
+# src/plotting.color_for_l: viridis over log2 L in [8, 64], span (0.05, 0.80); checked by
+# tests/test_plotting.py
 _L_COLORS = {8: "#471365", 16: "#355f8d", 32: "#1e9c89", 64: "#7ad151"}
 
 

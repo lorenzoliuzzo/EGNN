@@ -12,12 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent.parent))
 
 import numpy as np  # noqa: E402
 
-from src.plotting import (  # noqa: E402
-    plot_cg_cost,
-    plot_learned_preconditioner,
-    plot_qcd_observables,
-    plot_schwinger,
-)
+from src.plotting import draw_all  # noqa: E402
 
 ROOT = Path(__file__).parent.parent
 RESULTS = ROOT / "results"
@@ -329,14 +324,10 @@ def figures() -> None:
             numbers.update({f"{prefix}.{k}": v for k, v in flatten(tree).items()})
     numbers.update({f"quoted.{k}": v for k, v in QUOTED.items()})
     (RESULTS / "numbers.json").write_text(json.dumps(numbers, indent=2) + "\n")
-    for kind in ("report", "slide"):
-        print(plot_cg_cost(RESULTS, PLOTS, kind))
-        if (RESULTS / "learned_preconditioner.npz").exists():
-            print(plot_learned_preconditioner(RESULTS, PLOTS, kind))
-        if (RESULTS / "qcd_observables.json").exists():
-            print(plot_qcd_observables(RESULTS, PLOTS, kind))
-        if (RESULTS / "schwinger_dynamical.json").exists():
-            print(plot_schwinger(RESULTS, PLOTS, kind))
+    # every exam figure with cached results, for the report and the slides, and
+    # plots/contact_sheet.png to review them side by side
+    for pdf in draw_all(RESULTS, PLOTS):
+        print(pdf)
 
 
 def main() -> None:

@@ -59,7 +59,7 @@ python -m venv .venv && source .venv/bin/activate
 pip install -e ".[dev]"
 
 python -m pytest -q                              # the physics identities, CPU only, ~1 min
-python benchmarks/exam_pipeline.py --figures     # numbers.json and every figure, from results/
+python benchmarks/exam_pipeline.py --figures     # numbers.json, every figure, plots/contact_sheet.png
 python benchmarks/cg_cost.py                     # one measurement: CG cost vs mass, ~45 s
 
 typst compile --root . report/exam-summary.typ

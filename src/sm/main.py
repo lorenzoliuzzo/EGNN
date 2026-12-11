@@ -11,7 +11,6 @@ from torch.utils.data import DataLoader, Dataset  # noqa: E402
 from src.actions import matter_action  # noqa: E402
 from src.groups import SMGateFactory  # noqa: E402
 from src.lattice import get_pbc_edge_index  # noqa: E402
-from src.plotting import generate_sm_report  # noqa: E402
 from src.sm.configs import SMConfig  # noqa: E402
 from src.sm.models import (  # noqa: E402
     SM_HeteroGNN,
@@ -19,6 +18,7 @@ from src.sm.models import (  # noqa: E402
     checkerboard,
     effective_sample_size,
 )
+from src.sm.plotting import generate_sm_report  # noqa: E402
 
 
 class SMLatticeDiskDataset(Dataset):

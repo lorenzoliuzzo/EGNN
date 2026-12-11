@@ -16,3 +16,6 @@ video/narration/
 video/*.mp4
 video/*.srt
 video/.typst-cache/
+
+# Jupyter autosaves
+.ipynb_checkpoints/
